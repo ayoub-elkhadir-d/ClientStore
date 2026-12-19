@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Default Phone Dimensions -->
+    <dimen name="header_horizontal_padding">14dp</dimen>
+    <dimen name="header_content_max_width">10000dp</dimen>
+    <dimen name="search_bar_max_width">10000dp</dimen>
+    <dimen name="content_max_width">10000dp</dimen>
+    <dimen name="fab_bottom_margin">24dp</dimen>
+    <dimen name="detail_gallery_height">320dp</dimen>
+    <dimen name="screen_edge_margin">12dp</dimen>
+</resources>

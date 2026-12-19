@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand / Primary Palette in Dark Mode -->
+    <color name="primary">#3B82F6</color>
+    <color name="primary_variant">#1D4ED8</color>
+    <color name="primary_light">#60A5FA</color>
+    <color name="primary_container">#1E3A8A</color>
+    <color name="on_primary_container">#DBEAFE</color>
+
+    <!-- Accent / Success in Dark Mode -->
+    <color name="accent_green">#10B981</color>
+    <color name="accent_green_light">#064E3B</color>
+    <color name="accent_green_dark">#059669</color>
+
+    <!-- Warning / Orange in Dark Mode -->
+    <color name="accent_orange">#F59E0B</color>
+    <color name="accent_orange_light">#78350F</color>
+
+    <!-- Danger / Red in Dark Mode -->
+    <color name="danger">#EF4444</color>
+    <color name="danger_light">#7F1D1D</color>
+
+    <!-- Refined Dark Mode Neutral / Background Palette -->
+    <color name="background">#121212</color>
+    <color name="surface">#202020</color>
+    <color name="surface_variant">#181818</color>
+    <color name="surface_elevated">#292929</color>
+    <color name="card_stroke">#383838</color>
+
+    <!-- Typography & Icon Colors in Dark Mode -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#BDBDBD</color>
+    <color name="text_tertiary">#757575</color>
+    <color name="divider">#383838</color>
+
+    <!-- Product Image background in Dark Mode: keep white for processed images -->
+    <color name="product_img_bg">#FFFFFF</color>
+
+    <!-- Standard Colors -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- Prominent Top Header Colors in Dark Mode -->
+    <color name="header_bg">#181818</color>
+    <color name="header_text">#FFFFFF</color>
+    <color name="header_icon">#FFFFFF</color>
+    <color name="header_search_bg">#292929</color>
+    <color name="header_search_text">#FFFFFF</color>
+    <color name="header_search_hint">#757575</color>
+
+    <!-- Custom Theme Colors in Dark Mode -->
+    <color name="theme_ocean_blue_primary">#60A5FA</color>
+    <color name="theme_ocean_blue_secondary">#3B82F6</color>
+    <color name="theme_ocean_blue_background">#121212</color>
+    <color name="theme_ocean_blue_container">#202020</color>
+
+    <color name="theme_forest_green_primary">#4ADE80</color>
+    <color name="theme_forest_green_secondary">#22C55E</color>
+    <color name="theme_forest_green_background">#121212</color>
+    <color name="theme_forest_green_container">#202020</color>
+
+    <color name="theme_royal_purple_primary">#A78BFA</color>
+    <color name="theme_royal_purple_secondary">#8B5CF6</color>
+    <color name="theme_royal_purple_background">#121212</color>
+    <color name="theme_royal_purple_container">#202020</color>
+
+    <color name="theme_sunset_orange_primary">#FB923C</color>
+    <color name="theme_sunset_orange_secondary">#F97316</color>
+    <color name="theme_sunset_orange_background">#121212</color>
+    <color name="theme_sunset_orange_container">#202020</color>
+
+    <color name="theme_golden_yellow_primary">#FACC15</color>
+    <color name="theme_golden_yellow_secondary">#EAB308</color>
+    <color name="theme_golden_yellow_background">#121212</color>
+    <color name="theme_golden_yellow_container">#202020</color>
+
+    <color name="theme_rose_pink_primary">#F472B6</color>
+    <color name="theme_rose_pink_secondary">#EC4899</color>
+    <color name="theme_rose_pink_background">#121212</color>
+    <color name="theme_rose_pink_container">#202020</color>
+
+    <color name="theme_teal_primary">#2DD4BF</color>
+    <color name="theme_teal_secondary">#14B8A6</color>
+    <color name="theme_teal_background">#121212</color>
+    <color name="theme_teal_container">#202020</color>
+
+    <color name="theme_midnight_primary">#E2E8F0</color>
+    <color name="theme_midnight_secondary">#94A3B8</color>
+    <color name="theme_midnight_background">#121212</color>
+    <color name="theme_midnight_container">#202020</color>
+
+    <color name="theme_burgundy_primary">#FB7185</color>
+    <color name="theme_burgundy_secondary">#F43F5E</color>
+    <color name="theme_burgundy_background">#121212</color>
+    <color name="theme_burgundy_container">#202020</color>
+
+    <color name="theme_emerald_primary">#34D399</color>
+    <color name="theme_emerald_secondary">#10B981</color>
+    <color name="theme_emerald_background">#121212</color>
+    <color name="theme_emerald_container">#202020</color>
+</resources>

@@ -1,0 +1,483 @@
+<resources>
+    <string name="app_name">Client Store</string>
+    <string name="app_subtitle">إدارة المنتجات والمخزون</string>
+    <string name="currency_symbol">د.م</string>
+
+    <!-- Dashboard / Main -->
+    <string name="search_hint">ابحث عن منتج أو قسم…</string>
+    <string name="category_all">جميع المنتجات</string>
+    <string name="categories_title">الأقسام</string>
+    <string name="manage_categories">إدارة الأقسام</string>
+    <string name="empty_products_title">لا توجد منتجات</string>
+    <string name="empty_products_desc">اضغط على زر + في الأسفل لإضافة أول منتج لمتجرك.</string>
+    <string name="empty_search_desc">لا توجد منتجات تطابق بحثك أو التصنيف المحدد.</string>
+    <string name="add_product">إضافة منتج</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="backup_title">النسخ الاحتياطي</string>
+
+    <!-- Sections in Add/Edit Product -->
+    <string name="section_basic_info">المعلومات الأساسية</string>
+    <string name="section_properties">الخصائص</string>
+    <string name="section_dimensions">الأبعاد والقياسات (اختياري)</string>
+    <string name="section_weight_volume">الوزن والسعة (اختياري)</string>
+
+    <!-- Product Fields -->
+    <string name="product_name">اسم المنتج</string>
+    <string name="product_name_hint">مثال: قميص قطني، هاتف ذكي…</string>
+    <string name="purchase_price">ثمن الشراء (د.م)</string>
+    <string name="purchase_price_hint">0.00</string>
+    <string name="selling_price">ثمن البيع (د.م)</string>
+    <string name="selling_price_hint">0.00</string>
+    <string name="color">اللون</string>
+    <string name="color_hint">مثال: أزرق، أسود…</string>
+    <string name="size">المقاس</string>
+    <string name="custom_size_hint">اكتب المقاس المخصص…</string>
+    <string name="category">القسم</string>
+    <string name="select_category">اختر القسم</string>
+    <string name="product_image">صور المنتج</string>
+    <string name="tap_to_choose_image">اضغط لاختيار صورة من المعرض</string>
+    <string name="add_more_images">إضافة صور أخرى</string>
+    <string name="primary_image">رئيسية</string>
+    <string name="set_as_primary">تعيين كرئيسية</string>
+    <string name="change_image">تغيير الصورة</string>
+    <string name="save_product">حفظ المنتج</string>
+    <string name="update_product">تحديث المنتج</string>
+    <string name="edit_product">تعديل المنتج</string>
+    <string name="delete_product">حذف المنتج</string>
+
+    <!-- Measurements and Units -->
+    <string name="length">الطول</string>
+    <string name="width">العرض</string>
+    <string name="height">الارتفاع</string>
+    <string name="weight">الوزن</string>
+    <string name="volume">السعة / الحجم</string>
+    <string name="unit_mm">ملم</string>
+    <string name="unit_cm">سم</string>
+    <string name="unit_m">م</string>
+    <string name="unit_g">غ</string>
+    <string name="unit_kg">كغ</string>
+    <string name="unit_mg">ملغ</string>
+    <string name="unit_ml">مل</string>
+    <string name="unit_l">لتر</string>
+    <string name="size_custom">مخصص</string>
+
+    <!-- Details Screen -->
+    <string name="product_details">تفاصيل المنتج</string>
+    <string name="profit_margin">الربح المحقق</string>
+    <string name="specifications">المواصفات والقياسات</string>
+    <string name="product_gallery">معرض صور المنتج</string>
+    <string name="confirm_delete_title">حذف المنتج؟</string>
+    <string name="confirm_delete_message">هل أنت متأكد من رغبتك في حذف هذا المنتج؟ سيتم نقله إلى سجل النسخ الاحتياطي مع إمكانية استرجاعه لاحقاً.</string>
+
+    <!-- Category Management -->
+    <string name="add_category">إضافة قسم جديد</string>
+    <string name="category_name">اسم القسم</string>
+    <string name="category_name_hint">مثال: ملابس، إلكترونيات، مواد غذائية…</string>
+    <string name="edit_category">تعديل القسم</string>
+    <string name="delete_category">حذف القسم</string>
+    <string name="confirm_delete_category_title">حذف القسم؟</string>
+    <string name="category_has_products_warning">هذا القسم يحتوي حالياً على %1$d منتج. يرجى إعادة تعيين المنتجات أو حذفها أولاً.</string>
+    <string name="all_categories_subtitle">جميع الأقسام المسجلة</string>
+
+    <!-- Backup Dashboard Strings -->
+    <string name="backup_dashboard_title">لوحة التحكم في النسخ الاحتياطي</string>
+    <string name="backup_now">نسخ احتياطي الآن</string>
+    <string name="restore_local">استعادة نسخة محلية</string>
+    <string name="restore_drive">استعادة من Google Drive</string>
+    <string name="backup_history">سجل النسخ وسلة المحذوفات</string>
+    <string name="google_account_title">حساب Google Drive</string>
+    <string name="connect_google">ربط حساب Google</string>
+    <string name="disconnect_google">فصل الحساب</string>
+    <string name="connected_as">متصل بالحساب: %1$s</string>
+    <string name="not_connected">غير متصل بحساب Google</string>
+    <string name="sync_status_title">حالة المزامنة</string>
+    <string name="status_synced">تمت المزامنة بنجاح</string>
+    <string name="status_in_progress">النسخ الاحتياطي قيد الإنشاء…</string>
+    <string name="status_waiting_network">في انتظار الاتصال بالإنترنت</string>
+    <string name="status_failed">فشل النسخ الاحتياطي</string>
+    <string name="status_none">لم يتم إنشاء نسخة بعد</string>
+    <string name="last_local_backup">آخر نسخة محلية: %1$s</string>
+    <string name="last_cloud_backup">آخر نسخة سحابية: %1$s</string>
+    <string name="products_added_counter">منتجات مضافة منذ آخر نسخة: %1$d / %2$d</string>
+    <string name="unsynced_changes_counter">تغييرات غير متزامنة: %1$d</string>
+    <string name="unsynced_changes_format">توجد %1$d تغييرات بانتظار المزامنة</string>
+    <string name="purchase_price_format">الشراء: %1$s</string>
+
+    <string name="local_backup_section">النسخ الاحتياطي المحلي</string>
+    <string name="cloud_backup_section">النسخ السحابي (Google Drive)</string>
+    <string name="local_backup_present">توجد نسخة محلية محفوظة</string>
+    <string name="local_backup_absent">لا توجد نسخة محلية بعد</string>
+    <string name="local_backup_stats">الحجم: %1$s • المنتجات: %2$d • الصور: %3$d</string>
+    <string name="cloud_status_not_synced">لم تتم المزامنة بعد</string>
+    <string name="cloud_status_uploading">جاري الرفع إلى Google Drive…</string>
+    <string name="cloud_status_success">تم الرفع بنجاح</string>
+    <string name="cloud_status_failed">فشل الرفع</string>
+    <string name="cloud_status_waiting">في انتظار الإنترنت</string>
+    <string name="cloud_backup_file_info">الملف: %1$s • الحجم: %2$s</string>
+    <string name="cloud_file_id_info">معرف الملف: %1$s</string>
+    <string name="cloud_error_prefix">خطأ الرفع: %1$s</string>
+    <string name="delete_cloud_backup">حذف من السحابة</string>
+    <string name="delete_cloud_backup_confirm">هل تريد حذف هذه النسخة نهائياً من Google Drive؟</string>
+
+    <!-- Backup History & Deleted Products -->
+    <string name="tab_backups">النسخ الاحتياطية</string>
+    <string name="tab_deleted_products">المنتجات المحذوفة</string>
+    <string name="restore_product">استرجاع المنتج للمتجر</string>
+    <string name="restore_backup_confirm_title">استعادة النسخة الاحتياطية؟</string>
+    <string name="restore_backup_confirm_msg">سيتم استبدال البيانات الحالية بمحتويات هذه النسخة الاحتياطية مع حفظ نسخة أمان تلقائية. هل تريد المتابعة؟</string>
+    <string name="empty_backups">لا توجد نسخ احتياطية مسجلة بعد.</string>
+    <string name="empty_deleted_products">سلة المحذوفات فارغة.</string>
+
+    <!-- Settings Screen -->
+    <string name="appearance_settings">المظهر والتصميم</string>
+    <string name="theme_label">السمة والوضع الليلي</string>
+    <string name="theme_light">الوضع الفاتح</string>
+    <string name="theme_dark">الوضع الداكن</string>
+    <string name="theme_system">تلقائي حسب النظام</string>
+    <string name="font_size_label">حجم الخط العربي</string>
+    <string name="font_small">صغير</string>
+    <string name="font_medium">متوسط</string>
+    <string name="font_large">كبير</string>
+    <string name="card_compact_label">تنسيق بطاقات المنتجات مصغر ومضغوط</string>
+
+    <string name="product_display_settings">عرض عناصر بطاقة المنتج</string>
+    <string name="pref_show_image">عرض صورة المنتج</string>
+    <string name="pref_show_selling_price">عرض ثمن البيع</string>
+    <string name="pref_show_purchase_price">عرض ثمن الشراء</string>
+    <string name="pref_show_category">عرض تصنيف القسم</string>
+    <string name="pref_show_color">عرض اللون</string>
+    <string name="pref_show_size">عرض المقاس</string>
+
+    <string name="currency_settings">إعدادات العملة</string>
+    <string name="pref_currency_symbol">رمز العملة المعروض</string>
+
+    <string name="backup_settings">إعدادات النسخ الاحتياطي</string>
+    <string name="pref_auto_local_backup">تفعيل النسخ الاحتياطي التلقائي المحلي</string>
+    <string name="pref_google_drive_backup">تفعيل النسخ الاحتياطي السحابي (Google Drive)</string>
+    <string name="pref_threshold_label">عدد المنتجات الجديدة للمزامنة السحابية (افتراضي: 10)</string>
+    <string name="pref_backup_on_edit">نسخ احتياطي عند تعديل أي منتج</string>
+    <string name="pref_backup_on_delete">نسخ احتياطي عند حذف أي منتج</string>
+    <string name="pref_retention_label">الحد الأقصى للنسخ الاحتياطية المحتفظ بها (افتراضي: 5)</string>
+
+    <string name="general_settings">إعدادات عامة</string>
+    <string name="pref_confirm_delete">طلب تأكيد قبل الحذف</string>
+    <string name="about_app">حول التطبيق</string>
+    <string name="about_app_desc">تطبيق متجري - نظام إدارة المخزون والمنتجات للمحلات التجارية المغربية.</string>
+    <string name="version_label">إصدار التطبيق: 1.0 (Morocco Edition)</string>
+
+    <!-- Common Actions -->
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="delete">حذف</string>
+    <string name="edit">تعديل</string>
+    <string name="ok">حسناً</string>
+    <string name="restore">استعادة</string>
+
+    <!-- Messages & Validation Errors -->
+    <string name="error_name_empty">يرجى إدخال اسم المنتج</string>
+    <string name="error_invalid_purchase_price">يرجى إدخال ثمن شراء صحيح</string>
+    <string name="error_invalid_selling_price">يرجى إدخال ثمن بيع صحيح</string>
+    <string name="error_select_category">يرجى اختيار قسم للمنتج</string>
+    <string name="error_category_name_empty">لا يمكن أن يكون اسم القسم فارغاً</string>
+    <string name="error_category_exists">يوجد قسم بهذا الاسم مسبقاً</string>
+    <string name="success_product_saved">تم حفظ المنتج بنجاح</string>
+    <string name="success_product_updated">تم تحديث المنتج بنجاح</string>
+    <string name="success_product_deleted">تم نقل المنتج إلى سلة المحذوفات والنسخ الاحتياطي</string>
+    <string name="success_product_restored">تم استرجاع المنتج بنجاح للمتجر</string>
+    <string name="success_category_added">تمت إضافة القسم بنجاح</string>
+    <string name="success_category_updated">تم تحديث القسم بنجاح</string>
+    <string name="success_category_deleted">تم حذف القسم بنجاح</string>
+    <string name="success_backup_created">تم إنشاء النسخة الاحتياطية بنجاح</string>
+    <string name="success_restore">تمت استعادة البيانات بنجاح</string>
+    <string name="options">خيارات</string>
+    <string name="fullscreen_zoom">تكبير في ملء الشاشة</string>
+    <string name="delete_image">حذف هذه الصورة</string>
+    <string name="confirm_delete_image">هل أنت متأكد من حذف هذه الصورة؟</string>
+    <string name="processing_image">جاري معالجة الصورة وعزل الخلفية…</string>
+    <string name="single_drive_backup_desc">ملف سحابي واحد يتم تحديثه تلقائياً</string>
+
+    <!-- Background Removal Screen -->
+    <string name="bg_removal_title">إزالة خلفية الصور</string>
+    <string name="bg_removal_subtitle">معاينة عزل المنتج تلقائياً بالذكاء الاصطناعي</string>
+    <string name="use_processed_images">استخدام الصور بعد إزالة الخلفية</string>
+    <string name="use_original_images">استخدام الصور الأصلية</string>
+    <string name="original_image_label">الصورة الأصلية</string>
+    <string name="processed_image_label">بعد إزالة الخلفية</string>
+    <string name="bg_processing_status">جاري عزل الخلفية بالذكاء الاصطناعي…</string>
+    <string name="bg_removed_success">تم عزل الخلفية بنجاح</string>
+    <string name="bg_removed_failed">تم حفظ الصورة الأصلية</string>
+    <string name="option_use_processed">النسخة المعزولة</string>
+    <string name="option_use_original">النسخة الأصلية</string>
+
+    <!-- Multi-selection & Bulk Deletion -->
+    <string name="select_all">تحديد الكل</string>
+    <string name="deselect_all">إلغاء التحديد</string>
+    <string name="selected_count">%1$d محددة</string>
+    <string name="confirm_bulk_delete_title">حذف المنتجات المحددة؟</string>
+    <string name="confirm_bulk_delete_message">هل أنت متأكد من رغبتك في حذف %1$d منتجات محددة؟ سيتم نقلها إلى سلة المحذوفات مع إمكانية استرجاعها لاحقاً.</string>
+    <string name="bulk_delete_success">تم حذف %1$d منتجات بنجاح</string>
+
+    <!-- Security & Password Protection -->
+    <string name="security_section_title">الأمان والخصوصية</string>
+    <string name="create_password_title">إنشاء كلمة المرور</string>
+    <string name="create_password_desc">لحماية بيانات متجرك وأسعار الشراء، يرجى إنشاء كلمة مرور</string>
+    <string name="unlock_title">فتح التطبيق</string>
+    <string name="unlock_desc">أدخل كلمة المرور لإلغاء القفل والمتابعة</string>
+    <string name="change_password_title">تغيير كلمة المرور</string>
+    <string name="change_password_desc">تحديث كلمة المرور لحماية التطبيق</string>
+    <string name="password_label">كلمة المرور</string>
+    <string name="confirm_password_label">تأكيد كلمة المرور</string>
+    <string name="current_password_label">كلمة المرور الحالية</string>
+    <string name="new_password_label">كلمة المرور الجديدة</string>
+    <string name="confirm_new_password_label">تأكيد كلمة المرور الجديدة</string>
+    <string name="password_hint">••••••••</string>
+    <string name="confirm_password_dialog_title">تأكيد كلمة المرور</string>
+    <string name="confirm_password_dialog_msg">أدخل كلمة المرور للمتابعة</string>
+    <string name="password_mismatch_error">كلمة المرور غير متطابقة</string>
+    <string name="password_incorrect_error">كلمة المرور غير صحيحة</string>
+    <string name="password_too_short_error">يجب أن تتكون كلمة المرور من 4 أحرف على الأقل</string>
+    <string name="password_empty_error">يرجى إدخال كلمة المرور</string>
+    <string name="password_created_success">تم إنشاء كلمة المرور بنجاح</string>
+    <string name="password_changed_success">تم تغيير كلمة المرور بنجاح</string>
+    <string name="btn_save_password">حفظ كلمة المرور</string>
+    <string name="btn_unlock">إلغاء القفل</string>
+    <string name="btn_confirm">تأكيد</string>
+
+    <!-- Security Settings Toggles -->
+    <string name="pref_require_password_startup_title">طلب كلمة المرور عند فتح التطبيق</string>
+    <string name="pref_require_password_startup_desc">عند التعطيل، يفتح التطبيق مباشرة مع استمرار حماية العمليات الحساسة</string>
+    <string name="pref_protect_sensitive_title">حماية العمليات الحساسة</string>
+    <string name="pref_protect_sensitive_desc">طلب تأكيد كلمة المرور قبل الحذف أو الاستعادة</string>
+    <string name="pref_mask_purchase_price_title">إخفاء ثمن الشراء</string>
+    <string name="pref_mask_purchase_price_desc">عرض ثمن الشراء مشفراً (••••••) بشكل افتراضي</string>
+    <string name="pref_change_password_btn">تغيير كلمة المرور الآن</string>
+    <string name="create_password_first_hint">يرجى إنشاء كلمة مرور أولاً لتفعيل قفل التطبيق</string>
+    <string name="privacy_purchase_price">خصوصية ثمن الشراء</string>
+    <string name="purchase_price_masked">الشراء: ••••••</string>
+    <string name="purchase_price_masked_details">ثمن الشراء: ••••••</string>
+    <string name="reveal_purchase_price">عرض ثمن الشراء</string>
+
+    <!-- Theme Customization (10 Themes) -->
+    <string name="theme_selection_title">المظهر والألوان</string>
+    <string name="theme_select_palette">اختر سمة التطبيق المفضلة</string>
+    <string name="theme_ocean_blue">الأزرق المحيطي</string>
+    <string name="theme_forest_green">الأخضر الطبيعي</string>
+    <string name="theme_royal_purple">البنفسجي الملكي</string>
+    <string name="theme_sunset_orange">البرتقالي</string>
+    <string name="theme_golden_yellow">الذهبي</string>
+    <string name="theme_rose_pink">الوردي</string>
+    <string name="theme_teal">الفيروزي</string>
+    <string name="theme_midnight">الرمادي الليلي</string>
+    <string name="theme_burgundy">العنابي</string>
+    <string name="theme_emerald">الزمردي</string>
+
+    <!-- Biometric Authentication (Feature 2) -->
+    <string name="auth_method_title">طريقة التحقق وتسجيل الدخول</string>
+    <string name="auth_method_desc">اختر طريقة فتح التطبيق والعمليات الحساسة</string>
+    <string name="auth_method_password">كلمة المرور فقط</string>
+    <string name="auth_method_biometric">البصمة أو التعرف على الوجه</string>
+    <string name="biometric_prompt_title">تأكيد الهوية</string>
+    <string name="biometric_prompt_subtitle">استخدم البصمة أو التعرف على الوجه للمتابعة</string>
+    <string name="biometric_prompt_negative">استخدام كلمة المرور</string>
+    <string name="biometric_not_available">المصادقة الحيوية غير مدعومة أو غير مفعلة على جهازك، سيتم استخدام كلمة المرور</string>
+
+    <!-- Camera Capture (Feature 4) -->
+    <string name="camera_option_gallery">اختيار من المعرض</string>
+    <string name="camera_option_camera">التصوير بالكاميرا</string>
+    <string name="select_image_source">إضافة صور للمنتج</string>
+
+    <!-- Red Backup Warning Banner (Feature 7) -->
+    <string name="backup_pending_warning_title">تنبيه: توجد تغييرات لم يتم حفظها في النسخة الاحتياطية السحابية</string>
+    <string name="backup_pending_no_internet">لا يوجد اتصال بالإنترنت. تم الاحتفاظ بالتغييرات محلياً وسيتم رفعها عند عودة الاتصال.</string>
+    <string name="backup_failed_warning">تنبيه: فشل رفع آخر نسخة سحابية، اضغط للنسخ الآن</string>
+    <string name="backup_in_progress">جاري النسخ الاحتياطي&#8230;</string>
+    <string name="backup_synced_success">تم حفظ النسخة السحابية بنجاح</string>
+
+    <!-- Persistent SAF Backup & Settings (Feature 5, 6, 8) -->
+    <string name="pref_auto_cloud_on_wifi_only">النسخ السحابي عبر Wi-Fi فقط</string>
+    <string name="pref_show_backup_warning">عرض تنبيه عند وجود تغييرات غير متزامنة</string>
+    <string name="persistent_backup_folder_title">مجلد النسخ الاحتياطي الدائم</string>
+    <string name="choose_backup_folder">تحديد مجلد خارجي دائم</string>
+    <string name="backup_folder_selected">تم تحديد مجلد النسخ الاحتياطي بنجاح</string>
+    <string name="pending_changes_count">التغييرات السحابية المعلقة: %1$d</string>
+    <string name="local_backup_location">موقع النسخة الدائمة: %1$s</string>
+    <string name="local_backup_location_default">المجلد الداخلي (افتراضي)</string>
+    <string name="btn_change_backup_folder">تغيير مجلد النسخ الدائم</string>
+
+    <!-- Bottom Navigation & New Features -->
+    <string name="nav_products">المنتجات</string>
+    <string name="nav_credit">الكريدي</string>
+    <string name="nav_invoices">الفواتير</string>
+
+    <!-- Currency and Prices -->
+    <string name="currency_mad">درهم</string>
+    <string name="currency_rial">ريال</string>
+    <string name="currency_mad_full">درهم (MAD)</string>
+    <string name="price_not_specified">غير محدد</string>
+    <string name="purchase_price_optional">ثمن الشراء (اختياري)</string>
+    <string name="selling_price_optional">ثمن البيع (اختياري)</string>
+
+    <!-- Credit Management -->
+    <string name="credit_management_title">إدارة الكريدي والديون</string>
+    <string name="credit_lent_title">كريدي كنسالو</string>
+    <string name="credit_lent_subtitle">أموال يدان بها الآخرون لك ويجب استردادها</string>
+    <string name="credit_borrowed_title">كريدي عليا</string>
+    <string name="credit_borrowed_subtitle">أموال أنت مدين بها للآخرين ويجب سدادها</string>
+    <string name="total_lent">مجموع ما كنسال</string>
+    <string name="total_borrowed">مجموع ما عليا</string>
+    <string name="net_balance">الرصيد الصافي</string>
+    <string name="add_credit">إضافة كريدي</string>
+    <string name="edit_credit">تعديل الكريدي</string>
+    <string name="delete_credit">حذف الكريدي</string>
+    <string name="credit_person_name">اسم الشخص</string>
+    <string name="credit_person_name_hint">مثال: محمد، عبد الكريم…</string>
+    <string name="credit_title_label">عنوان أو تفاصيل الكريدي</string>
+    <string name="credit_title_hint">مثال: سلعة، سلف نقدي، فاتورة رقم 12…</string>
+    <string name="credit_amount_label">المبلغ</string>
+    <string name="credit_amount_hint">0.00</string>
+    <string name="credit_date_label">تاريخ الدين</string>
+    <string name="credit_due_date_label">تاريخ الاستحقاق (موعد السداد)</string>
+    <string name="due_date_hint">حدد موعد السداد لتلقي تذكير</string>
+    <string name="due_date_overdue">متأخر</string>
+    <string name="due_date_today">مستحق اليوم</string>
+    <string name="due_date_future">مستحق في: %1$s</string>
+    <string name="no_due_date">بدون موعد محدد</string>
+    <string name="credit_paid">تم السداد</string>
+    <string name="credit_unpaid">غير مسدد</string>
+    <string name="mark_as_paid">تحديد كمسدد</string>
+    <string name="mark_as_unpaid">تحديد كغير مسدد</string>
+    <string name="no_credits_title">لا توجد سجلات كريدي</string>
+    <string name="no_credits_desc">اضغط على زر الإضافة لتسجيل معاملة كريدي جديدة</string>
+    <string name="filter_all">الكل</string>
+    <string name="tab_due_soon">المستحقة قريباً</string>
+    <string name="filter_favorites">المفضلة ⭐</string>
+    <string name="added_to_favorites">تمت الإضافة إلى المفضلة</string>
+    <string name="removed_from_favorites">تمت الإزالة من المفضلة</string>
+    <string name="drawer_favorites">المفضلة ⭐</string>
+    <string name="favorites_title">المنتجات المفضلة ⭐</string>
+    <string name="favorites_banner_subtitle">يتم عرض المنتجات المحددة كمفضلة فقط</string>
+    <string name="back_to_all_products">عرض كل المنتجات</string>
+    <string name="search_credit_hint">ابحث عن شخص أو مبلغ…</string>
+    <string name="search_invoices_hint">ابحث عن فاتورة أو مورد…</string>
+    <string name="add_invoice_category_title">إضافة قسم فواتير جديد</string>
+    <string name="invoice_category_name_hint">مثال: إيجار، كهرباء، فواتير موردين…</string>
+
+    <!-- Dedicated Invoices (Purchase Receipts) -->
+    <string name="invoices_title">فواتير ومستندات الشراء</string>
+    <string name="add_invoice_title">إضافة فاتورة شراء</string>
+    <string name="edit_invoice_title">تعديل الفاتورة</string>
+    <string name="delete_invoice_title">حذف الفاتورة</string>
+    <string name="invoice_supplier_name">اسم المورد / صاحب الفاتورة</string>
+    <string name="invoice_supplier_hint">مثال: شركة النور، تاجر الجملة، مستودع الأمل…</string>
+    <string name="invoice_date_label">تاريخ الفاتورة</string>
+    <string name="invoice_amount_label">مبلغ الفاتورة (اختياري)</string>
+    <string name="invoice_notes_label">ملاحظات أو تفاصيل إضافية (اختياري)</string>
+    <string name="invoice_notes_hint">مثال: تفاصيل البضاعة، رقم الوصل، طريقة الدفع…</string>
+    <string name="invoice_attachment">صورة الفاتورة أو الوصل</string>
+    <string name="attach_invoice_camera">تصوير الفاتورة بالكاميرا</string>
+    <string name="attach_invoice_gallery">اختيار الفاتورة من المعرض</string>
+    <string name="remove_invoice_attachment">حذف الفاتورة المرفقة</string>
+    <string name="replace_invoice_attachment">استبدال الفاتورة</string>
+    <string name="no_invoices_title">لا توجد فواتير شراء</string>
+    <string name="no_invoices_desc">اضغط على زر إضافة فاتورة لتصوير وحفظ فواتير السلع ووصولات الشراء</string>
+    <string name="view_invoice">عرض الفاتورة</string>
+    <string name="save_invoice">حفظ الفاتورة</string>
+    <string name="save_invoice_image">حفظ الصورة في الهاتف</string>
+    <string name="invoice_image_saved">تم حفظ صورة الفاتورة في المعرض بنجاح</string>
+    <string name="invoice_image_save_failed">فشل حفظ صورة الفاتورة</string>
+    <string name="invoice_photo_required">يرجى تصوير الفاتورة أو اختيارها من المعرض</string>
+    <string name="invoice_supplier_required">يرجى إدخال اسم المورد أو صاحب الفاتورة</string>
+    <string name="confirm_delete_invoice">هل أنت متأكد من حذف هذه الفاتورة؟</string>
+    <string name="invoice_deleted_success">تم حذف الفاتورة بنجاح</string>
+
+    <!-- Navigation Drawer -->
+    <string name="drawer_menu_title">القائمة الرئيسية</string>
+    <string name="drawer_nav_products">المنتجات ومخزون السلع</string>
+    <string name="drawer_nav_credit">الكريدي والديون</string>
+    <string name="drawer_nav_invoices">فواتير ومستندات الشراء</string>
+    <string name="drawer_group_tools">الأدوات والإدارة</string>
+    <string name="drawer_group_settings">الإعدادات والأمان</string>
+    <string name="drawer_backup_history">سجل النسخ الاحتياطية</string>
+    <string name="drawer_security">قفل التطبيق والأمان</string>
+
+    <!-- Reminders & Notifications -->
+    <string name="reminders_title">تنبيهات ومواعيد الاستحقاق</string>
+    <string name="reminder_notification_title">تذكير بموعد استحقاق الدين</string>
+    <string name="reminder_notification_body">%1$s - المبلغ: %2$s مستحق اليوم!</string>
+    <string name="no_pending_reminders">لا توجد ديون مستحقة حالياً</string>
+    <string name="reminders_channel_name">تذكيرات مواعيد استحقاق الديون</string>
+    <string name="reminders_channel_desc">إشعارات يومية لتذكيرك بمواعيد سداد الديون والكريدي</string>
+    <string name="credit_summary_count">%d أشخاص</string>
+    <string name="confirm_delete_credit">هل أنت متأكد من حذف هذا السجل الخاص بـ \"%s\"؟</string>
+    <string name="credit_deleted_success">تم حذف السجل بنجاح</string>
+
+    <!-- Google OAuth 2.0 Web Client ID (public identifier from Google Cloud Console; never a client secret) -->
+    <string name="google_web_client_id" translatable="false">383221348854-p6e6lrt6dq6ftlcul931hbl9sa70smk5.apps.googleusercontent.com</string>
+
+    <!-- Google Gmail Authentication & GitHub Email Authorization -->
+    <string name="auth_login_title">تسجيل الدخول إلى متجري</string>
+    <string name="auth_login_subtitle">سجّل الدخول بحساب Gmail المرخّص للمتابعة إلى بيانات متجرك</string>
+    <string name="auth_google_sign_in_button">تسجيل الدخول باستخدام جوجل</string>
+    <string name="auth_signing_in">جاري تسجيل الدخول والتحقق…</string>
+    <string name="auth_unauthorized_title">الحساب غير مصرح له</string>
+    <string name="auth_unauthorized_message">لم يعد هذا الحساب مصرحاً له باستخدام التطبيق. يرجى التواصل مع المسؤول للحصول على الموافقة. واتساب : 60-03-04-01-06 </string>
+    <string name="auth_temp_unavailable_title">تعذر التحقق مؤقتاً</string>
+    <string name="auth_temp_unavailable_message">تعذر الاتصال بخدمة التحقق حالياً بسبب خطأ مؤقت في الخادم أو الشبكة. يرجى إعادة المحاولة لاحقاً.</string>
+    <string name="auth_internet_required_title">يلزم الاتصال بالإنترنت</string>
+    <string name="auth_internet_required_message">يتطلب التحقق من حالة الحساب اتصالاً نشطاً بالإنترنت. يرجى الاتصال بالإنترنت ثم الضغط على إعادة التحقق.</string>
+    <string name="auth_not_approved_detail">هذا الحساب غير مسجل أو لم تتم الموافقة عليه بعد. يرجى التواصل مع المسؤول لإضافته.</string>
+    <string name="auth_recheck_button">إعادة التحقق</string>
+    <string name="auth_rechecking_button">جاري التحقق…</string>
+    <string name="auth_switch_account_button">تسجيل الدخول بحساب آخر</string>
+    <string name="auth_error_no_internet">يتطلب التحقق اتصالاً نشطاً بالإنترنت. يرجى الاتصال بالإنترنت ثم إعادة المحاولة.</string>
+    <string name="auth_error_github_unavailable">تعذر الاتصال بخدمة التحقق حالياً. يرجى التأكد من اتصال الإنترنت والمحاولة مجدداً.</string>
+    <string name="auth_error_invalid_google">تعذر التحقق من هوية حساب جوجل. يرجى إعادة تسجيل الدخول.</string>
+    <string name="auth_error_session_expired">انتهت صلاحية جلسة جوجل. يرجى تسجيل الدخول مجدداً.</string>
+    <string name="auth_error_no_google_account">لا يوجد حساب جوجل متاح على هذا الجهاز. يرجى إضافة حساب Gmail في إعدادات الجهاز ثم المحاولة.</string>
+    <string name="auth_error_cancelled">تم إلغاء تسجيل الدخول.</string>
+    <string name="auth_error_account_reauth">تعذر التحقق من حساب جوجل على هذا الجهاز. يرجى إيقاف الـ VPN إن كان مفعّلاً، أو تحديث خدمات Google Play ثم إعادة المحاولة.</string>
+    <string name="auth_error_sha1_package_mismatch">فشل التحقق من هوية التطبيق (بصمة SHA-1 أو اسم الحزمة غير متطابق مع إعدادات Google Cloud OAuth).</string>
+    <string name="auth_error_invalid_client_id">معرف عميل Google OAuth (Web Client ID) غير صالح أو غير مطابق لإعدادات المشروع.</string>
+    <string name="auth_error_developer_config">خطأ في إعدادات تسجيل الدخول بحساب جوجل (Google Cloud OAuth). يرجى مراجعة إعدادات OAuth في وحدة التحكم.</string>
+    <string name="auth_error_network_sign_in">تعذر الاتصال بخدمات جوجل بسبب خطأ في الشبكة. يرجى التحقق من اتصال الإنترنت ثم المحاولة مجدداً.</string>
+    <string name="auth_error_credential_manager">تعذر إكمال تسجيل الدخول عبر مدير بيانات الاعتماد (Credential Manager). يرجى المحاولة مرة أخرى أو تحديث خدمات Google Play.</string>
+    <string name="auth_error_missing_client_id">لم يتم إعداد معرف عميل Google OAuth (Web Client ID) بعد في إعدادات التطبيق.</string>
+    <string name="auth_still_unauthorized">لا يزال هذا الحساب غير مصرح له. يرجى التأكد من موافقة المسؤول ثم إعادة التحقق.</string>
+    <string name="auth_account_label">الحساب الحالي</string>
+
+    <!-- Settings Account & Sign Out -->
+    <string name="settings_account_section_title">حساب التطبيق</string>
+    <string name="settings_signed_in_as">مسجل الدخول بواسطة: %1$s</string>
+    <string name="settings_sign_out_button">تسجيل الخروج</string>
+    <string name="settings_sign_out_confirm_title">تأكيد تسجيل الخروج</string>
+    <string name="settings_sign_out_confirm_message">هل تريد تسجيل الخروج من حساب التطبيق؟ لن يتم حذف أي منتجات أو فواتير أو سجلات كريدي أو نسخ احتياطية.</string>
+    <string name="settings_signed_out_toast">تم تسجيل الخروج بنجاح</string>
+
+    <!-- Mandatory Remote Update Screen -->
+    <string name="update_mandatory_title">يتوفر تحديث جديد</string>
+    <string name="update_mandatory_message">يجب تحديث التطبيق إلى أحدث إصدار قبل متابعة استخدامه.</string>
+    <string name="update_current_version_label">الإصدار الحالي</string>
+    <string name="update_required_version_label">الإصدار المطلوب</string>
+    <string name="update_version_format">%1$s (%2$d)</string>
+    <string name="update_release_notes_label">ملاحظات التحديث</string>
+    <string name="update_default_release_notes">تحسينات في الأداء وإصلاحات مهمة.</string>
+    <string name="update_download_install_button">تحميل وتثبيت التحديث</string>
+    <string name="update_status_preparing">جاري تجهيز التحميل…</string>
+    <string name="update_status_downloading">جاري تحميل التحديث…</string>
+    <string name="update_status_verifying">جاري التحقق من سلامة ملف التحديث…</string>
+    <string name="update_status_installing">جاري فتح شاشة التثبيت…</string>
+    <string name="update_offline_required_message">يتطلب تحميل التحديث اتصالاً نشطاً بالإنترنت. يرجى الاتصال بالإنترنت ثم الضغط على تحميل وتثبيت التحديث.</string>
+    <string name="update_permission_unknown_sources_needed">يرجى تفعيل إذن «تثبيت التطبيقات غير المعروفة» لمتجري ثم العودة لإكمال التثبيت.</string>
+    <string name="update_permission_unknown_sources_denied">لم يتم منح إذن تثبيت التحديثات. يرجى منحه لإكمال التحديث.</string>
+    <string name="update_error_invalid_url">رابط ملف التحديث غير موثوق أو غير صالح.</string>
+    <string name="update_error_insufficient_storage">لا توجد مساحة تخزين كافية على الجهاز. يرجى تفريغ مساحة والمحاولة مجدداً.</string>
+    <string name="update_error_download_failed">انقطع التحميل أو تعذر تحميل ملف التحديث. يرجى التأكد من الإنترنت والمحاولة مرة أخرى.</string>
+    <string name="update_error_checksum_mismatch">فشل التحقق من سلامة ملف التحديث (SHA-256 غير متطابق). تم إلغاء التثبيت لحماية جهازك.</string>
+    <string name="update_error_invalid_apk">ملف التحديث المحمّل تالف أو غير صالح.</string>
+    <string name="update_error_package_mismatch">ملف التحديث لا يطابق معرف التطبيق المثبّت.</string>
+    <string name="update_error_version_too_low">إصدار ملف التحديث المحمّل أقدم من الإصدار المطلوب.</string>
+    <string name="update_error_signature_mismatch">توقيع ملف التحديث غير متوافق مع التطبيق المثبّت. تم رفض التثبيت.</string>
+    <string name="update_error_install_cancelled">تم إلغاء عملية التثبيت. يجب إكمال التحديث لمتابعة استخدام التطبيق.</string>
+    <string name="update_error_install_launch_failed">تعذر فتح مثبّت النظام. يرجى المحاولة مرة أخرى.</string>
+    <string name="update_error_install_failed">فشلت عملية تثبيت التحديث. يرجى المحاولة مرة أخرى.</string>
+</resources>

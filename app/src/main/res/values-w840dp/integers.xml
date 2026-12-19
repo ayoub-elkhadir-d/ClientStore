@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Large screens (10-inch tablets, 840dp+) -->
+    <integer name="product_grid_columns">4</integer>
+    <integer name="invoice_grid_columns">4</integer>
+    <integer name="credit_summary_columns">3</integer>
+</resources>

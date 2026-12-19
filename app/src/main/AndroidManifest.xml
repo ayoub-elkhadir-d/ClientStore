@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <application
+        android:name=".MyStoreApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Drogri">
+
+        <!-- Google Authentication & GitHub Email Authorization Gate (Launcher Entry Point) -->
+        <activity
+            android:name=".AuthGateActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Mandatory Remote Update Gate Activity -->
+        <activity
+            android:name=".MandatoryUpdateActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Receiver for PackageInstaller Session Results -->
+        <receiver
+            android:name=".update.UpdateInstallResultReceiver"
+            android:exported="false" />
+
+        <!-- Password Setup & Startup Lock Activity -->
+        <activity
+            android:name=".PasswordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Main Dashboard Activity -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Add or Edit Product Activity -->
+        <activity
+            android:name=".AddProductActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Product Details Activity -->
+        <activity
+            android:name=".ProductDetailsActivity"
+            android:exported="false" />
+
+        <!-- Categories Management Activity -->
+        <activity
+            android:name=".CategoriesActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Application Settings Activity -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Backup Dashboard Activity -->
+        <activity
+            android:name=".BackupActivity"
+            android:exported="false" />
+
+        <!-- Backup History & Deleted Products Activity -->
+        <activity
+            android:name=".BackupHistoryActivity"
+            android:exported="false" />
+
+        <!-- Full-Screen Zoomable Image Viewer Activity -->
+        <activity
+            android:name=".ImageViewerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Drogri" />
+
+        <!-- AI Background Removal Preview Activity -->
+        <activity
+            android:name=".BackgroundRemovalActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Drogri" />
+
+        <!-- ML Kit Subject Segmentation Model Auto-download -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="subject_segment" />
+
+        <!-- FileProvider for High-Resolution Camera Capture -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Add or Edit Credit Activity -->
+        <activity
+            android:name=".AddCreditActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Add or Edit Dedicated Invoice Activity -->
+        <activity
+            android:name=".AddInvoiceActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Dedicated Invoice Viewer Activity -->
+        <activity
+            android:name=".InvoiceViewerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Drogri" />
+
+        <!-- Receiver for Credit Due Date Reminders -->
+        <receiver
+            android:name=".utils.CreditReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.client.mystore.ACTION_CREDIT_REMINDER" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

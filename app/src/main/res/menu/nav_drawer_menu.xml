@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:id="@+id/group_main" android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_drawer_products"
+            android:icon="@drawable/ic_store"
+            android:title="@string/nav_products" />
+        <item
+            android:id="@+id/nav_drawer_invoices"
+            android:icon="@drawable/ic_receipt"
+            android:title="@string/nav_invoices" />
+        <item
+            android:id="@+id/nav_drawer_credit"
+            android:icon="@drawable/ic_credit"
+            android:title="@string/nav_credit" />
+        <item
+            android:id="@+id/nav_drawer_favorites"
+            android:icon="@drawable/ic_star_filled"
+            android:title="@string/drawer_favorites" />
+    </group>
+
+    <item android:title="@string/drawer_group_tools">
+        <menu>
+            <item
+                android:id="@+id/nav_drawer_categories"
+                android:icon="@drawable/ic_category"
+                android:title="@string/manage_categories" />
+            <item
+                android:id="@+id/nav_drawer_backup"
+                android:icon="@drawable/ic_backup"
+                android:title="@string/backup_title" />
+            <item
+                android:id="@+id/nav_drawer_backup_history"
+                android:icon="@drawable/ic_history"
+                android:title="@string/drawer_backup_history" />
+        </menu>
+    </item>
+
+    <item android:title="@string/drawer_group_settings">
+        <menu>
+            <item
+                android:id="@+id/nav_drawer_settings"
+                android:icon="@drawable/ic_settings"
+                android:title="@string/settings_title" />
+            <item
+                android:id="@+id/nav_drawer_security"
+                android:icon="@drawable/ic_lock"
+                android:title="@string/drawer_security" />
+        </menu>
+    </item>
+</menu>

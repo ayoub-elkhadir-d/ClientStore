@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Default phone grid columns -->
+    <integer name="product_grid_columns">2</integer>
+    <integer name="invoice_grid_columns">2</integer>
+    <integer name="credit_summary_columns">2</integer>
+</resources>

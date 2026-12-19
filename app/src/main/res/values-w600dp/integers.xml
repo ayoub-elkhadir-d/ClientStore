@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Medium screens (7-inch tablets, foldables, 600dp-839dp) -->
+    <integer name="product_grid_columns">3</integer>
+    <integer name="invoice_grid_columns">3</integer>
+    <integer name="credit_summary_columns">3</integer>
+</resources>
