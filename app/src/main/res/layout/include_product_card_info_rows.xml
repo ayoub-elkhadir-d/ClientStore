@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- Row 1: Prices (Selling Price + Purchase Price side by side, wraps if long) -->
+    <com.client.mystore.views.CompactFlowLayout
+        android:id="@+id/flow_prices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp">
+
+        <LinearLayout
+            android:id="@+id/ll_selling_price"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="13dp"
+                android:layout_height="13dp"
+                android:layout_marginEnd="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_payments"
+                app:tint="?attr/themePrimaryText" />
+
+            <TextView
+                android:id="@+id/tv_selling_price"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textColor="?attr/themePrimaryText"
+                android:textSize="14.5sp"
+                android:textStyle="bold"
+                tools:text="120.00 درهم" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_purchase_price"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="3dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_shopping_cart"
+                app:tint="@color/text_secondary" />
+
+            <TextView
+                android:id="@+id/tv_purchase_price"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
+                tools:text="80.00 درهم" />
+        </LinearLayout>
+    </com.client.mystore.views.CompactFlowLayout>
+
+    <!-- Subtle separator between prices and compact properties -->
+    <View
+        android:id="@+id/view_info_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="5dp"
+        android:alpha="0.55"
+        android:background="@color/card_stroke" />
+
+    <!-- Row 2+: Compact Horizontal Property Chips (Stock, Category, Color, Size, Barcode, Status) -->
+    <com.client.mystore.views.CompactFlowLayout
+        android:id="@+id/flow_metadata"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:id="@+id/ll_chip_stock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_product_info_chip"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="3dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="3dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_inventory_2"
+                app:tint="?attr/themePrimaryText" />
+
+            <TextView
+                android:id="@+id/tv_stock_qty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_primary"
+                android:textSize="10.5sp"
+                tools:text="30 وحدة" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_chip_category"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_product_info_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="3dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="3dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_category"
+                app:tint="?attr/themePrimaryText" />
+
+            <TextView
+                android:id="@+id/tv_category_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_primary"
+                android:textSize="10.5sp"
+                tools:text="إكسسوارات" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_chip_color"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_product_info_chip"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="3dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="3dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_palette"
+                app:tint="?attr/themePrimaryText" />
+
+            <TextView
+                android:id="@+id/tv_card_color"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_primary"
+                android:textSize="10.5sp"
+                tools:text="أسود" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_chip_size"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_product_info_chip"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="3dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="3dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_straighten"
+                app:tint="?attr/themePrimaryText" />
+
+            <TextView
+                android:id="@+id/tv_card_size"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_primary"
+                android:textSize="10.5sp"
+                tools:text="XL" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_chip_barcode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_product_info_chip"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="3dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="3dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_qr_code_scanner"
+                app:tint="@color/text_secondary" />
+
+            <TextView
+                android:id="@+id/tv_card_barcode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.Stitch.MonoSm"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp"
+                tools:text="611123456789" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_stock_status_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_status_pill_success"
+            android:paddingHorizontal="7dp"
+            android:paddingVertical="2dp"
+            android:text="@string/stock_pill_in_stock"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </com.client.mystore.views.CompactFlowLayout>
+
+    <!-- Bottom Extras Row: Description + Optional QR Code side by side -->
+    <LinearLayout
+        android:id="@+id/ll_extras_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_card_description"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAlignment="viewStart"
+            android:textColor="@color/text_secondary"
+            android:textSize="10.5sp"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/iv_card_qr"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:background="@color/white"
+            android:contentDescription="@string/pref_show_qr_code"
+            android:padding="2dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

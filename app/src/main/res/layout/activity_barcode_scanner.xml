@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/stitch_deep_navy"
+    android:orientation="vertical">
+
+    <!-- Top App Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp">
+
+        <ImageButton
+            android:id="@+id/btn_scanner_back"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cancel"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/stitch_on_primary" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/barcode_scanner_title"
+            android:textAppearance="@style/TextAppearance.Stitch.TitleLg"
+            android:textColor="@color/stitch_on_primary" />
+    </LinearLayout>
+
+    <!-- Camera Preview + Overlay -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.camera.view.PreviewView
+            android:id="@+id/preview_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Scan Target Box & Hint -->
+        <LinearLayout
+            android:id="@+id/layout_scan_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <View
+                android:layout_width="260dp"
+                android:layout_height="160dp"
+                android:background="@drawable/bg_status_pill_primary"
+                android:alpha="0.22" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@color/stitch_scrim"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
+                android:text="@string/barcode_scanner_hint"
+                android:textAppearance="@style/TextAppearance.Stitch.BodyMd"
+                android:textColor="@color/stitch_on_primary" />
+        </LinearLayout>
+
+        <!-- Permission Denied Fallback -->
+        <LinearLayout
+            android:id="@+id/layout_permission_fallback"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/stitch_deep_navy"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_qr_code_scanner"
+                app:tint="@color/stitch_on_primary" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="@string/barcode_camera_permission_rationale"
+                android:textAppearance="@style/TextAppearance.Stitch.BodyMd"
+                android:textColor="@color/stitch_on_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_grant_camera"
+                style="@style/Widget.Stitch.Button.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/barcode_grant_permission" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Manual Entry Fallback Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/stitch_surface_container_lowest"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <EditText
+            android:id="@+id/et_manual_barcode"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:background="@color/stitch_surface_container_low"
+            android:hint="@string/barcode_manual_hint"
+            android:imeOptions="actionDone"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingHorizontal="12dp"
+            android:textAppearance="@style/TextAppearance.Stitch.MonoSm"
+            android:textColor="@color/stitch_on_surface" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_manual_confirm"
+            style="@style/Widget.Stitch.Button.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:text="@string/barcode_manual_confirm" />
+    </LinearLayout>
+</LinearLayout>

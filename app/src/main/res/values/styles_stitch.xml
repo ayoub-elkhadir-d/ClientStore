@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ========================================================== -->
+    <!-- STITCH DESIGN SYSTEM — REUSABLE WIDGET & COMPONENT STYLES  -->
+    <!-- ========================================================== -->
+
+    <!-- Elevated White Content Card (rounded-xl, subtle border) -->
+    <style name="Widget.Stitch.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">@dimen/stitch_radius_xl</item>
+        <item name="cardElevation">1dp</item>
+        <item name="strokeWidth">@dimen/stitch_stroke_thin</item>
+        <item name="strokeColor">@color/stitch_outline_variant</item>
+        <item name="cardBackgroundColor">@color/stitch_surface_container_lowest</item>
+    </style>
+
+    <!-- Compact List Item Card (rounded-lg) -->
+    <style name="Widget.Stitch.Card.Item" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">@dimen/stitch_radius_lg</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">@dimen/stitch_stroke_thin</item>
+        <item name="strokeColor">@color/stitch_outline_variant</item>
+        <item name="cardBackgroundColor">@color/stitch_surface_container_lowest</item>
+    </style>
+
+    <!-- Hero Card (Deep Theme Accent) -->
+    <style name="Widget.Stitch.Card.Hero" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">@dimen/stitch_radius_xl</item>
+        <item name="cardElevation">2dp</item>
+        <item name="cardBackgroundColor">?attr/themePrimaryDeep</item>
+    </style>
+
+    <!-- Colored KPI Card Base -->
+    <style name="Widget.Stitch.Card.Kpi" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">@dimen/stitch_radius_lg</item>
+        <item name="cardElevation">2dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <!-- Primary CTA Button -->
+    <style name="Widget.Stitch.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">?attr/themeButtonPrimaryBackground</item>
+        <item name="android:textColor">?attr/themeOnPrimary</item>
+        <item name="cornerRadius">@dimen/stitch_radius_md</item>
+        <item name="android:minHeight">@dimen/stitch_button_height</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="iconTint">?attr/themeOnPrimary</item>
+    </style>
+
+    <!-- Compact Primary Button (Header CTAs) -->
+    <style name="Widget.Stitch.Button.Primary.Small" parent="Widget.Stitch.Button.Primary">
+        <item name="android:minHeight">@dimen/stitch_button_height_sm</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="iconSize">16dp</item>
+        <item name="iconPadding">6dp</item>
+    </style>
+
+    <!-- Secondary Outlined Button -->
+    <style name="Widget.Stitch.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/stitch_surface_container_lowest</item>
+        <item name="android:textColor">@color/stitch_on_surface</item>
+        <item name="strokeColor">@color/stitch_outline_variant</item>
+        <item name="strokeWidth">@dimen/stitch_stroke_thin</item>
+        <item name="cornerRadius">@dimen/stitch_radius_md</item>
+        <item name="android:minHeight">@dimen/stitch_button_height</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="iconTint">@color/stitch_on_surface</item>
+    </style>
+
+    <!-- Tonal Secondary Button (Teal) -->
+    <style name="Widget.Stitch.Button.Secondary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/stitch_secondary</item>
+        <item name="android:textColor">@color/stitch_on_secondary</item>
+        <item name="cornerRadius">@dimen/stitch_radius_md</item>
+        <item name="android:minHeight">@dimen/stitch_button_height</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="iconTint">@color/stitch_on_secondary</item>
+    </style>
+
+    <!-- Outlined TextInputLayout -->
+    <style name="Widget.Stitch.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/stitch_surface_container_low</item>
+        <item name="boxCornerRadiusTopStart">@dimen/stitch_radius_md</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/stitch_radius_md</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/stitch_radius_md</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/stitch_radius_md</item>
+        <item name="boxStrokeColor">@color/stitch_outline_variant</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="hintTextColor">@color/stitch_on_surface_variant</item>
+    </style>
+
+    <!-- Stitch Filter Chip -->
+    <style name="Widget.Stitch.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipCornerRadius">@dimen/stitch_radius_full</item>
+        <item name="chipMinHeight">@dimen/stitch_chip_height</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipStrokeColor">@color/stitch_outline_variant</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Status Badge Text -->
+    <style name="TextAppearance.Stitch.StatusPill" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Typography Scale (Font family wired in T-002) -->
+    <style name="TextAppearance.Stitch.HeadlineLg" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/stitch_on_surface</item>
+    </style>
+
+    <style name="TextAppearance.Stitch.HeadlineMd" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/stitch_on_surface</item>
+    </style>
+
+    <style name="TextAppearance.Stitch.TitleLg" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/stitch_on_surface</item>
+    </style>
+
+    <style name="TextAppearance.Stitch.TitleMd" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/stitch_on_surface</item>
+    </style>
+
+    <style name="TextAppearance.Stitch.TitleSm" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/stitch_on_surface</item>
+    </style>
+
+    <style name="TextAppearance.Stitch.BodyMd" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/stitch_on_surface</item>
+    </style>
+
+    <style name="TextAppearance.Stitch.BodySm" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/stitch_on_surface_variant</item>
+    </style>
+
+    <style name="TextAppearance.Stitch.LabelMd" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/stitch_on_surface_variant</item>
+    </style>
+
+    <style name="TextAppearance.Stitch.LabelSm" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/stitch_on_surface_variant</item>
+    </style>
+
+    <style name="TextAppearance.Stitch.MonoSm" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/stitch_on_surface_variant</item>
+    </style>
+
+    <!-- Unified Pill Filter/Sort Button (White surface + soft shadow + blue icon + bold label) -->
+    <style name="Widget.Stitch.PillFilterButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">42dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">18dp</item>
+        <item name="android:paddingRight">18dp</item>
+        <item name="android:elevation">3dp</item>
+        <item name="android:textColor">@color/stitch_on_surface</item>
+        <item name="android:textSize">13.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="backgroundTint">@color/surface</item>
+        <item name="cornerRadius">22dp</item>
+        <item name="strokeColor">@color/card_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconTint">?attr/themeIconAccent</item>
+    </style>
+
+    <!-- Unified Primary Pill CTA Button (Theme gradient + soft shadow + white bold label) -->
+    <style name="Widget.Stitch.PrimaryPillButton" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">28dp</item>
+        <item name="android:paddingRight">28dp</item>
+        <item name="android:background">@drawable/bg_btn_gradient_blue</item>
+        <item name="android:elevation">6dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">14.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="backgroundTint">@null</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconTint">@color/white</item>
+    </style>
+
+    <!-- Floating Bottom Navigation Active Pill & Typography -->
+    <style name="ShapeAppearance.Stitch.Pill" parent="ShapeAppearance.Material3.Corner.Full" />
+
+    <style name="Widget.Stitch.BottomNavActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">?attr/themePrimaryLight</item>
+        <item name="android:width">58dp</item>
+        <item name="android:height">32dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Stitch.Pill</item>
+    </style>
+
+    <style name="TextAppearance.Stitch.BottomNavActive" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">11.5sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Stitch.BottomNavInactive" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <!-- Reusable Form Field Label & Rounded Input Box Styles -->
+    <style name="TextAppearance.Stitch.FieldLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#1E293B</item>
+    </style>
+
+    <style name="Widget.Stitch.FormInputBox" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="hintEnabled">false</item>
+        <item name="errorEnabled">true</item>
+        <item name="boxBackgroundColor">#F8FAFC</item>
+        <item name="boxStrokeColor">@color/selector_input_stroke</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1.8dp</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+    </style>
+
+    <style name="Widget.Stitch.CompactInput" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/bg_input_box</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
+        <item name="android:paddingTop">7dp</item>
+        <item name="android:paddingBottom">7dp</item>
+        <item name="android:textColor">@color/stitch_on_surface</item>
+        <item name="android:textColorHint">@color/stitch_on_surface_variant</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+</resources>

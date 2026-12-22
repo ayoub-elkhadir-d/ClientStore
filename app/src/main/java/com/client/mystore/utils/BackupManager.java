@@ -27,11 +27,27 @@ public class BackupManager {
 
     public interface ManualBackupCallback {
         void onStarted();
+        default void onProgress(String stageMessage) {}
         void onLocalSuccess(File backupFile);
         void onCloudUploading();
         void onCloudSuccess(File backupFile, String driveFileId);
         void onCloudFailed(File backupFile, String errorMessage);
         void onError(String message);
+    }
+
+    /**
+     * General trigger for any business data mutation (invoices, suppliers, credits, templates, store profile).
+     */
+    public static void onBusinessDataChanged(Context context, String reason) {
+        if (context == null) return;
+        SettingsManager settings = SettingsManager.getInstance(context);
+        if (settings.isAutoLocalBackupEnabled()) {
+            executor.execute(() -> LocalBackupManager.createBackupZip(context, reason));
+        }
+        if (settings.isGoogleDriveBackupEnabled()) {
+            settings.setCloudBackupPending(true);
+            BackupWorker.scheduleCloudBackup(context);
+        }
     }
 
     /**
@@ -138,7 +154,10 @@ public class BackupManager {
         }
 
         executor.execute(() -> {
-            File zip = LocalBackupManager.createBackupZip(context, "MANUAL");
+            File zip = LocalBackupManager.createBackupZip(context, "MANUAL",
+                    stage -> {
+                        if (callback != null) mainHandler.post(() -> callback.onProgress(stage));
+                    });
             if (zip == null) {
                 if (callback != null) {
                     mainHandler.post(() -> callback.onError("فشل إنشاء النسخة الاحتياطية المحلية"));
@@ -160,7 +179,7 @@ public class BackupManager {
                 if (uploadResult.success && uploadResult.fileId != null) {
                     DatabaseHelper dbHelper = DatabaseHelper.getInstance(context);
                     BackupRecord record = new BackupRecord();
-                    record.setBackupName(GoogleDriveManager.CLOUD_BACKUP_FILENAME);
+                    record.setBackupName(uploadResult.fileName != null ? uploadResult.fileName : GoogleDriveManager.CLOUD_BACKUP_FILENAME);
                     record.setBackupType("GOOGLE_DRIVE");
                     record.setFilePath(zip.getAbsolutePath());
                     record.setFileSize(zip.length());

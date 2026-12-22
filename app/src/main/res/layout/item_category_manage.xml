@@ -38,7 +38,7 @@
                 android:layout_gravity="center"
                 android:src="@drawable/ic_category"
                 android:contentDescription="@null"
-                app:tint="@color/primary" />
+                app:tint="?attr/themeIconAccent" />
         </FrameLayout>
 
         <!-- Category Title and Item Count -->
@@ -77,7 +77,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/edit_category"
             android:src="@drawable/ic_edit"
-            app:tint="@color/primary" />
+            app:tint="?attr/themeIconAccent" />
 
         <!-- Delete Button -->
         <ImageButton

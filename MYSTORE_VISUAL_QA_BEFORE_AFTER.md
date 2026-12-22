@@ -1,0 +1,13 @@
+# MyStore Visual QA — Before & After Evidence
+
+| Screen | Before (Baseline) | After (Harmonized) | Key Visual Improvements |
+|---|---|---|---|
+| **Home Dashboard (Emerald Dark)** | `visual_qa/before/dark_emerald_dashboard.png` | `visual_qa/after/dark_emerald_dashboard.png` | Eliminated `#0F172A` dark navy-blue page background clash with green header; unified `#111315` page background + `#1B1E23` neutral charcoal chart & top-sales cards. |
+| **Products Grid (Emerald Dark)** | `visual_qa/before/phone_products.png` | `visual_qa/after/dark_emerald_products.png` | Eliminated dark-blue page background; dark neutral card info panels (`@color/surface`), readable `Filtrer`/`Affichage` pills, and Emerald theme accents. |
+| **Products Grid (Monochrome Dark & Light)** | `visual_qa/before/phone_products.png` | `visual_qa/after/phone_products.png`, `visual_qa/light/monochrome/phone_products.png` | Fixed invisible white-on-white `Filtrer` pill, bottom nav, and product card info panels in Dark Mode while preserving crisp Light Mode. |
+| **Create Bon de commande (Emerald Dark)** | `visual_qa/before/dark_emerald_create_bon.png` | `visual_qa/after/dark_emerald_create_bon.png` | Replaced 7 solid-white cards and `#F1F5F9` input pills with `#1B1E23` cards and `#16181C` input pills; fixed invisible white-on-white section titles. |
+| **Create Facture (Emerald Dark)** | `visual_qa/before/dark_emerald_create_facture.png` | `visual_qa/after/dark_emerald_create_facture.png` | Replaced 8 solid-white cards, white tab/action bars, and hardcoded `#2563EB` blue text/borders with `#1B1E23` surfaces and `?attr/themePrimaryText` / `?attr/themePrimary` Emerald accents. |
+| **Bon / Facture Hub & Cards** | `visual_qa/before/phone_bon.png` | `visual_qa/after/phone_bon.png`, `visual_qa/dark/ocean_blue/phone_bon.png` | Fixed white segmented tab container, black-on-dark active tab text in Monochrome Dark, and dark-on-dark invoice card text. |
+| **Suppliers List** | `visual_qa/before/phone_suppliers.png` | `visual_qa/after/phone_suppliers.png` | Fixed dark-on-dark metric values and payment mode pills on supplier cards. |
+| **Navigation Drawer** | `visual_qa/before/phone_drawer.png` | `visual_qa/after/phone_drawer.png` | Fixed white-on-white drawer body using `@color/surface`, `@color/surface_variant`, and `@color/card_stroke`. |
+| **Product Details & Categories & Backup** | `visual_qa/before/phone_product_details.png`, `phone_categories.png`, `phone_backup.png` | `visual_qa/after/phone_product_details.png`, `phone_categories.png`, `phone_backup.png` | Fixed white spec/detail cards, dark `Nom de la catégorie` label, and blank white History button. |

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_doc_blue_pill_soft"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_ps_supplier_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textColor="#0F172A"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="شركة التازي" />
+
+        <TextView
+            android:id="@+id/tv_ps_payment_mode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_doc_blue_pill_soft"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:textColor="#1E3A8A"
+            android:textSize="10.5sp"
+            android:textStyle="bold"
+            tools:text="دفع بعد البيع" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_ps_quantities"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textAlignment="viewStart"
+        android:textColor="#475569"
+        android:textSize="12sp"
+        tools:text="مورّد: 20 • مباع: 5 • متبقي: 15" />
+
+    <TextView
+        android:id="@+id/tv_ps_price"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:textAlignment="viewStart"
+        android:textColor="#1D4ED8"
+        android:textSize="12.5sp"
+        android:textStyle="bold"
+        tools:text="آخر سعر شراء: 50.00 د.م" />
+</LinearLayout>

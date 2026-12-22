@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Application Surfaces -->
+    <attr name="themeBackground" format="color" />
+    <attr name="themeSurface" format="color" />
+    <attr name="themeSurfaceElevated" format="color" />
+    <attr name="themeSurfaceSecondary" format="color" />
+    <attr name="themeSurfaceTertiary" format="color" />
+    <attr name="themeCardBackground" format="color" />
+    <attr name="themeDialogBackground" format="color" />
+    <attr name="themeBottomSheetBackground" format="color" />
+    <attr name="themeNavigationBackground" format="color" />
+    <attr name="themeInputBackground" format="color" />
+    <attr name="themeDisabledSurface" format="color" />
+    <attr name="themeImageSurface" format="color" />
+
+    <!-- Text -->
+    <attr name="themeTextPrimary" format="color" />
+    <attr name="themeTextSecondary" format="color" />
+    <attr name="themeTextTertiary" format="color" />
+    <attr name="themeTextOnPrimary" format="color" />
+    <attr name="themeTextDisabled" format="color" />
+    <attr name="themeTextOnCard" format="color" />
+
+    <!-- Borders & Effects -->
+    <attr name="themeBorder" format="color" />
+    <attr name="themeBorderSubtle" format="color" />
+    <attr name="themeDivider" format="color" />
+    <attr name="themeInputBorder" format="color" />
+    <attr name="themeInputFocusedBorder" format="color" />
+    <attr name="themeShadow" format="color" />
+    <attr name="themeRipple" format="color" />
+    <attr name="themeOverlay" format="color" />
+
+    <!-- Theme Identity -->
+    <attr name="themePrimary" format="color" />
+    <attr name="themePrimaryDark" format="color" />
+    <attr name="themePrimaryDeep" format="color" />
+    <attr name="themePrimaryLight" format="color" />
+    <attr name="themePrimarySoft" format="color" />
+    <attr name="themeSecondaryAccent" format="color" />
+    <attr name="themeOnPrimary" format="color" />
+    <attr name="themePrimaryText" format="color" />
+    <attr name="themeSecondaryText" format="color" />
+    <attr name="themeScreenAccent" format="color" />
+    <attr name="themeCardAccent" format="color" />
+    <attr name="themeBorderAccent" format="color" />
+    <attr name="themeIconAccent" format="color" />
+    <attr name="themeButtonPrimaryBackground" format="color" />
+    <attr name="themeButtonSecondaryBackground" format="color" />
+    <attr name="themeSelectedItemBackground" format="color" />
+    <attr name="themeSelectedItemText" format="color" />
+    <attr name="themeTabActiveBackground" format="color" />
+    <attr name="themeTabActiveText" format="color" />
+    <attr name="themeTabInactiveBackground" format="color" />
+    <attr name="themeTabInactiveText" format="color" />
+    <attr name="themeHeaderGradientStart" format="color" />
+    <attr name="themeHeaderGradientEnd" format="color" />
+    <attr name="themeNavSelectedColor" format="color" />
+    <attr name="themeProgressIndicatorColor" format="color" />
+    <attr name="themeChartAccent" format="color" />
+    <attr name="themeSwitchActiveColor" format="color" />
+    <attr name="themeCheckboxActiveColor" format="color" />
+    <attr name="themeRadioActiveColor" format="color" />
+    <attr name="themeWaveOverlayLight" format="color" />
+    <attr name="themeWaveOverlayDark" format="color" />
+    <attr name="themeChartStart" format="color" />
+    <attr name="themeChartEnd" format="color" />
+
+    <!-- Status & Semantic Colors -->
+    <attr name="themeSuccess" format="color" />
+    <attr name="themeWarning" format="color" />
+    <attr name="themeError" format="color" />
+    <attr name="themeInformation" format="color" />
+    <attr name="themePositiveFinancial" format="color" />
+    <attr name="themeNegativeFinancial" format="color" />
+    <attr name="themePaid" format="color" />
+    <attr name="themeUnpaid" format="color" />
+    <attr name="themeLowStock" format="color" />
+    <attr name="themeOutOfStock" format="color" />
+</resources>

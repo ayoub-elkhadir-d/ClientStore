@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/stitch_surface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp"
+            android:background="@color/stitch_outline_variant" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/filter_btn_label"
+            android:textAppearance="@style/TextAppearance.Stitch.TitleLg" />
+
+        <!-- Invoice Status Section -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/filter_invoice_status_label"
+            android:textAppearance="@style/TextAppearance.Stitch.TitleSm"
+            android:textColor="@color/stitch_on_surface_variant" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_si_filter_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_si_status_all"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sales_filter_all" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_si_status_paid"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sales_filter_paid" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_si_status_unpaid"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sales_filter_unpaid" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_si_status_partial"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sales_filter_partial" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Date Filtering Section -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/filter_by_date_label"
+            android:textAppearance="@style/TextAppearance.Stitch.TitleSm"
+            android:textColor="@color/stitch_on_surface_variant" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_si_filter_date_mode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_si_date_all"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_date_all" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_si_date_specific"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_date_specific" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_si_date_range"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_date_range" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Specific Date Picker Row -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_si_pick_specific_date"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/white"
+            android:gravity="center_vertical|start"
+            android:text="@string/filter_pick_date"
+            android:textColor="@color/stitch_on_surface"
+            android:visibility="gone"
+            app:cornerRadius="12dp"
+            app:icon="@drawable/ic_calendar"
+            app:iconTint="?attr/themeIconAccent"
+            app:strokeColor="@color/stitch_outline_variant" />
+
+        <!-- Date Range Picker Row -->
+        <LinearLayout
+            android:id="@+id/layout_si_date_range_pickers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_si_pick_start_date"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/white"
+                android:text="@string/filter_from_date"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="12sp"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_calendar"
+                app:iconSize="16dp"
+                app:iconTint="?attr/themeIconAccent"
+                app:strokeColor="@color/stitch_outline_variant" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_si_pick_end_date"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/white"
+                android:text="@string/filter_to_date"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="12sp"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_calendar"
+                app:iconSize="16dp"
+                app:iconTint="?attr/themeIconAccent"
+                app:strokeColor="@color/stitch_outline_variant" />
+        </LinearLayout>
+
+        <!-- Reset & Apply Actions -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_si_filter_reset"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/products_filter_reset"
+                app:cornerRadius="22dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_si_filter_apply"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_btn_gradient_blue"
+                android:text="@string/products_filter_apply"
+                android:textColor="@color/white"
+                android:textStyle="bold"
+                app:backgroundTint="@null" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

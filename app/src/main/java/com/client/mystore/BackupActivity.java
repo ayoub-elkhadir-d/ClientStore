@@ -114,6 +114,10 @@ public class BackupActivity extends BaseActivity {
     private void initViews() {
         ImageButton btnBack = findViewById(R.id.btn_back);
         btnBack.setOnClickListener(v -> finish());
+        android.widget.ImageView ivHeaderLogo = findViewById(R.id.iv_backup_header_logo);
+        if (ivHeaderLogo != null) {
+            com.client.mystore.utils.GlobalHeaderHelper.applyStoreLogo(this, ivHeaderLogo);
+        }
 
         // Local views
         tvLocalStatus = findViewById(R.id.tv_local_status);
@@ -216,15 +220,23 @@ public class BackupActivity extends BaseActivity {
         if (cloudError != null && !cloudError.trim().isEmpty()) {
             tvCloudStatus.setText(R.string.cloud_status_failed);
             tvCloudStatus.setTextColor(ContextCompat.getColor(this, R.color.danger));
+            tvCloudStatus.setBackgroundResource(R.drawable.bg_status_pill_error);
             tvCloudError.setVisibility(View.VISIBLE);
             tvCloudError.setText(getString(R.string.cloud_error_prefix, cloudError));
+        } else if (settingsManager.isCloudBackupPending() || unsynced > 0) {
+            tvCloudStatus.setText("في انتظار المزامنة");
+            tvCloudStatus.setTextColor(android.graphics.Color.parseColor("#B45309"));
+            tvCloudStatus.setBackgroundResource(R.drawable.bg_status_pill_warning);
+            tvCloudError.setVisibility(View.GONE);
         } else if (lastCloud > 0) {
             tvCloudStatus.setText(R.string.cloud_status_success);
             tvCloudStatus.setTextColor(ContextCompat.getColor(this, R.color.accent_green));
+            tvCloudStatus.setBackgroundResource(R.drawable.bg_status_pill_success);
             tvCloudError.setVisibility(View.GONE);
         } else {
             tvCloudStatus.setText(R.string.cloud_status_not_synced);
             tvCloudStatus.setTextColor(ThemeManager.getThemeColor(this, com.google.android.material.R.attr.colorPrimary));
+            tvCloudStatus.setBackgroundResource(R.drawable.bg_status_pill_neutral);
             tvCloudError.setVisibility(View.GONE);
         }
 
@@ -244,13 +256,8 @@ public class BackupActivity extends BaseActivity {
             tvCloudFileInfo.setVisibility(View.GONE);
         }
 
-        String cloudFileId = settingsManager.getLastCloudBackupId();
-        if (cloudFileId != null && !cloudFileId.isEmpty()) {
-            tvCloudFileId.setVisibility(View.VISIBLE);
-            tvCloudFileId.setText(getString(R.string.cloud_file_id_info, cloudFileId));
-        } else {
-            tvCloudFileId.setVisibility(View.GONE);
-        }
+        // Hide raw technical Drive file ID from normal user UI
+        tvCloudFileId.setVisibility(View.GONE);
 
         int addedSince = settingsManager.getProductsAddedSinceBackup();
         int threshold = settingsManager.getNewProductsThreshold();
@@ -292,9 +299,15 @@ public class BackupActivity extends BaseActivity {
             }
 
             @Override
+            public void onProgress(String stageMessage) {
+                tvLocalStatus.setText(stageMessage);
+            }
+
+            @Override
             public void onLocalSuccess(File backupFile) {
                 updateDashboardStats();
-                Toast.makeText(BackupActivity.this, R.string.success_backup_created, Toast.LENGTH_SHORT).show();
+                com.client.mystore.utils.backup.BackupFeedbackHelper.showSnackbar(
+                        btnBackupNow, getString(R.string.success_backup_created), false);
             }
 
             @Override
@@ -307,7 +320,8 @@ public class BackupActivity extends BaseActivity {
             public void onCloudSuccess(File backupFile, String driveFileId) {
                 btnBackupNow.setEnabled(true);
                 updateDashboardStats();
-                Toast.makeText(BackupActivity.this, "تم رفع النسخة الاحتياطية بنجاح إلى Google Drive", Toast.LENGTH_LONG).show();
+                com.client.mystore.utils.backup.BackupFeedbackHelper.showSnackbar(
+                        btnBackupNow, getString(R.string.backup_synced_success), false);
                 setResult(RESULT_OK);
             }
 
@@ -315,18 +329,16 @@ public class BackupActivity extends BaseActivity {
             public void onCloudFailed(File backupFile, String errorMessage) {
                 btnBackupNow.setEnabled(true);
                 updateDashboardStats();
-                new MaterialAlertDialogBuilder(BackupActivity.this)
-                        .setTitle("تنبيه بشأن النسخ السحابي")
-                        .setMessage("تم إنشاء النسخة المحلية بنجاح.\n\nفشل الرفع إلى Google Drive:\n" + errorMessage)
-                        .setPositiveButton(R.string.ok, null)
-                        .show();
+                com.client.mystore.utils.backup.BackupFeedbackHelper.showBackupFailed(
+                        BackupActivity.this, errorMessage);
             }
 
             @Override
             public void onError(String message) {
                 btnBackupNow.setEnabled(true);
                 updateDashboardStats();
-                Toast.makeText(BackupActivity.this, message, Toast.LENGTH_LONG).show();
+                com.client.mystore.utils.backup.BackupFeedbackHelper.showSnackbar(
+                        btnBackupNow, message, true);
             }
         });
     }
@@ -336,7 +348,7 @@ public class BackupActivity extends BaseActivity {
         File[] files = backupDir.listFiles((dir, name) -> name.endsWith(".zip"));
 
         if (files == null || files.length == 0) {
-            Toast.makeText(this, "لا توجد نسخ احتياطية محلية محفوظة", Toast.LENGTH_SHORT).show();
+            com.client.mystore.utils.backup.BackupFeedbackHelper.showNoBackupAvailable(this);
             return;
         }
 
@@ -359,110 +371,129 @@ public class BackupActivity extends BaseActivity {
 
     private void showDriveBackupsDialog() {
         if (!GoogleDriveManager.isAccountConnected(this)) {
-            Toast.makeText(this, "يرجى ربط حساب Google أولاً", Toast.LENGTH_SHORT).show();
+            com.client.mystore.utils.backup.BackupFeedbackHelper.showDriveDisconnected(this);
             return;
         }
-
-        Toast.makeText(this, "جاري جلب النسخ الاحتياطية من Google Drive…", Toast.LENGTH_SHORT).show();
-
-        Executors.newSingleThreadExecutor().execute(() -> {
-            List<BackupRecord> cloudBackups = GoogleDriveManager.listDriveBackups(this);
-            mainHandler.post(() -> {
-                if (cloudBackups.isEmpty()) {
-                    Toast.makeText(this, "لم يتم العثور على أي نسخ احتياطية في مجلد MyStore Backups في Google Drive", Toast.LENGTH_LONG).show();
-                    return;
-                }
-
-                String[] items = new String[cloudBackups.size()];
-                for (int i = 0; i < cloudBackups.size(); i++) {
-                    BackupRecord r = cloudBackups.get(i);
-                    items[i] = r.getBackupName() + " (" + r.getFormattedSize() + ")";
-                }
-
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.restore_drive)
-                        .setItems(items, (dialog, which) -> {
-                            BackupRecord selected = cloudBackups.get(which);
-                            showDriveBackupOptionsDialog(selected);
-                        })
-                        .setNegativeButton(R.string.cancel, null)
-                        .show();
-            });
-        });
+        com.client.mystore.dialogs.RestoreBackupsBottomSheet.show(this, this::confirmAndDownloadDriveBackup);
     }
 
-    private void showDriveBackupOptionsDialog(BackupRecord record) {
-        String[] options = {"استعادة النسخة للمتجر", "حذف النسخة من Google Drive"};
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(record.getBackupName())
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
-                        downloadAndRestoreDriveBackup(record);
-                    } else if (which == 1) {
-                        confirmAndDeleteDriveBackup(record);
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
-    }
-
-    private void confirmAndDeleteDriveBackup(BackupRecord record) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.delete_cloud_backup)
-                .setMessage(R.string.delete_cloud_backup_confirm)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    Toast.makeText(this, "جاري حذف النسخة من Google Drive…", Toast.LENGTH_SHORT).show();
-                    Executors.newSingleThreadExecutor().execute(() -> {
-                        boolean deleted = GoogleDriveManager.deleteDriveBackup(this, record.getDriveFileId());
-                        mainHandler.post(() -> {
-                            if (deleted) {
-                                Toast.makeText(this, "تم حذف النسخة من Google Drive بنجاح", Toast.LENGTH_SHORT).show();
-                                updateDashboardStats();
-                            } else {
-                                Toast.makeText(this, "فشل حذف النسخة من Google Drive", Toast.LENGTH_LONG).show();
-                            }
-                        });
-                    });
-                })
-                .show();
+    private void confirmAndDownloadDriveBackup(BackupRecord record) {
+        String dateLabel = com.client.mystore.dialogs.RestoreBackupsBottomSheet.formatIsoDate(record.getCreatedAt());
+        String badge = dateLabel + " • " + record.getFormattedSize();
+        com.client.mystore.utils.ConfirmationDialogHelper.show(
+                this,
+                com.client.mystore.utils.ConfirmationDialogHelper.Variant.WARNING,
+                R.drawable.ic_restore,
+                getString(R.string.confirm_restore_backup_title),
+                getString(R.string.confirm_restore_backup_msg),
+                badge,
+                getString(R.string.cancel),
+                getString(R.string.confirm_restore_btn),
+                () -> AuthHelper.authenticate(BackupActivity.this,
+                        getString(R.string.confirm_password_dialog_msg),
+                        () -> downloadAndRestoreDriveBackup(record)),
+                null);
     }
 
     private void downloadAndRestoreDriveBackup(BackupRecord record) {
-        Toast.makeText(this, "جاري تنزيل النسخة الاحتياطية من Google Drive…", Toast.LENGTH_SHORT).show();
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        box.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad, pad, pad);
+        android.widget.ProgressBar pb = new android.widget.ProgressBar(this);
+        TextView tvStage = new TextView(this);
+        tvStage.setText("جاري تنزيل النسخة الاحتياطية من Google Drive…");
+        tvStage.setPadding(pad / 2, 0, 0, 0);
+        tvStage.setTextSize(14f);
+        box.addView(pb);
+        box.addView(tvStage);
+
+        androidx.appcompat.app.AlertDialog progressDialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.restore_backup_action)
+                .setView(box)
+                .setCancelable(false)
+                .create();
+        progressDialog.show();
 
         File tempDest = new File(getCacheDir(), record.getBackupName());
-        Executors.newSingleThreadExecutor().execute(() -> {
+        com.client.mystore.utils.concurrent.AppExecutors.getInstance().io().execute(() -> {
             boolean downloaded = GoogleDriveManager.downloadDriveBackup(this, record.getDriveFileId(), tempDest);
-            mainHandler.post(() -> {
-                if (downloaded) {
-                    confirmAndRestore(tempDest);
-                } else {
+            if (!downloaded) {
+                if (tempDest.exists()) tempDest.delete();
+                mainHandler.post(() -> {
+                    progressDialog.dismiss();
                     Toast.makeText(this, "فشل تنزيل النسخة من Google Drive", Toast.LENGTH_LONG).show();
+                });
+                return;
+            }
+
+            boolean success = LocalBackupManager.restoreFromZip(this, tempDest,
+                    stage -> mainHandler.post(() -> tvStage.setText(stage)));
+            if (tempDest.exists()) tempDest.delete();
+
+            mainHandler.post(() -> {
+                progressDialog.dismiss();
+                updateDashboardStats();
+                if (success) {
+                    setResult(RESULT_OK);
+                    new MaterialAlertDialogBuilder(this)
+                            .setTitle(R.string.success_restore)
+                            .setMessage(R.string.restore_complete_restart_msg)
+                            .setPositiveButton(R.string.restore_restart_app, (d, w) -> {
+                                Intent restart = new Intent(this, MainActivity.class);
+                                restart.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                startActivity(restart);
+                                finish();
+                            })
+                            .setNegativeButton(R.string.ok, null)
+                            .show();
+                } else {
+                    com.client.mystore.utils.backup.BackupFeedbackHelper.showRestoreFailed(BackupActivity.this);
                 }
             });
         });
     }
 
     private void confirmAndRestore(File zipFile) {
+        confirmAndRestore(zipFile, false);
+    }
+
+    private void confirmAndRestore(File zipFile, boolean deleteAfterRestore) {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.restore_backup_confirm_title)
                 .setMessage(R.string.restore_backup_confirm_msg)
-                .setNegativeButton(R.string.cancel, null)
+                .setNegativeButton(R.string.cancel, (d, w) -> {
+                    if (deleteAfterRestore && zipFile.exists()) zipFile.delete();
+                })
                 .setPositiveButton(R.string.restore, (dialog, which) -> {
-                    AuthHelper.authenticate(BackupActivity.this, getString(R.string.confirm_password_dialog_msg), () -> performRestoreZip(zipFile));
+                    AuthHelper.authenticate(BackupActivity.this, getString(R.string.confirm_password_dialog_msg),
+                            () -> performRestoreZip(zipFile, deleteAfterRestore));
                 })
                 .show();
     }
 
-    private void performRestoreZip(File zipFile) {
-        boolean success = LocalBackupManager.restoreFromZip(this, zipFile);
-        if (success) {
-            Toast.makeText(this, R.string.success_restore, Toast.LENGTH_SHORT).show();
-            updateDashboardStats();
-            setResult(RESULT_OK);
-        } else {
-            Toast.makeText(this, "فشلت استعادة البيانات من النسخة", Toast.LENGTH_LONG).show();
-        }
+    private void performRestoreZip(File zipFile, boolean deleteAfterRestore) {
+        btnRestoreLocal.setEnabled(false);
+        btnRestoreDrive.setEnabled(false);
+        com.client.mystore.utils.concurrent.AppExecutors.getInstance().io().execute(() -> {
+            boolean success = LocalBackupManager.restoreFromZip(this, zipFile,
+                    stage -> mainHandler.post(() -> tvLocalStatus.setText(stage)));
+            if (deleteAfterRestore && zipFile.exists()) {
+                zipFile.delete();
+            }
+            mainHandler.post(() -> {
+                btnRestoreLocal.setEnabled(true);
+                btnRestoreDrive.setEnabled(true);
+                if (success) {
+                    Toast.makeText(this, R.string.success_restore, Toast.LENGTH_SHORT).show();
+                    updateDashboardStats();
+                    setResult(RESULT_OK);
+                } else {
+                    updateDashboardStats();
+                    Toast.makeText(this, "فشلت استعادة البيانات من النسخة", Toast.LENGTH_LONG).show();
+                }
+            });
+        });
     }
 }

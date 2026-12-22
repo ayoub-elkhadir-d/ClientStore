@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/stitch_surface"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp"
+        android:background="@color/stitch_outline_variant" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:text="@string/sort_btn_label"
+        android:textAppearance="@style/TextAppearance.Stitch.TitleLg" />
+
+    <RadioGroup
+        android:id="@+id/rg_si_sort_options"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/rb_si_sort_newest"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/sort_newest"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="14sp"
+            app:buttonTint="?attr/themeRadioActiveColor" />
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/rb_si_sort_oldest"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/sort_oldest"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="14sp"
+            app:buttonTint="?attr/themeRadioActiveColor" />
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/rb_si_sort_amount_desc"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/sort_highest_price"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="14sp"
+            app:buttonTint="?attr/themeRadioActiveColor" />
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/rb_si_sort_amount_asc"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/sort_lowest_price"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="14sp"
+            app:buttonTint="?attr/themeRadioActiveColor" />
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/rb_si_sort_paid_first"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/sort_paid_first"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="14sp"
+            app:buttonTint="?attr/themeRadioActiveColor" />
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/rb_si_sort_unpaid_first"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/sort_unpaid_first"
+            android:textColor="@color/stitch_on_surface"
+            android:textSize="14sp"
+            app:buttonTint="?attr/themeRadioActiveColor" />
+    </RadioGroup>
+</LinearLayout>

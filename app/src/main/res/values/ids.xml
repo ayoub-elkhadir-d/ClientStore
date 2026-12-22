@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <item name="nav_products" type="id" />
     <item name="nav_credit" type="id" />
     <item name="nav_invoices" type="id" />
+    <item name="nav_factures" type="id" />
 </resources>

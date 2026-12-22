@@ -132,6 +132,14 @@ public final class AppAuthManager {
         sessionAuthorized = false;
     }
 
+    /**
+     * Grants in-memory session access when launching the app offline without requiring an
+     * active internet connection.
+     */
+    public void grantOfflineSessionAccess() {
+        sessionAuthorized = true;
+    }
+
     public boolean hasStoredSession() {
         return sessionStore.hasStoredSession();
     }

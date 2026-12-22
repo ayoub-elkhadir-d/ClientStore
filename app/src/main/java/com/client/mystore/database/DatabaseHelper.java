@@ -11,8 +11,11 @@ import com.client.mystore.models.Category;
 import com.client.mystore.models.CreditRecord;
 import com.client.mystore.models.DeletedProduct;
 import com.client.mystore.models.Invoice;
+import com.client.mystore.models.PaperConfig;
 import com.client.mystore.models.Product;
 import com.client.mystore.models.ProductImage;
+import com.client.mystore.models.StockMovement;
+import com.client.mystore.utils.editor.FactureDefaultTemplateFactory;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -27,7 +30,203 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "mystore.db";
-    private static final int DATABASE_VERSION = 6;
+    private static final int DATABASE_VERSION = 21;
+
+    public static final String TABLE_POSTER_BACKGROUNDS = "poster_backgrounds";
+    public static final String TABLE_SAVED_POSTERS = "saved_posters";
+
+    public static int getDatabaseVersion() {
+        return DATABASE_VERSION;
+    }
+
+    // Tax Invoice Tables (v9) & Customer Payments (v18)
+    public static final String TABLE_TAX_CUSTOMERS = "tax_customers";
+    public static final String TABLE_TAX_INVOICES = "tax_invoices";
+    public static final String TABLE_TAX_INVOICE_ITEMS = "tax_invoice_items";
+    public static final String TABLE_CUSTOMER_PAYMENTS = "customer_payments";
+
+    // Extended Product Columns (v7 Stitch Upgrade)
+    public static final String COL_PROD_BARCODE = "barcode";
+    public static final String COL_PROD_SKU = "sku";
+    public static final String COL_PROD_BRAND = "brand";
+    public static final String COL_PROD_UNIT = "unit";
+    public static final String COL_PROD_STOCK_QTY = "stock_quantity";
+    public static final String COL_PROD_MIN_STOCK_ALERT = "min_stock_alert";
+    public static final String COL_PROD_SUPPLIER_ID = "supplier_id";
+    public static final String COL_PROD_WHOLESALE_PRICE = "wholesale_price";
+    public static final String COL_PROD_INSTALLMENT_PRICE = "installment_price";
+    public static final String COL_PROD_MIN_SELL_PRICE = "min_sell_price";
+    public static final String COL_PROD_TVA_RATE = "tva_rate";
+    public static final String COL_PROD_DEFAULT_DISCOUNT = "default_discount";
+    public static final String COL_PROD_STORAGE_LOCATION = "storage_location";
+    public static final String COL_PROD_EXPIRY_DATE = "expiry_date";
+    public static final String COL_PROD_LOT_NUMBER = "lot_number";
+    public static final String COL_PROD_ORIGIN_COUNTRY = "origin_country";
+    public static final String COL_PROD_MATERIAL = "material";
+    public static final String COL_PROD_AVAILABLE_IN_POS = "available_in_pos";
+    public static final String COL_PROD_RETURNABLE = "returnable";
+    public static final String COL_PROD_EXPIRY_ALERT_ENABLED = "expiry_alert_enabled";
+
+    // Table: Suppliers (v7)
+    public static final String TABLE_SUPPLIERS = "suppliers";
+    public static final String COL_SUP_ID = "id";
+    public static final String COL_SUP_NAME = "full_name";
+    public static final String COL_SUP_PHONE = "phone";
+    public static final String COL_SUP_COMPANY = "company_name";
+    public static final String COL_SUP_ADDRESS = "address";
+    public static final String COL_SUP_EXTRA_CONTACT = "extra_contact";
+    public static final String COL_SUP_PAYMENT_TERM = "payment_term";
+    public static final String COL_SUP_PAYMENT_MODE = "payment_mode";
+    public static final String COL_SUP_IS_ACTIVE = "is_active";
+    public static final String COL_SUP_NOTES = "notes";
+    public static final String COL_SUP_CREATED_AT = "created_at";
+
+    // Table: Supplier Product Purchases / Stock Batches (v12)
+    public static final String TABLE_SUPPLIER_PURCHASES = "supplier_product_purchases";
+    public static final String COL_SP_ID = "id";
+    public static final String COL_SP_SUPPLIER_ID = "supplier_id";
+    public static final String COL_SP_PRODUCT_ID = "product_id";
+    public static final String COL_SP_SUPPLIED_QTY = "supplied_qty";
+    public static final String COL_SP_REMAINING_QTY = "remaining_qty";
+    public static final String COL_SP_SOLD_QTY = "sold_qty";
+    public static final String COL_SP_UNIT_COST = "unit_cost";
+    public static final String COL_SP_TOTAL_COST = "total_cost";
+    public static final String COL_SP_PAYMENT_MODE_SNAP = "payment_mode_snapshot";
+    public static final String COL_SP_PAYMENT_TERM_SNAP = "payment_term_snapshot";
+    public static final String COL_SP_AMOUNT_PAID = "amount_paid";
+    public static final String COL_SP_PAYABLE_GENERATED = "payable_generated";
+    public static final String COL_SP_PAYMENT_STATUS = "payment_status";
+    public static final String COL_SP_PURCHASE_DATE = "purchase_date";
+    public static final String COL_SP_PURCHASE_MILLIS = "purchase_millis";
+    public static final String COL_SP_NOTE = "note";
+    public static final String COL_SP_CREATED_AT = "created_at";
+
+    // Table: Stock Sale Allocations — FIFO batch tracing & return reversal (v12/v13)
+    public static final String TABLE_STOCK_SALE_ALLOCATIONS = "stock_sale_allocations";
+    public static final String SOURCE_SALES_INVOICE = "SALES_INVOICE";
+    public static final String SOURCE_TAX_INVOICE = "TAX_INVOICE";
+    public static final String COL_SSA_ID = "id";
+    public static final String COL_SSA_SOURCE_TYPE = "source_type";
+    public static final String COL_SSA_INVOICE_ID = "sales_invoice_id";
+    public static final String COL_SSA_ITEM_ID = "sales_invoice_item_id";
+    public static final String COL_SSA_PRODUCT_ID = "product_id";
+    public static final String COL_SSA_PURCHASE_ID = "purchase_id";
+    public static final String COL_SSA_SUPPLIER_ID = "supplier_id";
+    public static final String COL_SSA_QTY_ALLOCATED = "qty_allocated";
+    public static final String COL_SSA_QTY_RETURNED = "qty_returned";
+    public static final String COL_SSA_UNIT_COST_SNAP = "unit_cost_snapshot";
+    public static final String COL_SSA_PAYABLE_DELTA = "payable_delta";
+    public static final String COL_SSA_CREATED_AT = "created_at";
+
+    // Table: Supplier Payment Allocations — Links payments to settled batches (v12)
+    public static final String TABLE_SUPPLIER_PAYMENT_ALLOCATIONS = "supplier_payment_allocations";
+    public static final String COL_SPA_ID = "id";
+    public static final String COL_SPA_TRANSACTION_ID = "transaction_id";
+    public static final String COL_SPA_SUPPLIER_ID = "supplier_id";
+    public static final String COL_SPA_PURCHASE_ID = "purchase_id";
+    public static final String COL_SPA_ALLOCATED_AMOUNT = "allocated_amount";
+    public static final String COL_SPA_CREATED_AT = "created_at";
+
+    // Table: Product-Supplier Many-to-Many Relationship (v15)
+    public static final String TABLE_PRODUCT_SUPPLIERS = "product_suppliers";
+    public static final String COL_PS_ID = "id";
+    public static final String COL_PS_PRODUCT_ID = "product_id";
+    public static final String COL_PS_SUPPLIER_ID = "supplier_id";
+    public static final String COL_PS_IS_ACTIVE = "is_active";
+    public static final String COL_PS_CREATED_AT = "created_at";
+
+    // Table: Supplier Transactions (v7)
+    public static final String TABLE_SUPPLIER_TRANSACTIONS = "supplier_transactions";
+    public static final String COL_ST_ID = "id";
+    public static final String COL_ST_SUPPLIER_ID = "supplier_id";
+    public static final String COL_ST_TYPE = "type";
+    public static final String COL_ST_AMOUNT = "amount";
+    public static final String COL_ST_PAYMENT_METHOD = "payment_method";
+    public static final String COL_ST_DATE = "transaction_date";
+    public static final String COL_ST_MILLIS = "transaction_millis";
+    public static final String COL_ST_NOTE = "note";
+    public static final String COL_ST_RECEIPT_PATH = "receipt_image_path";
+    public static final String COL_ST_RUNNING_BALANCE = "running_balance";
+    public static final String COL_ST_CREATED_AT = "created_at";
+
+    // Table: Stock Movements (v7)
+    public static final String TABLE_STOCK_MOVEMENTS = "stock_movements";
+    public static final String COL_SM_ID = "id";
+    public static final String COL_SM_PRODUCT_ID = "product_id";
+    public static final String COL_SM_DELTA_QTY = "delta_qty";
+    public static final String COL_SM_REASON = "reason";
+    public static final String COL_SM_REFERENCE_ID = "reference_id";
+    public static final String COL_SM_NOTE = "note";
+    public static final String COL_SM_CREATED_AT = "created_at";
+
+    // Table: Sales Invoices (v7 — Distinct from photo-based purchase receipts in TABLE_INVOICES)
+    public static final String TABLE_SALES_INVOICES = "sales_invoices";
+    public static final String COL_SI_ID = "id";
+    public static final String COL_SI_NUMBER = "invoice_number";
+    public static final String COL_SI_CUSTOMER_NAME = "customer_name";
+    public static final String COL_SI_CUSTOMER_PHONE = "customer_phone";
+    public static final String COL_SI_CUSTOMER_CODE = "customer_code";
+    public static final String COL_SI_CUSTOMER_ICE = "customer_ice";
+    public static final String COL_SI_CUSTOMER_ADDRESS = "customer_address";
+    public static final String COL_SI_CUSTOMER_ID = "customer_id";
+    public static final String COL_SI_LINKED_TAX_INVOICE_ID = "linked_tax_invoice_id";
+    public static final String COL_SI_REMAINING_AMOUNT = "remaining_amount";
+    public static final String COL_SI_STATUS = "status";
+    public static final String COL_SI_PAYMENT_METHOD = "payment_method";
+    public static final String COL_SI_PRICING_MODE = "pricing_mode";
+    public static final String COL_SI_SUBTOTAL_ORIGINAL = "subtotal_original";
+    public static final String COL_SI_DISCOUNT_TYPE = "discount_type";
+    public static final String COL_SI_DISCOUNT_VALUE = "discount_value";
+    public static final String COL_SI_DISCOUNT_AMOUNT = "discount_amount";
+    public static final String COL_SI_DISCOUNT_SCOPE = "discount_scope";
+    public static final String COL_SI_TAX_RATE = "tax_rate";
+    public static final String COL_SI_TAX_AMOUNT = "tax_amount";
+    public static final String COL_SI_TOTAL_NET = "total_net";
+    public static final String COL_SI_AMOUNT_PAID = "amount_paid";
+    public static final String COL_SI_CREATED_AT_MILLIS = "created_at_millis";
+    public static final String COL_SI_CREATED_AT_LABEL = "created_at_label";
+    public static final String COL_SI_NOTES = "notes";
+    public static final String COL_SI_DOC_TYPE = "doc_type";
+    public static final String COL_SI_DELIVERY_DATE = "delivery_date";
+    public static final String COL_SI_RELATED_INVOICE_REF = "related_invoice_ref";
+    public static final String COL_SI_DELIVERY_LOCATION = "delivery_location";
+    public static final String COL_SI_RECEIVER_NAME = "receiver_name";
+    public static final String COL_SI_RECEIVER_CONFIRMED = "receiver_confirmed";
+
+    // Table: Sales Invoice Items (v7)
+    public static final String TABLE_SALES_INVOICE_ITEMS = "sales_invoice_items";
+    public static final String COL_SII_ID = "id";
+    public static final String COL_SII_INVOICE_ID = "sales_invoice_id";
+    public static final String COL_SII_PRODUCT_ID = "product_id";
+    public static final String COL_SII_PRODUCT_NAME = "product_name_snapshot";
+    public static final String COL_SII_UNIT_PRICE_STD = "unit_price_standard";
+    public static final String COL_SII_UNIT_PRICE_APP = "unit_price_applied";
+    public static final String COL_SII_UNIT_COST = "unit_cost_snapshot";
+    public static final String COL_SII_QTY = "quantity";
+    public static final String COL_SII_LINE_TOTAL = "line_total";
+    public static final String COL_SII_DISCOUNT_ELIGIBLE = "discount_eligible";
+    public static final String COL_SII_REQUESTED_QTY = "requested_qty";
+
+    // Table: Invoice Templates (v7 — Moroccan A4 FACTURE designer)
+    public static final String TABLE_INVOICE_TEMPLATES = "invoice_templates";
+    public static final String COL_TPL_ID = "id";
+    public static final String COL_TPL_NAME = "name";
+    public static final String COL_TPL_IS_DEFAULT = "is_default";
+    public static final String COL_TPL_PAPER_SIZE = "paper_size";
+    public static final String COL_TPL_THEME_PRESET = "theme_preset";
+    public static final String COL_TPL_SHOW_LOGO = "show_logo";
+    public static final String COL_TPL_SHOW_STAMP = "show_stamp";
+    public static final String COL_TPL_STAMP_PATH = "stamp_image_path";
+    public static final String COL_TPL_STAMP_ROTATION = "stamp_rotation";
+    public static final String COL_TPL_SHOW_COL_TVA = "show_col_tva";
+    public static final String COL_TPL_SHOW_COL_REF = "show_col_ref";
+    public static final String COL_TPL_SHOW_COL_REMISE = "show_col_remise";
+    public static final String COL_TPL_SHOW_COL_DESC = "show_col_desc";
+    public static final String COL_TPL_SHOW_RIB = "show_rib";
+    public static final String COL_TPL_BANK_NAME = "bank_name";
+    public static final String COL_TPL_RIB_NUMBER = "rib_number";
+    public static final String COL_TPL_BLOCKS_JSON = "blocks_json";
+    public static final String COL_TPL_UPDATED_AT = "updated_at";
 
     // Table: Categories
     public static final String TABLE_CATEGORIES = "categories";
@@ -143,6 +342,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_LOG_IS_SYNCED = "is_synced";
 
     private static DatabaseHelper instance;
+    private final Context appContext;
 
     public static synchronized DatabaseHelper getInstance(Context context) {
         if (instance == null) {
@@ -153,6 +353,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        this.appContext = context.getApplicationContext();
     }
 
     @Override
@@ -166,6 +367,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         super.onOpen(db);
         if (!db.isReadOnly()) {
             db.execSQL("PRAGMA foreign_keys=ON;");
+            safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_INSTALLMENT_PRICE, "REAL DEFAULT 0");
         }
     }
 
@@ -298,6 +500,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
                 + ");");
 
+        applyV7Schema(db);
+        applyV9TaxInvoiceSchema(db);
+        applyV10EditorSchema(db);
+        applyV12SupplierPurchasesSchema(db);
+        applyV13BatchAndTaxAllocationMigration(db);
+        applyV14FixLegacyBatchModes(db);
+        applyV15ProductSuppliersMigration(db);
+        applyV18CustomerPaymentsMigration(db);
+        applyV19CustomerDomainSeparation(db);
+        applyV20PosterBackgroundsSchema(db);
+        applyV21SavedPostersSchema(db);
         seedDefaultCategories(db);
     }
 
@@ -421,6 +634,704 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 db.execSQL("ALTER TABLE " + TABLE_PRODUCTS + " ADD COLUMN " + COL_PROD_DESCRIPTION + " TEXT;");
             } catch (Exception ignored) {
             }
+        }
+        if (oldVersion < 7) {
+            applyV7Schema(db);
+        }
+        if (oldVersion < 9) {
+            applyV9TaxInvoiceSchema(db);
+        }
+        if (oldVersion < 10) {
+            applyV10EditorSchema(db);
+        }
+        if (oldVersion < 11) {
+            applyV11ApprovedTemplateMigration(db);
+        }
+        if (oldVersion < 12) {
+            applyV12SupplierPurchasesSchema(db);
+        }
+        if (oldVersion < 13) {
+            applyV13BatchAndTaxAllocationMigration(db);
+        }
+        if (oldVersion < 14) {
+            applyV14FixLegacyBatchModes(db);
+        }
+        if (oldVersion < 15) {
+            applyV15ProductSuppliersMigration(db);
+        }
+        if (oldVersion < 16) {
+            ensurePerformanceIndexes(db);
+        }
+        if (oldVersion < 17) {
+            applyV17DeliveryNoteMigration(db);
+        }
+        if (oldVersion < 18) {
+            applyV18CustomerPaymentsMigration(db);
+        }
+        if (oldVersion < 19) {
+            applyV19CustomerDomainSeparation(db);
+        }
+        if (oldVersion < 20) {
+            applyV20PosterBackgroundsSchema(db);
+        }
+        if (oldVersion < 21) {
+            applyV21SavedPostersSchema(db);
+        }
+    }
+
+    private void applyV21SavedPostersSchema(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_SAVED_POSTERS + " ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "product_id INTEGER NOT NULL DEFAULT -1, "
+                + "title TEXT, "
+                + "style_id TEXT NOT NULL, "
+                + "background_asset_id TEXT, "
+                + "preserved_bg_path TEXT, "
+                + "product_image_path TEXT, "
+                + "aspect_ratio TEXT NOT NULL DEFAULT '4:5', "
+                + "canvas_width INTEGER NOT NULL DEFAULT 1080, "
+                + "canvas_height INTEGER NOT NULL DEFAULT 1350, "
+                + "rtl INTEGER NOT NULL DEFAULT 0, "
+                + "elements_json TEXT NOT NULL, "
+                + "updated_at INTEGER NOT NULL DEFAULT 0"
+                + ");");
+    }
+
+    private void applyV20PosterBackgroundsSchema(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_POSTER_BACKGROUNDS + " ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "asset_id TEXT NOT NULL UNIQUE, "
+                + "title_en TEXT NOT NULL, "
+                + "title_fr TEXT NOT NULL, "
+                + "title_ar TEXT NOT NULL, "
+                + "category TEXT NOT NULL, "
+                + "image_path TEXT, "
+                + "thumb_path TEXT, "
+                + "width INTEGER NOT NULL DEFAULT 1080, "
+                + "height INTEGER NOT NULL DEFAULT 1350, "
+                + "aspect_ratio TEXT NOT NULL DEFAULT '4:5', "
+                + "palette_hex TEXT, "
+                + "source TEXT NOT NULL, "
+                + "author TEXT, "
+                + "license_info TEXT NOT NULL, "
+                + "source_url TEXT, "
+                + "style_spec TEXT, "
+                + "download_status TEXT NOT NULL DEFAULT 'AVAILABLE', "
+                + "is_favorite INTEGER NOT NULL DEFAULT 0, "
+                + "last_used_at INTEGER NOT NULL DEFAULT 0, "
+                + "is_used_in_poster INTEGER NOT NULL DEFAULT 0, "
+                + "created_at INTEGER NOT NULL DEFAULT 0"
+                + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_poster_bg_cat ON "
+                + TABLE_POSTER_BACKGROUNDS + "(category);");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_poster_bg_status ON "
+                + TABLE_POSTER_BACKGROUNDS + "(download_status);");
+    }
+
+    private void applyV19CustomerDomainSeparation(SQLiteDatabase db) {
+        safeAddColumn(db, TABLE_TAX_CUSTOMERS, "customer_domain", "TEXT DEFAULT 'TAX_INVOICE'");
+        // Preserve existing Tax Invoice customers as TAX_INVOICE; classify receipt-only customers safely
+        db.execSQL("UPDATE " + TABLE_TAX_CUSTOMERS
+                + " SET customer_domain = 'PAYMENT_RECEIPT'"
+                + " WHERE id IN (SELECT DISTINCT " + COL_SI_CUSTOMER_ID + " FROM " + TABLE_SALES_INVOICES
+                + " WHERE " + COL_SI_CUSTOMER_ID + " > 0)"
+                + " AND id NOT IN (SELECT DISTINCT customer_id FROM " + TABLE_TAX_INVOICES
+                + " WHERE customer_id > 0);");
+    }
+
+    private void applyV18CustomerPaymentsMigration(SQLiteDatabase db) {
+        safeAddColumn(db, TABLE_SALES_INVOICES, COL_SI_CUSTOMER_ID, "INTEGER DEFAULT 0");
+        safeAddColumn(db, TABLE_SALES_INVOICES, COL_SI_LINKED_TAX_INVOICE_ID, "INTEGER DEFAULT 0");
+        safeAddColumn(db, TABLE_SALES_INVOICES, COL_SI_REMAINING_AMOUNT, "REAL DEFAULT 0");
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_CUSTOMER_PAYMENTS + " ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "customer_id INTEGER DEFAULT 0, "
+                + "tax_invoice_id INTEGER DEFAULT 0, "
+                + "sales_invoice_id INTEGER DEFAULT 0, "
+                + "receipt_number TEXT, "
+                + "amount REAL NOT NULL DEFAULT 0, "
+                + "payment_method TEXT, "
+                + "payment_date TEXT, "
+                + "notes TEXT, "
+                + "idempotency_key TEXT UNIQUE, "
+                + "created_at_millis INTEGER DEFAULT 0"
+                + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_customer_payments_cust ON "
+                + TABLE_CUSTOMER_PAYMENTS + "(customer_id);");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_customer_payments_tax ON "
+                + TABLE_CUSTOMER_PAYMENTS + "(tax_invoice_id);");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_customer_payments_sales ON "
+                + TABLE_CUSTOMER_PAYMENTS + "(sales_invoice_id);");
+    }
+
+    private void applyV17DeliveryNoteMigration(SQLiteDatabase db) {
+        safeAddColumn(db, TABLE_SALES_INVOICES, COL_SI_DOC_TYPE, "TEXT DEFAULT 'BON_COMMANDE'");
+        safeAddColumn(db, TABLE_SALES_INVOICES, COL_SI_DELIVERY_DATE, "TEXT");
+        safeAddColumn(db, TABLE_SALES_INVOICES, COL_SI_RELATED_INVOICE_REF, "TEXT");
+        safeAddColumn(db, TABLE_SALES_INVOICES, COL_SI_DELIVERY_LOCATION, "TEXT");
+        safeAddColumn(db, TABLE_SALES_INVOICES, COL_SI_RECEIVER_NAME, "TEXT");
+        safeAddColumn(db, TABLE_SALES_INVOICES, COL_SI_RECEIVER_CONFIRMED, "INTEGER DEFAULT 0");
+        safeAddColumn(db, TABLE_SALES_INVOICE_ITEMS, COL_SII_REQUESTED_QTY, "INTEGER DEFAULT 0");
+    }
+
+    private void ensurePerformanceIndexes(SQLiteDatabase db) {
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_products_favorite ON "
+                + TABLE_PRODUCTS + "(" + COL_PROD_IS_FAVORITE + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_products_category ON "
+                + TABLE_PRODUCTS + "(" + COL_PROD_CATEGORY_ID + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_product_images_prod ON "
+                + TABLE_PRODUCT_IMAGES + "(" + COL_IMG_PROD_ID + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_supplier_tx_sup_type ON "
+                + TABLE_SUPPLIER_TRANSACTIONS + "(" + COL_ST_SUPPLIER_ID + ", " + COL_ST_TYPE + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_sales_invoices_status ON "
+                + TABLE_SALES_INVOICES + "(" + COL_SI_STATUS + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_sales_items_invoice ON "
+                + TABLE_SALES_INVOICE_ITEMS + "(" + COL_SII_INVOICE_ID + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_tax_items_invoice ON "
+                + TABLE_TAX_INVOICE_ITEMS + "(tax_invoice_id);");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_credits_paid_created ON "
+                + TABLE_CREDITS + "(" + COL_CREDIT_IS_PAID + ", " + COL_CREDIT_CREATED_AT + ");");
+    }
+
+    private void applyV15ProductSuppliersMigration(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_PRODUCT_SUPPLIERS + " ("
+                + COL_PS_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_PS_PRODUCT_ID + " INTEGER NOT NULL, "
+                + COL_PS_SUPPLIER_ID + " INTEGER NOT NULL, "
+                + COL_PS_IS_ACTIVE + " INTEGER NOT NULL DEFAULT 1, "
+                + COL_PS_CREATED_AT + " INTEGER NOT NULL DEFAULT 0, "
+                + "UNIQUE(" + COL_PS_PRODUCT_ID + ", " + COL_PS_SUPPLIER_ID + "), "
+                + "FOREIGN KEY (" + COL_PS_PRODUCT_ID + ") REFERENCES "
+                + TABLE_PRODUCTS + "(" + COL_PROD_ID + ") ON DELETE CASCADE, "
+                + "FOREIGN KEY (" + COL_PS_SUPPLIER_ID + ") REFERENCES "
+                + TABLE_SUPPLIERS + "(" + COL_SUP_ID + ") ON DELETE RESTRICT"
+                + ");");
+
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_ps_product_active ON "
+                + TABLE_PRODUCT_SUPPLIERS + "(" + COL_PS_PRODUCT_ID + ", " + COL_PS_IS_ACTIVE + ");");
+
+        long now = System.currentTimeMillis();
+        // Backfill from existing products.supplier_id
+        db.execSQL("INSERT OR IGNORE INTO " + TABLE_PRODUCT_SUPPLIERS + " ("
+                + COL_PS_PRODUCT_ID + ", " + COL_PS_SUPPLIER_ID + ", " + COL_PS_IS_ACTIVE + ", " + COL_PS_CREATED_AT + ") "
+                + "SELECT " + COL_PROD_ID + ", " + COL_PROD_SUPPLIER_ID + ", 1, " + now
+                + " FROM " + TABLE_PRODUCTS
+                + " WHERE " + COL_PROD_SUPPLIER_ID + " IS NOT NULL AND " + COL_PROD_SUPPLIER_ID + " > 0;");
+
+        // Backfill from all historical supplier_product_purchases
+        db.execSQL("INSERT OR IGNORE INTO " + TABLE_PRODUCT_SUPPLIERS + " ("
+                + COL_PS_PRODUCT_ID + ", " + COL_PS_SUPPLIER_ID + ", " + COL_PS_IS_ACTIVE + ", " + COL_PS_CREATED_AT + ") "
+                + "SELECT DISTINCT " + COL_SP_PRODUCT_ID + ", " + COL_SP_SUPPLIER_ID + ", 1, " + now
+                + " FROM " + TABLE_SUPPLIER_PURCHASES + ";");
+    }
+
+    private void applyV14FixLegacyBatchModes(SQLiteDatabase db) {
+        // Fix any v12 auto-migrated batches whose supplier uses DEFERRED_ON_SALE
+        db.execSQL("UPDATE " + TABLE_SUPPLIER_PURCHASES
+                + " SET " + COL_SP_PAYMENT_MODE_SNAP + " = 'DEFERRED_ON_SALE', "
+                + COL_SP_PAYABLE_GENERATED + " = ROUND(" + COL_SP_SOLD_QTY + " * " + COL_SP_UNIT_COST + ", 2), "
+                + COL_SP_AMOUNT_PAID + " = 0, "
+                + COL_SP_PAYMENT_STATUS + " = 'UNPAID' "
+                + "WHERE " + COL_SP_NOTE + " = 'ترحيل تلقائي للمخزون السابق' "
+                + "AND " + COL_SP_SUPPLIER_ID + " IN (SELECT " + COL_SUP_ID + " FROM " + TABLE_SUPPLIERS
+                + " WHERE " + COL_SUP_PAYMENT_MODE + " = 'DEFERRED_ON_SALE')");
+    }
+
+    private void applyV13BatchAndTaxAllocationMigration(SQLiteDatabase db) {
+        safeAddColumn(db, TABLE_STOCK_SALE_ALLOCATIONS, COL_SSA_SOURCE_TYPE, "TEXT DEFAULT 'SALES_INVOICE'");
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_ssa_unique_source_item_purchase ON "
+                + TABLE_STOCK_SALE_ALLOCATIONS + "("
+                + COL_SSA_SOURCE_TYPE + ", " + COL_SSA_ITEM_ID + ", " + COL_SSA_PURCHASE_ID + ");");
+
+        // Ensure any product with a linked supplier and stock has a traceable purchase batch respecting supplier payment_mode
+        long now = System.currentTimeMillis();
+        Cursor c = db.rawQuery(
+                "SELECT p." + COL_PROD_ID + ", p." + COL_PROD_SUPPLIER_ID + ", p." + COL_PROD_STOCK_QTY
+                        + ", p." + COL_PROD_PURCHASE_PRICE
+                        + " FROM " + TABLE_PRODUCTS + " p"
+                        + " WHERE p." + COL_PROD_SUPPLIER_ID + " IS NOT NULL AND p." + COL_PROD_SUPPLIER_ID + " > 0"
+                        + " AND p." + COL_PROD_STOCK_QTY + " > 0"
+                        + " AND NOT EXISTS (SELECT 1 FROM " + TABLE_SUPPLIER_PURCHASES + " sp WHERE sp." + COL_SP_PRODUCT_ID + " = p." + COL_PROD_ID + ")",
+                null);
+        while (c.moveToNext()) {
+            long prodId = c.getLong(0);
+            long supId = c.getLong(1);
+            int stockQty = c.getInt(2);
+            double unitCost = Math.max(0.0, c.getDouble(3));
+            SupplierPurchaseDao.insertInitialBatchInTransaction(db, supId, prodId, stockQty, unitCost, now);
+        }
+        c.close();
+    }
+
+    private void applyV12SupplierPurchasesSchema(SQLiteDatabase db) {
+        safeAddColumn(db, TABLE_SUPPLIERS, COL_SUP_PAYMENT_MODE, "TEXT DEFAULT 'IMMEDIATE'");
+        safeAddColumn(db, TABLE_SUPPLIERS, COL_SUP_IS_ACTIVE, "INTEGER DEFAULT 1");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_SUPPLIER_PURCHASES + " ("
+                + COL_SP_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_SP_SUPPLIER_ID + " INTEGER NOT NULL, "
+                + COL_SP_PRODUCT_ID + " INTEGER NOT NULL, "
+                + COL_SP_SUPPLIED_QTY + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_SP_REMAINING_QTY + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_SP_SOLD_QTY + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_SP_UNIT_COST + " REAL NOT NULL DEFAULT 0, "
+                + COL_SP_TOTAL_COST + " REAL NOT NULL DEFAULT 0, "
+                + COL_SP_PAYMENT_MODE_SNAP + " TEXT NOT NULL DEFAULT 'IMMEDIATE', "
+                + COL_SP_PAYMENT_TERM_SNAP + " TEXT, "
+                + COL_SP_AMOUNT_PAID + " REAL NOT NULL DEFAULT 0, "
+                + COL_SP_PAYABLE_GENERATED + " REAL NOT NULL DEFAULT 0, "
+                + COL_SP_PAYMENT_STATUS + " TEXT NOT NULL DEFAULT 'UNPAID', "
+                + COL_SP_PURCHASE_DATE + " TEXT, "
+                + COL_SP_PURCHASE_MILLIS + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_SP_NOTE + " TEXT, "
+                + COL_SP_CREATED_AT + " INTEGER NOT NULL DEFAULT 0, "
+                + "FOREIGN KEY (" + COL_SP_SUPPLIER_ID + ") REFERENCES "
+                + TABLE_SUPPLIERS + "(" + COL_SUP_ID + ") ON DELETE RESTRICT, "
+                + "FOREIGN KEY (" + COL_SP_PRODUCT_ID + ") REFERENCES "
+                + TABLE_PRODUCTS + "(" + COL_PROD_ID + ") ON DELETE CASCADE"
+                + ");");
+
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_sp_product_fifo ON "
+                + TABLE_SUPPLIER_PURCHASES + "(" + COL_SP_PRODUCT_ID + ", " + COL_SP_PURCHASE_MILLIS + ", " + COL_SP_ID + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_sp_supplier ON "
+                + TABLE_SUPPLIER_PURCHASES + "(" + COL_SP_SUPPLIER_ID + ", " + COL_SP_PURCHASE_MILLIS + ");");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_STOCK_SALE_ALLOCATIONS + " ("
+                + COL_SSA_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_SSA_INVOICE_ID + " INTEGER NOT NULL, "
+                + COL_SSA_ITEM_ID + " INTEGER NOT NULL, "
+                + COL_SSA_PRODUCT_ID + " INTEGER NOT NULL, "
+                + COL_SSA_PURCHASE_ID + " INTEGER NOT NULL, "
+                + COL_SSA_SUPPLIER_ID + " INTEGER NOT NULL, "
+                + COL_SSA_QTY_ALLOCATED + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_SSA_QTY_RETURNED + " INTEGER NOT NULL DEFAULT 0, "
+                + COL_SSA_UNIT_COST_SNAP + " REAL NOT NULL DEFAULT 0, "
+                + COL_SSA_PAYABLE_DELTA + " REAL NOT NULL DEFAULT 0, "
+                + COL_SSA_CREATED_AT + " INTEGER NOT NULL DEFAULT 0, "
+                + "UNIQUE(" + COL_SSA_ITEM_ID + ", " + COL_SSA_PURCHASE_ID + "), "
+                + "FOREIGN KEY (" + COL_SSA_PURCHASE_ID + ") REFERENCES "
+                + TABLE_SUPPLIER_PURCHASES + "(" + COL_SP_ID + ") ON DELETE RESTRICT"
+                + ");");
+
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_ssa_invoice ON "
+                + TABLE_STOCK_SALE_ALLOCATIONS + "(" + COL_SSA_INVOICE_ID + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_ssa_purchase ON "
+                + TABLE_STOCK_SALE_ALLOCATIONS + "(" + COL_SSA_PURCHASE_ID + ");");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_SUPPLIER_PAYMENT_ALLOCATIONS + " ("
+                + COL_SPA_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_SPA_TRANSACTION_ID + " INTEGER NOT NULL, "
+                + COL_SPA_SUPPLIER_ID + " INTEGER NOT NULL, "
+                + COL_SPA_PURCHASE_ID + " INTEGER NOT NULL, "
+                + COL_SPA_ALLOCATED_AMOUNT + " REAL NOT NULL DEFAULT 0, "
+                + COL_SPA_CREATED_AT + " INTEGER NOT NULL DEFAULT 0, "
+                + "UNIQUE(" + COL_SPA_TRANSACTION_ID + ", " + COL_SPA_PURCHASE_ID + "), "
+                + "FOREIGN KEY (" + COL_SPA_TRANSACTION_ID + ") REFERENCES "
+                + TABLE_SUPPLIER_TRANSACTIONS + "(" + COL_ST_ID + ") ON DELETE CASCADE, "
+                + "FOREIGN KEY (" + COL_SPA_PURCHASE_ID + ") REFERENCES "
+                + TABLE_SUPPLIER_PURCHASES + "(" + COL_SP_ID + ") ON DELETE RESTRICT"
+                + ");");
+
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_spa_tx ON "
+                + TABLE_SUPPLIER_PAYMENT_ALLOCATIONS + "(" + COL_SPA_TRANSACTION_ID + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_spa_purchase ON "
+                + TABLE_SUPPLIER_PAYMENT_ALLOCATIONS + "(" + COL_SPA_PURCHASE_ID + ");");
+
+        // Backfill legacy single-supplier products into initial traceable stock batches (idempotent)
+        long now = System.currentTimeMillis();
+        Cursor legacyCursor = db.rawQuery(
+                "SELECT p." + COL_PROD_ID + ", p." + COL_PROD_SUPPLIER_ID + ", p." + COL_PROD_STOCK_QTY
+                        + ", p." + COL_PROD_PURCHASE_PRICE
+                        + " FROM " + TABLE_PRODUCTS + " p"
+                        + " WHERE p." + COL_PROD_SUPPLIER_ID + " IS NOT NULL AND p." + COL_PROD_SUPPLIER_ID + " > 0"
+                        + " AND p." + COL_PROD_STOCK_QTY + " > 0"
+                        + " AND NOT EXISTS (SELECT 1 FROM " + TABLE_SUPPLIER_PURCHASES + " sp WHERE sp." + COL_SP_PRODUCT_ID + " = p." + COL_PROD_ID + ")",
+                null);
+        if (legacyCursor != null) {
+            while (legacyCursor.moveToNext()) {
+                long prodId = legacyCursor.getLong(0);
+                long supId = legacyCursor.getLong(1);
+                int stockQty = legacyCursor.getInt(2);
+                double unitCost = Math.max(0.0, legacyCursor.getDouble(3));
+                double totalCost = Math.round(unitCost * stockQty * 100.0) / 100.0;
+
+                ContentValues cv = new ContentValues();
+                cv.put(COL_SP_SUPPLIER_ID, supId);
+                cv.put(COL_SP_PRODUCT_ID, prodId);
+                cv.put(COL_SP_SUPPLIED_QTY, stockQty);
+                cv.put(COL_SP_REMAINING_QTY, stockQty);
+                cv.put(COL_SP_SOLD_QTY, 0);
+                cv.put(COL_SP_UNIT_COST, unitCost);
+                cv.put(COL_SP_TOTAL_COST, totalCost);
+                cv.put(COL_SP_PAYMENT_MODE_SNAP, "IMMEDIATE");
+                cv.put(COL_SP_PAYMENT_TERM_SNAP, "مخزون سابق");
+                cv.put(COL_SP_AMOUNT_PAID, totalCost);
+                cv.put(COL_SP_PAYABLE_GENERATED, totalCost);
+                cv.put(COL_SP_PAYMENT_STATUS, "PAID");
+                cv.put(COL_SP_PURCHASE_DATE, "");
+                cv.put(COL_SP_PURCHASE_MILLIS, now);
+                cv.put(COL_SP_NOTE, "ترحيل تلقائي للمخزون السابق");
+                cv.put(COL_SP_CREATED_AT, now);
+                db.insert(TABLE_SUPPLIER_PURCHASES, null, cv);
+            }
+            legacyCursor.close();
+        }
+    }
+
+    private void applyV10EditorSchema(SQLiteDatabase db) {
+        safeAddColumn(db, TABLE_TAX_INVOICES, "template_json_snapshot", "TEXT");
+        safeAddColumn(db, TABLE_INVOICE_TEMPLATES, "editor_version", "INTEGER DEFAULT 0");
+    }
+
+    /**
+     * Replaces any legacy stamped default template ("القالب الرسمي A4" with stamp) with the
+     * approved stamp-free FACTURE template while preserving user-created custom templates
+     * and historical tax_invoices snapshots.
+     */
+    private void applyV11ApprovedTemplateMigration(SQLiteDatabase db) {
+        safeAddColumn(db, TABLE_INVOICE_TEMPLATES, "editor_version", "INTEGER DEFAULT 0");
+        String approvedJson = FactureDefaultTemplateFactory.createApprovedFacture(
+                PaperConfig.forPreset(PaperConfig.PRESET_A4)).toJsonString();
+        long now = System.currentTimeMillis();
+
+        // If user already has an active editor v1+ default template, keep their choice.
+        boolean hasModernDefault = false;
+        Cursor defCursor = db.rawQuery(
+                "SELECT " + COL_TPL_ID + " FROM " + TABLE_INVOICE_TEMPLATES
+                        + " WHERE " + COL_TPL_IS_DEFAULT + " = 1 AND COALESCE(editor_version, 0) >= 1 LIMIT 1",
+                null);
+        if (defCursor != null) {
+            hasModernDefault = defCursor.moveToFirst();
+            defCursor.close();
+        }
+        if (hasModernDefault) {
+            return;
+        }
+
+        // Check if an approved template row already exists.
+        long approvedId = -1L;
+        Cursor appCursor = db.rawQuery(
+                "SELECT " + COL_TPL_ID + " FROM " + TABLE_INVOICE_TEMPLATES
+                        + " WHERE COALESCE(editor_version, 0) >= 1 AND " + COL_TPL_NAME + " = ? LIMIT 1",
+                new String[]{"Facture Officielle (TVA)"});
+        if (appCursor != null) {
+            if (appCursor.moveToFirst()) {
+                approvedId = appCursor.getLong(0);
+            }
+            appCursor.close();
+        }
+
+        if (approvedId > 0) {
+            ContentValues clear = new ContentValues();
+            clear.put(COL_TPL_IS_DEFAULT, 0);
+            db.update(TABLE_INVOICE_TEMPLATES, clear, null, null);
+
+            ContentValues setDef = new ContentValues();
+            setDef.put(COL_TPL_IS_DEFAULT, 1);
+            setDef.put(COL_TPL_SHOW_STAMP, 0);
+            setDef.put(COL_TPL_UPDATED_AT, now);
+            db.update(TABLE_INVOICE_TEMPLATES, setDef, COL_TPL_ID + " = ?", new String[]{String.valueOf(approvedId)});
+            return;
+        }
+
+        // Detect untouched legacy stamped template by signature.
+        long legacyId = -1L;
+        Cursor legCursor = db.rawQuery(
+                "SELECT " + COL_TPL_ID + " FROM " + TABLE_INVOICE_TEMPLATES
+                        + " WHERE COALESCE(editor_version, 0) = 0 AND ("
+                        + COL_TPL_BLOCKS_JSON + " LIKE '%\"stamp\"%' OR ("
+                        + COL_TPL_NAME + " = 'القالب الرسمي A4' AND " + COL_TPL_SHOW_STAMP + " = 1))"
+                        + " ORDER BY " + COL_TPL_IS_DEFAULT + " DESC, " + COL_TPL_ID + " ASC LIMIT 1",
+                null);
+        if (legCursor != null) {
+            if (legCursor.moveToFirst()) {
+                legacyId = legCursor.getLong(0);
+            }
+            legCursor.close();
+        }
+
+        ContentValues clear = new ContentValues();
+        clear.put(COL_TPL_IS_DEFAULT, 0);
+        db.update(TABLE_INVOICE_TEMPLATES, clear, null, null);
+
+        ContentValues cv = new ContentValues();
+        cv.put(COL_TPL_NAME, "Facture Officielle (TVA)");
+        cv.put(COL_TPL_IS_DEFAULT, 1);
+        cv.put(COL_TPL_PAPER_SIZE, "A4");
+        cv.put(COL_TPL_THEME_PRESET, "NAVY");
+        cv.put(COL_TPL_SHOW_LOGO, 1);
+        cv.put(COL_TPL_SHOW_STAMP, 0);
+        cv.put(COL_TPL_STAMP_PATH, "");
+        cv.put(COL_TPL_SHOW_COL_DESC, 1);
+        cv.put(COL_TPL_SHOW_RIB, 1);
+        cv.put(COL_TPL_BLOCKS_JSON, approvedJson);
+        cv.put("editor_version", 1);
+        cv.put(COL_TPL_UPDATED_AT, now);
+
+        if (legacyId > 0) {
+            db.update(TABLE_INVOICE_TEMPLATES, cv, COL_TPL_ID + " = ?", new String[]{String.valueOf(legacyId)});
+        } else {
+            db.insert(TABLE_INVOICE_TEMPLATES, null, cv);
+        }
+    }
+
+    private void applyV9TaxInvoiceSchema(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_TAX_CUSTOMERS + " ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "name TEXT NOT NULL, "
+                + "ice TEXT, "
+                + "if_number TEXT, "
+                + "code TEXT, "
+                + "address TEXT, "
+                + "phone TEXT, "
+                + "email TEXT, "
+                + "customer_domain TEXT DEFAULT 'TAX_INVOICE', "
+                + "created_at_millis INTEGER DEFAULT 0"
+                + ");");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_TAX_INVOICES + " ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "invoice_number TEXT NOT NULL UNIQUE, "
+                + "invoice_date TEXT NOT NULL, "
+                + "invoice_date_millis INTEGER DEFAULT 0, "
+                + "payment_method TEXT, "
+                + "order_reference TEXT, "
+                + "delivery_date TEXT, "
+                + "payment_status TEXT DEFAULT 'PAID', "
+                + "amount_paid REAL DEFAULT 0, "
+                + "remaining_amount REAL DEFAULT 0, "
+                + "payment_date TEXT, "
+                + "due_date TEXT, "
+                + "payment_reference TEXT, "
+                + "include_bank_on_transfer INTEGER DEFAULT 1, "
+                + "customer_id INTEGER DEFAULT 0, "
+                + "customer_name TEXT, "
+                + "customer_ice TEXT, "
+                + "customer_if TEXT, "
+                + "customer_code TEXT, "
+                + "customer_address TEXT, "
+                + "customer_phone TEXT, "
+                + "customer_email TEXT, "
+                + "discount_type TEXT DEFAULT 'FIXED', "
+                + "discount_value REAL DEFAULT 0, "
+                + "total_ht REAL DEFAULT 0, "
+                + "total_discount REAL DEFAULT 0, "
+                + "taxable_base REAL DEFAULT 0, "
+                + "total_tva REAL DEFAULT 0, "
+                + "total_ttc REAL DEFAULT 0, "
+                + "store_snapshot_json TEXT, "
+                + "store_visibility_json TEXT, "
+                + "notes TEXT, "
+                + "created_at_millis INTEGER DEFAULT 0"
+                + ");");
+
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_tax_invoices_created ON "
+                + TABLE_TAX_INVOICES + "(created_at_millis);");
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_TAX_INVOICE_ITEMS + " ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "tax_invoice_id INTEGER NOT NULL, "
+                + "product_id INTEGER DEFAULT 0, "
+                + "designation TEXT NOT NULL, "
+                + "quantity REAL DEFAULT 1, "
+                + "unit TEXT, "
+                + "unit_price REAL DEFAULT 0, "
+                + "discount_type TEXT DEFAULT 'FIXED', "
+                + "discount_value REAL DEFAULT 0, "
+                + "vat_rate REAL DEFAULT 20, "
+                + "is_exempt INTEGER DEFAULT 0, "
+                + "line_ht REAL DEFAULT 0, "
+                + "line_discount REAL DEFAULT 0, "
+                + "line_net_ht REAL DEFAULT 0, "
+                + "line_tva REAL DEFAULT 0, "
+                + "line_ttc REAL DEFAULT 0, "
+                + "FOREIGN KEY (tax_invoice_id) REFERENCES "
+                + TABLE_TAX_INVOICES + "(id) ON DELETE CASCADE"
+                + ");");
+    }
+
+    private void applyV7Schema(SQLiteDatabase db) {
+        // 1. Suppliers
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_SUPPLIERS + " ("
+                + COL_SUP_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_SUP_NAME + " TEXT NOT NULL, "
+                + COL_SUP_PHONE + " TEXT NOT NULL, "
+                + COL_SUP_COMPANY + " TEXT, "
+                + COL_SUP_ADDRESS + " TEXT, "
+                + COL_SUP_EXTRA_CONTACT + " TEXT, "
+                + COL_SUP_PAYMENT_TERM + " TEXT DEFAULT 'دفع آجل', "
+                + COL_SUP_NOTES + " TEXT, "
+                + COL_SUP_CREATED_AT + " INTEGER DEFAULT 0"
+                + ");");
+
+        // 2. Extend Products safely (idempotent ALTER TABLE for upgrades & fresh installs)
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_BARCODE, "TEXT");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_SKU, "TEXT");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_BRAND, "TEXT");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_UNIT, "TEXT");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_STOCK_QTY, "INTEGER DEFAULT 0");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_MIN_STOCK_ALERT, "INTEGER DEFAULT 0");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_SUPPLIER_ID, "INTEGER");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_WHOLESALE_PRICE, "REAL DEFAULT 0");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_INSTALLMENT_PRICE, "REAL DEFAULT 0");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_MIN_SELL_PRICE, "REAL DEFAULT 0");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_TVA_RATE, "REAL DEFAULT 0");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_DEFAULT_DISCOUNT, "REAL DEFAULT 0");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_STORAGE_LOCATION, "TEXT");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_EXPIRY_DATE, "TEXT");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_LOT_NUMBER, "TEXT");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_ORIGIN_COUNTRY, "TEXT");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_MATERIAL, "TEXT");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_AVAILABLE_IN_POS, "INTEGER DEFAULT 1");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_RETURNABLE, "INTEGER DEFAULT 1");
+        safeAddColumn(db, TABLE_PRODUCTS, COL_PROD_EXPIRY_ALERT_ENABLED, "INTEGER DEFAULT 0");
+
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_products_barcode ON " + TABLE_PRODUCTS + "(" + COL_PROD_BARCODE + ");");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_products_supplier ON " + TABLE_PRODUCTS + "(" + COL_PROD_SUPPLIER_ID + ");");
+
+        // 3. Supplier Transactions
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_SUPPLIER_TRANSACTIONS + " ("
+                + COL_ST_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_ST_SUPPLIER_ID + " INTEGER NOT NULL, "
+                + COL_ST_TYPE + " TEXT NOT NULL, "
+                + COL_ST_AMOUNT + " REAL DEFAULT 0, "
+                + COL_ST_PAYMENT_METHOD + " TEXT DEFAULT 'CASH', "
+                + COL_ST_DATE + " TEXT, "
+                + COL_ST_MILLIS + " INTEGER DEFAULT 0, "
+                + COL_ST_NOTE + " TEXT, "
+                + COL_ST_RECEIPT_PATH + " TEXT, "
+                + COL_ST_RUNNING_BALANCE + " REAL DEFAULT 0, "
+                + COL_ST_CREATED_AT + " INTEGER DEFAULT 0, "
+                + "FOREIGN KEY (" + COL_ST_SUPPLIER_ID + ") REFERENCES "
+                + TABLE_SUPPLIERS + "(" + COL_SUP_ID + ") ON DELETE CASCADE"
+                + ");");
+
+        // 4. Stock Movements
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_STOCK_MOVEMENTS + " ("
+                + COL_SM_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_SM_PRODUCT_ID + " INTEGER NOT NULL, "
+                + COL_SM_DELTA_QTY + " INTEGER NOT NULL, "
+                + COL_SM_REASON + " TEXT NOT NULL, "
+                + COL_SM_REFERENCE_ID + " INTEGER DEFAULT 0, "
+                + COL_SM_NOTE + " TEXT, "
+                + COL_SM_CREATED_AT + " INTEGER DEFAULT 0, "
+                + "FOREIGN KEY (" + COL_SM_PRODUCT_ID + ") REFERENCES "
+                + TABLE_PRODUCTS + "(" + COL_PROD_ID + ") ON DELETE CASCADE"
+                + ");");
+
+        // 5. Sales Invoices (Distinct from TABLE_INVOICES purchase receipts)
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_SALES_INVOICES + " ("
+                + COL_SI_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_SI_NUMBER + " TEXT NOT NULL UNIQUE, "
+                + COL_SI_CUSTOMER_NAME + " TEXT, "
+                + COL_SI_CUSTOMER_PHONE + " TEXT, "
+                + COL_SI_CUSTOMER_CODE + " TEXT, "
+                + COL_SI_CUSTOMER_ICE + " TEXT, "
+                + COL_SI_CUSTOMER_ADDRESS + " TEXT, "
+                + COL_SI_STATUS + " TEXT DEFAULT 'PAID', "
+                + COL_SI_PAYMENT_METHOD + " TEXT DEFAULT 'نقداً', "
+                + COL_SI_PRICING_MODE + " TEXT DEFAULT 'STANDARD', "
+                + COL_SI_SUBTOTAL_ORIGINAL + " REAL DEFAULT 0, "
+                + COL_SI_DISCOUNT_TYPE + " TEXT DEFAULT 'FIXED', "
+                + COL_SI_DISCOUNT_VALUE + " REAL DEFAULT 0, "
+                + COL_SI_DISCOUNT_AMOUNT + " REAL DEFAULT 0, "
+                + COL_SI_DISCOUNT_SCOPE + " TEXT DEFAULT 'ALL', "
+                + COL_SI_TAX_RATE + " REAL DEFAULT 0, "
+                + COL_SI_TAX_AMOUNT + " REAL DEFAULT 0, "
+                + COL_SI_TOTAL_NET + " REAL DEFAULT 0, "
+                + COL_SI_AMOUNT_PAID + " REAL DEFAULT 0, "
+                + COL_SI_CREATED_AT_MILLIS + " INTEGER DEFAULT 0, "
+                + COL_SI_CREATED_AT_LABEL + " TEXT, "
+                + COL_SI_NOTES + " TEXT, "
+                + COL_SI_DOC_TYPE + " TEXT DEFAULT 'BON_LIVRAISON', "
+                + COL_SI_DELIVERY_DATE + " TEXT, "
+                + COL_SI_RELATED_INVOICE_REF + " TEXT, "
+                + COL_SI_DELIVERY_LOCATION + " TEXT, "
+                + COL_SI_RECEIVER_NAME + " TEXT, "
+                + COL_SI_RECEIVER_CONFIRMED + " INTEGER DEFAULT 0"
+                + ");");
+
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_sales_invoices_created ON "
+                + TABLE_SALES_INVOICES + "(" + COL_SI_CREATED_AT_MILLIS + ");");
+
+        // 6. Sales Invoice Items
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_SALES_INVOICE_ITEMS + " ("
+                + COL_SII_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_SII_INVOICE_ID + " INTEGER NOT NULL, "
+                + COL_SII_PRODUCT_ID + " INTEGER, "
+                + COL_SII_PRODUCT_NAME + " TEXT NOT NULL, "
+                + COL_SII_UNIT_PRICE_STD + " REAL DEFAULT 0, "
+                + COL_SII_UNIT_PRICE_APP + " REAL DEFAULT 0, "
+                + COL_SII_UNIT_COST + " REAL DEFAULT 0, "
+                + COL_SII_QTY + " INTEGER DEFAULT 1, "
+                + COL_SII_LINE_TOTAL + " REAL DEFAULT 0, "
+                + COL_SII_DISCOUNT_ELIGIBLE + " INTEGER DEFAULT 1, "
+                + COL_SII_REQUESTED_QTY + " INTEGER DEFAULT 0, "
+                + "FOREIGN KEY (" + COL_SII_INVOICE_ID + ") REFERENCES "
+                + TABLE_SALES_INVOICES + "(" + COL_SI_ID + ") ON DELETE CASCADE"
+                + ");");
+
+        // 7. Invoice Templates (Moroccan A4 FACTURE)
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_INVOICE_TEMPLATES + " ("
+                + COL_TPL_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_TPL_NAME + " TEXT NOT NULL, "
+                + COL_TPL_IS_DEFAULT + " INTEGER DEFAULT 0, "
+                + COL_TPL_PAPER_SIZE + " TEXT DEFAULT 'A4', "
+                + COL_TPL_THEME_PRESET + " TEXT DEFAULT 'NAVY', "
+                + COL_TPL_SHOW_LOGO + " INTEGER DEFAULT 1, "
+                + COL_TPL_SHOW_STAMP + " INTEGER DEFAULT 0, "
+                + COL_TPL_STAMP_PATH + " TEXT, "
+                + COL_TPL_STAMP_ROTATION + " REAL DEFAULT -3, "
+                + COL_TPL_SHOW_COL_TVA + " INTEGER DEFAULT 0, "
+                + COL_TPL_SHOW_COL_REF + " INTEGER DEFAULT 0, "
+                + COL_TPL_SHOW_COL_REMISE + " INTEGER DEFAULT 0, "
+                + COL_TPL_SHOW_COL_DESC + " INTEGER DEFAULT 1, "
+                + COL_TPL_SHOW_RIB + " INTEGER DEFAULT 1, "
+                + COL_TPL_BANK_NAME + " TEXT, "
+                + COL_TPL_RIB_NUMBER + " TEXT, "
+                + COL_TPL_BLOCKS_JSON + " TEXT, "
+                + "editor_version INTEGER DEFAULT 1, "
+                + COL_TPL_UPDATED_AT + " INTEGER DEFAULT 0"
+                + ");");
+
+        seedDefaultInvoiceTemplate(db);
+        ensurePerformanceIndexes(db);
+    }
+
+    private void safeAddColumn(SQLiteDatabase db, String table, String column, String definition) {
+        try {
+            db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition + ";");
+        } catch (Exception ignored) {
+            // Column already exists
+        }
+    }
+
+    private void seedDefaultInvoiceTemplate(SQLiteDatabase db) {
+        Cursor c = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_INVOICE_TEMPLATES, null);
+        boolean empty = true;
+        if (c != null) {
+            if (c.moveToFirst()) {
+                empty = c.getInt(0) == 0;
+            }
+            c.close();
+        }
+        if (empty) {
+            String approvedJson = FactureDefaultTemplateFactory.createApprovedFacture(
+                    PaperConfig.forPreset(PaperConfig.PRESET_A4)).toJsonString();
+            ContentValues cv = new ContentValues();
+            cv.put(COL_TPL_NAME, "Facture Officielle (TVA)");
+            cv.put(COL_TPL_IS_DEFAULT, 1);
+            cv.put(COL_TPL_PAPER_SIZE, "A4");
+            cv.put(COL_TPL_THEME_PRESET, "NAVY");
+            cv.put(COL_TPL_SHOW_LOGO, 1);
+            cv.put(COL_TPL_SHOW_STAMP, 0);
+            cv.put(COL_TPL_STAMP_PATH, "");
+            cv.put(COL_TPL_SHOW_COL_DESC, 1);
+            cv.put(COL_TPL_SHOW_RIB, 1);
+            cv.put(COL_TPL_BLOCKS_JSON, approvedJson);
+            cv.put("editor_version", 1);
+            cv.put(COL_TPL_UPDATED_AT, System.currentTimeMillis());
+            db.insert(TABLE_INVOICE_TEMPLATES, null, cv);
         }
     }
 
@@ -561,34 +1472,64 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // PRODUCT OPERATIONS
     // ==========================================
 
+    private ContentValues buildProductContentValues(Product product) {
+        ContentValues values = new ContentValues();
+        values.put(COL_PROD_NAME, product.getName());
+        values.put(COL_PROD_PURCHASE_PRICE, product.getPurchasePrice());
+        values.put(COL_PROD_SELLING_PRICE, product.getSellingPrice());
+        values.put(COL_PROD_CURRENCY, product.getCurrency());
+        values.put(COL_PROD_COLOR, product.getColor());
+        values.put(COL_PROD_SIZE, product.getSize());
+        values.put(COL_PROD_DESCRIPTION, product.getDescription());
+        values.put(COL_PROD_IMAGE_PATH, product.getPrimaryImagePath());
+        values.put(COL_PROD_CATEGORY_ID, product.getCategoryId());
+
+        values.put(COL_PROD_LENGTH_VAL, product.getLengthValue());
+        values.put(COL_PROD_LENGTH_UNIT, product.getLengthUnit());
+        values.put(COL_PROD_WIDTH_VAL, product.getWidthValue());
+        values.put(COL_PROD_WIDTH_UNIT, product.getWidthUnit());
+        values.put(COL_PROD_HEIGHT_VAL, product.getHeightValue());
+        values.put(COL_PROD_HEIGHT_UNIT, product.getHeightUnit());
+        values.put(COL_PROD_WEIGHT_VAL, product.getWeightValue());
+        values.put(COL_PROD_WEIGHT_UNIT, product.getWeightUnit());
+        values.put(COL_PROD_VOLUME_VAL, product.getVolumeValue());
+        values.put(COL_PROD_VOLUME_UNIT, product.getVolumeUnit());
+        values.put(COL_PROD_IS_FAVORITE, product.isFavorite() ? 1 : 0);
+
+        // Extended v7 fields
+        values.put(COL_PROD_BARCODE, product.getBarcode());
+        values.put(COL_PROD_SKU, product.getSku());
+        values.put(COL_PROD_BRAND, product.getBrand());
+        values.put(COL_PROD_UNIT, product.getUnit());
+        values.put(COL_PROD_STOCK_QTY, product.getStockQuantity());
+        values.put(COL_PROD_MIN_STOCK_ALERT, product.getMinStockAlert());
+        if (product.getSupplierId() != null && product.getSupplierId() > 0) {
+            values.put(COL_PROD_SUPPLIER_ID, product.getSupplierId());
+        } else {
+            values.putNull(COL_PROD_SUPPLIER_ID);
+        }
+        values.put(COL_PROD_WHOLESALE_PRICE, product.getWholesalePrice());
+        values.put(COL_PROD_INSTALLMENT_PRICE, product.getInstallmentPrice());
+        values.put(COL_PROD_MIN_SELL_PRICE, product.getMinSellPrice());
+        values.put(COL_PROD_TVA_RATE, product.getTvaRate());
+        values.put(COL_PROD_DEFAULT_DISCOUNT, product.getDefaultDiscount());
+        values.put(COL_PROD_STORAGE_LOCATION, product.getStorageLocation());
+        values.put(COL_PROD_EXPIRY_DATE, product.getExpiryDate());
+        values.put(COL_PROD_LOT_NUMBER, product.getLotNumber());
+        values.put(COL_PROD_ORIGIN_COUNTRY, product.getOriginCountry());
+        values.put(COL_PROD_MATERIAL, product.getMaterial());
+        values.put(COL_PROD_AVAILABLE_IN_POS, product.isAvailableInPos() ? 1 : 0);
+        values.put(COL_PROD_RETURNABLE, product.isReturnable() ? 1 : 0);
+        values.put(COL_PROD_EXPIRY_ALERT_ENABLED, product.isExpiryAlertEnabled() ? 1 : 0);
+        return values;
+    }
+
     public long insertProduct(Product product) {
         SQLiteDatabase db = this.getWritableDatabase();
         db.beginTransaction();
         long insertedId = -1;
         try {
-            ContentValues values = new ContentValues();
-            values.put(COL_PROD_NAME, product.getName());
-            values.put(COL_PROD_PURCHASE_PRICE, product.getPurchasePrice());
-            values.put(COL_PROD_SELLING_PRICE, product.getSellingPrice());
-            values.put(COL_PROD_CURRENCY, product.getCurrency());
-            values.put(COL_PROD_COLOR, product.getColor());
-            values.put(COL_PROD_SIZE, product.getSize());
-            values.put(COL_PROD_DESCRIPTION, product.getDescription());
-            values.put(COL_PROD_IMAGE_PATH, product.getPrimaryImagePath());
-            values.put(COL_PROD_CATEGORY_ID, product.getCategoryId());
-
-            values.put(COL_PROD_LENGTH_VAL, product.getLengthValue());
-            values.put(COL_PROD_LENGTH_UNIT, product.getLengthUnit());
-            values.put(COL_PROD_WIDTH_VAL, product.getWidthValue());
-            values.put(COL_PROD_WIDTH_UNIT, product.getWidthUnit());
-            values.put(COL_PROD_HEIGHT_VAL, product.getHeightValue());
-            values.put(COL_PROD_HEIGHT_UNIT, product.getHeightUnit());
-            values.put(COL_PROD_WEIGHT_VAL, product.getWeightValue());
-            values.put(COL_PROD_WEIGHT_UNIT, product.getWeightUnit());
-            values.put(COL_PROD_VOLUME_VAL, product.getVolumeValue());
-            values.put(COL_PROD_VOLUME_UNIT, product.getVolumeUnit());
-            values.put(COL_PROD_IS_FAVORITE, product.isFavorite() ? 1 : 0);
-
+            ContentValues values = buildProductContentValues(product);
             insertedId = db.insert(TABLE_PRODUCTS, null, values);
 
             // Insert multiple product images
@@ -599,6 +1540,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     imgValues.put(COL_IMG_PATH, img.getImagePath());
                     imgValues.put(COL_IMG_IS_PRIMARY, img.isPrimary() ? 1 : 0);
                     db.insert(TABLE_PRODUCT_IMAGES, null, imgValues);
+                }
+            }
+
+            if (insertedId != -1 && product.getStockQuantity() != 0) {
+                long now = System.currentTimeMillis();
+                ContentValues smValues = new ContentValues();
+                smValues.put(COL_SM_PRODUCT_ID, insertedId);
+                smValues.put(COL_SM_DELTA_QTY, product.getStockQuantity());
+                smValues.put(COL_SM_REASON, StockMovement.REASON_INITIAL);
+                smValues.put(COL_SM_REFERENCE_ID, insertedId);
+                smValues.put(COL_SM_NOTE, "رصيد افتتاحي");
+                smValues.put(COL_SM_CREATED_AT, now);
+                db.insert(TABLE_STOCK_MOVEMENTS, null, smValues);
+
+                if (product.getStockQuantity() > 0 && product.getSupplierId() != null && product.getSupplierId() > 0) {
+                    SupplierPurchaseDao.insertInitialBatchInTransaction(
+                            db, product.getSupplierId(), insertedId,
+                            product.getStockQuantity(), product.getPurchasePrice(), now);
                 }
             }
 
@@ -613,53 +1572,69 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public boolean updateProduct(Product product) {
+        if (product == null || product.getId() <= 0) return false;
         SQLiteDatabase db = this.getWritableDatabase();
         db.beginTransaction();
         boolean success = false;
         try {
-            ContentValues values = new ContentValues();
-            values.put(COL_PROD_NAME, product.getName());
-            values.put(COL_PROD_PURCHASE_PRICE, product.getPurchasePrice());
-            values.put(COL_PROD_SELLING_PRICE, product.getSellingPrice());
-            values.put(COL_PROD_CURRENCY, product.getCurrency());
-            values.put(COL_PROD_COLOR, product.getColor());
-            values.put(COL_PROD_SIZE, product.getSize());
-            values.put(COL_PROD_DESCRIPTION, product.getDescription());
-            values.put(COL_PROD_IMAGE_PATH, product.getPrimaryImagePath());
-            values.put(COL_PROD_CATEGORY_ID, product.getCategoryId());
+            int prevStock = 0;
+            Cursor prevCur = db.query(TABLE_PRODUCTS, new String[]{COL_PROD_STOCK_QTY},
+                    COL_PROD_ID + " = ?", new String[]{String.valueOf(product.getId())},
+                    null, null, null);
+            if (prevCur.moveToFirst()) {
+                prevStock = prevCur.getInt(0);
+            }
+            prevCur.close();
 
-            values.put(COL_PROD_LENGTH_VAL, product.getLengthValue());
-            values.put(COL_PROD_LENGTH_UNIT, product.getLengthUnit());
-            values.put(COL_PROD_WIDTH_VAL, product.getWidthValue());
-            values.put(COL_PROD_WIDTH_UNIT, product.getWidthUnit());
-            values.put(COL_PROD_HEIGHT_VAL, product.getHeightValue());
-            values.put(COL_PROD_HEIGHT_UNIT, product.getHeightUnit());
-            values.put(COL_PROD_WEIGHT_VAL, product.getWeightValue());
-            values.put(COL_PROD_WEIGHT_UNIT, product.getWeightUnit());
-            values.put(COL_PROD_VOLUME_VAL, product.getVolumeValue());
-            values.put(COL_PROD_VOLUME_UNIT, product.getVolumeUnit());
-            values.put(COL_PROD_IS_FAVORITE, product.isFavorite() ? 1 : 0);
-
+            ContentValues values = buildProductContentValues(product);
             int rows = db.update(TABLE_PRODUCTS, values, COL_PROD_ID + " = ?",
                     new String[]{String.valueOf(product.getId())});
 
-            // Update images
-            db.delete(TABLE_PRODUCT_IMAGES, COL_IMG_PROD_ID + " = ?", new String[]{String.valueOf(product.getId())});
-            if (product.getImages() != null) {
-                for (ProductImage img : product.getImages()) {
-                    ContentValues imgValues = new ContentValues();
-                    imgValues.put(COL_IMG_PROD_ID, product.getId());
-                    imgValues.put(COL_IMG_PATH, img.getImagePath());
-                    imgValues.put(COL_IMG_IS_PRIMARY, img.isPrimary() ? 1 : 0);
-                    db.insert(TABLE_PRODUCT_IMAGES, null, imgValues);
+            if (rows > 0) {
+                if (product.getSupplierId() != null && product.getSupplierId() > 0) {
+                    long now = System.currentTimeMillis();
+                    if (product.getStockQuantity() > prevStock) {
+                        SupplierPurchaseDao.insertInitialBatchInTransaction(
+                                db, product.getSupplierId(), product.getId(),
+                                product.getStockQuantity() - prevStock, product.getPurchasePrice(), now);
+                    } else if (product.getStockQuantity() > 0) {
+                        Cursor batchCheck = db.rawQuery(
+                                "SELECT COUNT(*) FROM " + TABLE_SUPPLIER_PURCHASES
+                                        + " WHERE " + COL_SP_PRODUCT_ID + " = ?",
+                                new String[]{String.valueOf(product.getId())});
+                        boolean hasAnyBatch = batchCheck.moveToFirst() && batchCheck.getInt(0) > 0;
+                        batchCheck.close();
+                        if (!hasAnyBatch) {
+                            SupplierPurchaseDao.insertInitialBatchInTransaction(
+                                    db, product.getSupplierId(), product.getId(),
+                                    product.getStockQuantity(), product.getPurchasePrice(), now);
+                        }
+                    }
                 }
-            }
-
-            db.setTransactionSuccessful();
-            success = rows > 0;
-            if (success) {
+                db.delete(TABLE_PRODUCT_IMAGES, COL_IMG_PROD_ID + " = ?", new String[]{String.valueOf(product.getId())});
+                if (product.getImages() != null) {
+                    java.util.Set<String> seenPaths = new java.util.HashSet<>();
+                    boolean hasPrimary = false;
+                    for (ProductImage img : product.getImages()) {
+                        if (img == null || img.getImagePath() == null) continue;
+                        String path = img.getImagePath().trim();
+                        if (path.isEmpty() || !seenPaths.add(path)) continue;
+                        boolean isPrimary = img.isPrimary() && !hasPrimary;
+                        if (isPrimary) hasPrimary = true;
+                        ContentValues imgValues = new ContentValues();
+                        imgValues.put(COL_IMG_PROD_ID, product.getId());
+                        imgValues.put(COL_IMG_PATH, path);
+                        imgValues.put(COL_IMG_IS_PRIMARY, isPrimary ? 1 : 0);
+                        db.insert(TABLE_PRODUCT_IMAGES, null, imgValues);
+                    }
+                }
+                db.setTransactionSuccessful();
+                success = true;
                 logChange("UPDATE_PRODUCT", TABLE_PRODUCTS, product.getId(), "تعديل منتج: " + product.getName());
             }
+        } catch (Exception e) {
+            android.util.Log.e("DatabaseHelper", "updateProduct failed for id=" + product.getId(), e);
+            success = false;
         } finally {
             db.endTransaction();
         }
@@ -741,9 +1716,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getReadableDatabase();
 
         StringBuilder sql = new StringBuilder();
-        sql.append("SELECT p.*, c.").append(COL_CAT_NAME).append(" AS category_name ");
+        sql.append("SELECT p.*, c.").append(COL_CAT_NAME).append(" AS category_name, ");
+        sql.append("s.").append(COL_SUP_NAME).append(" AS supplier_name ");
         sql.append(" FROM ").append(TABLE_PRODUCTS).append(" p ");
         sql.append(" LEFT JOIN ").append(TABLE_CATEGORIES).append(" c ON p.").append(COL_PROD_CATEGORY_ID).append(" = c.").append(COL_CAT_ID);
+        sql.append(" LEFT JOIN ").append(TABLE_SUPPLIERS).append(" s ON p.").append(COL_PROD_SUPPLIER_ID).append(" = s.").append(COL_SUP_ID);
 
         List<String> selectionArgs = new ArrayList<>();
         boolean hasCategory = categoryId > 0;
@@ -764,8 +1741,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             }
             if (hasQuery) {
                 if (hasCondition) sql.append(" AND ");
-                sql.append("(p.").append(COL_PROD_NAME).append(" LIKE ? OR c.").append(COL_CAT_NAME).append(" LIKE ?)");
+                sql.append("(p.").append(COL_PROD_NAME).append(" LIKE ? OR c.").append(COL_CAT_NAME)
+                        .append(" LIKE ? OR p.").append(COL_PROD_BARCODE).append(" LIKE ? OR p.")
+                        .append(COL_PROD_SKU).append(" LIKE ?)");
                 String pattern = "%" + queryText.trim() + "%";
+                selectionArgs.add(pattern);
+                selectionArgs.add(pattern);
                 selectionArgs.add(pattern);
                 selectionArgs.add(pattern);
             }
@@ -784,6 +1765,79 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             cursor.close();
         }
 
+        return products;
+    }
+
+    /**
+     * Searches products strictly by name or barcode (excluding description),
+     * loading primary image fallback for invoice search suggestions.
+     */
+    public List<Product> searchProductsByNameOrBarcode(String queryText) {
+        List<Product> products = new ArrayList<>();
+        if (queryText == null || queryText.trim().isEmpty()) {
+            return products;
+        }
+        SQLiteDatabase db = this.getReadableDatabase();
+        StringBuilder sql = new StringBuilder();
+        sql.append("SELECT p.*, c.").append(COL_CAT_NAME).append(" AS category_name, ");
+        sql.append("s.").append(COL_SUP_NAME).append(" AS supplier_name ");
+        sql.append(" FROM ").append(TABLE_PRODUCTS).append(" p ");
+        sql.append(" LEFT JOIN ").append(TABLE_CATEGORIES).append(" c ON p.").append(COL_PROD_CATEGORY_ID).append(" = c.").append(COL_CAT_ID);
+        sql.append(" LEFT JOIN ").append(TABLE_SUPPLIERS).append(" s ON p.").append(COL_PROD_SUPPLIER_ID).append(" = s.").append(COL_SUP_ID);
+        sql.append(" WHERE (p.").append(COL_PROD_NAME).append(" LIKE ? OR p.").append(COL_PROD_BARCODE).append(" LIKE ?)");
+        sql.append(" ORDER BY p.").append(COL_PROD_ID).append(" DESC LIMIT 12");
+
+        String pattern = "%" + queryText.trim() + "%";
+        Cursor cursor = db.rawQuery(sql.toString(), new String[]{pattern, pattern});
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                Product p = parseProductFromCursor(cursor);
+                if (p.getImagePath() == null || p.getImagePath().trim().isEmpty()) {
+                    List<ProductImage> imgs = getImagesForProduct(p.getId());
+                    if (!imgs.isEmpty()) {
+                        p.setImagePath(imgs.get(0).getImagePath());
+                    }
+                }
+                products.add(p);
+            }
+            cursor.close();
+        }
+        return products;
+    }
+
+    /**
+     * Searches products strictly by product name only (excluding description and barcode).
+     */
+    public List<Product> searchProductsByNameOnly(String queryText) {
+        List<Product> products = new ArrayList<>();
+        if (queryText == null || queryText.trim().isEmpty()) {
+            return products;
+        }
+        SQLiteDatabase db = this.getReadableDatabase();
+        StringBuilder sql = new StringBuilder();
+        sql.append("SELECT p.*, c.").append(COL_CAT_NAME).append(" AS category_name, ");
+        sql.append("s.").append(COL_SUP_NAME).append(" AS supplier_name ");
+        sql.append(" FROM ").append(TABLE_PRODUCTS).append(" p ");
+        sql.append(" LEFT JOIN ").append(TABLE_CATEGORIES).append(" c ON p.").append(COL_PROD_CATEGORY_ID).append(" = c.").append(COL_CAT_ID);
+        sql.append(" LEFT JOIN ").append(TABLE_SUPPLIERS).append(" s ON p.").append(COL_PROD_SUPPLIER_ID).append(" = s.").append(COL_SUP_ID);
+        sql.append(" WHERE p.").append(COL_PROD_NAME).append(" LIKE ?");
+        sql.append(" ORDER BY p.").append(COL_PROD_ID).append(" DESC LIMIT 15");
+
+        String pattern = "%" + queryText.trim() + "%";
+        Cursor cursor = db.rawQuery(sql.toString(), new String[]{pattern});
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                Product p = parseProductFromCursor(cursor);
+                if (p.getImagePath() == null || p.getImagePath().trim().isEmpty()) {
+                    List<ProductImage> imgs = getImagesForProduct(p.getId());
+                    if (!imgs.isEmpty()) {
+                        p.setImagePath(imgs.get(0).getImagePath());
+                    }
+                }
+                products.add(p);
+            }
+            cursor.close();
+        }
         return products;
     }
 
@@ -874,7 +1928,134 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             product.setFavorite(cursor.getInt(favIdx) == 1);
         }
 
+        // Extended v7 columns
+        product.setBarcode(getStringOrEmpty(cursor, COL_PROD_BARCODE));
+        product.setSku(getStringOrEmpty(cursor, COL_PROD_SKU));
+        product.setBrand(getStringOrEmpty(cursor, COL_PROD_BRAND));
+        product.setUnit(getStringOrEmpty(cursor, COL_PROD_UNIT));
+        product.setStockQuantity(getIntOrDefault(cursor, COL_PROD_STOCK_QTY, 0));
+        product.setMinStockAlert(getIntOrDefault(cursor, COL_PROD_MIN_STOCK_ALERT, 0));
+
+        int supIdx = cursor.getColumnIndex(COL_PROD_SUPPLIER_ID);
+        if (supIdx != -1 && !cursor.isNull(supIdx)) {
+            long supId = cursor.getLong(supIdx);
+            if (supId > 0) product.setSupplierId(supId);
+        }
+        String supName = getStringOrEmpty(cursor, "supplier_name");
+        if (!supName.isEmpty()) product.setSupplierName(supName);
+
+        product.setWholesalePrice(getDoubleOrDefault(cursor, COL_PROD_WHOLESALE_PRICE, 0));
+        product.setInstallmentPrice(getDoubleOrDefault(cursor, COL_PROD_INSTALLMENT_PRICE, 0));
+        product.setMinSellPrice(getDoubleOrDefault(cursor, COL_PROD_MIN_SELL_PRICE, 0));
+        product.setTvaRate(getDoubleOrDefault(cursor, COL_PROD_TVA_RATE, 0));
+        product.setDefaultDiscount(getDoubleOrDefault(cursor, COL_PROD_DEFAULT_DISCOUNT, 0));
+        product.setStorageLocation(getStringOrEmpty(cursor, COL_PROD_STORAGE_LOCATION));
+        product.setExpiryDate(getStringOrEmpty(cursor, COL_PROD_EXPIRY_DATE));
+        product.setLotNumber(getStringOrEmpty(cursor, COL_PROD_LOT_NUMBER));
+        product.setOriginCountry(getStringOrEmpty(cursor, COL_PROD_ORIGIN_COUNTRY));
+        product.setMaterial(getStringOrEmpty(cursor, COL_PROD_MATERIAL));
+        product.setAvailableInPos(getIntOrDefault(cursor, COL_PROD_AVAILABLE_IN_POS, 1) == 1);
+        product.setReturnable(getIntOrDefault(cursor, COL_PROD_RETURNABLE, 1) == 1);
+        product.setExpiryAlertEnabled(getIntOrDefault(cursor, COL_PROD_EXPIRY_ALERT_ENABLED, 0) == 1);
+
         return product;
+    }
+
+    private static String getStringOrEmpty(Cursor c, String col) {
+        int idx = c.getColumnIndex(col);
+        return (idx != -1 && !c.isNull(idx)) ? c.getString(idx) : "";
+    }
+
+    private static int getIntOrDefault(Cursor c, String col, int def) {
+        int idx = c.getColumnIndex(col);
+        return (idx != -1 && !c.isNull(idx)) ? c.getInt(idx) : def;
+    }
+
+    private static double getDoubleOrDefault(Cursor c, String col, double def) {
+        int idx = c.getColumnIndex(col);
+        return (idx != -1 && !c.isNull(idx)) ? c.getDouble(idx) : def;
+    }
+
+    public Product getProductByBarcode(String barcode) {
+        if (barcode == null || barcode.trim().isEmpty()) return null;
+        SQLiteDatabase db = this.getReadableDatabase();
+        String sql = "SELECT p.*, c." + COL_CAT_NAME + " AS category_name "
+                + "FROM " + TABLE_PRODUCTS + " p "
+                + "LEFT JOIN " + TABLE_CATEGORIES + " c ON p." + COL_PROD_CATEGORY_ID + " = c." + COL_CAT_ID
+                + " WHERE p." + COL_PROD_BARCODE + " = ? OR p." + COL_PROD_SKU + " = ? LIMIT 1";
+        Cursor cursor = db.rawQuery(sql, new String[]{barcode.trim(), barcode.trim()});
+        Product product = null;
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                product = parseProductFromCursor(cursor);
+            }
+            cursor.close();
+        }
+        return product;
+    }
+
+    public boolean adjustStock(long productId, int deltaQty, String reason, long referenceId, String note) {
+        if (productId <= 0 || deltaQty == 0) return false;
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.beginTransaction();
+        boolean updated = false;
+        try {
+            int currentQty = 0;
+            Cursor c = db.query(TABLE_PRODUCTS, new String[]{COL_PROD_STOCK_QTY},
+                    COL_PROD_ID + " = ?", new String[]{String.valueOf(productId)}, null, null, null);
+            if (c != null) {
+                if (c.moveToFirst() && !c.isNull(0)) {
+                    currentQty = c.getInt(0);
+                }
+                c.close();
+            } else {
+                return false;
+            }
+
+            int nextQty = Math.max(0, currentQty + deltaQty);
+            ContentValues prodCv = new ContentValues();
+            prodCv.put(COL_PROD_STOCK_QTY, nextQty);
+            int rows = db.update(TABLE_PRODUCTS, prodCv, COL_PROD_ID + " = ?", new String[]{String.valueOf(productId)});
+
+            if (rows > 0) {
+                ContentValues smCv = new ContentValues();
+                smCv.put(COL_SM_PRODUCT_ID, productId);
+                smCv.put(COL_SM_DELTA_QTY, deltaQty);
+                smCv.put(COL_SM_REASON, reason != null ? reason : StockMovement.REASON_ADJUSTMENT);
+                smCv.put(COL_SM_REFERENCE_ID, referenceId);
+                smCv.put(COL_SM_NOTE, note != null ? note : "");
+                smCv.put(COL_SM_CREATED_AT, System.currentTimeMillis());
+                db.insert(TABLE_STOCK_MOVEMENTS, null, smCv);
+                db.setTransactionSuccessful();
+                updated = true;
+            }
+        } finally {
+            db.endTransaction();
+        }
+        return updated;
+    }
+
+    public List<StockMovement> getStockMovementsForProduct(long productId) {
+        List<StockMovement> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor c = db.query(TABLE_STOCK_MOVEMENTS, null,
+                COL_SM_PRODUCT_ID + " = ?", new String[]{String.valueOf(productId)},
+                null, null, COL_SM_CREATED_AT + " DESC, " + COL_SM_ID + " DESC");
+        if (c != null) {
+            while (c.moveToNext()) {
+                StockMovement m = new StockMovement();
+                m.setId(c.getLong(c.getColumnIndexOrThrow(COL_SM_ID)));
+                m.setProductId(c.getLong(c.getColumnIndexOrThrow(COL_SM_PRODUCT_ID)));
+                m.setDeltaQty(c.getInt(c.getColumnIndexOrThrow(COL_SM_DELTA_QTY)));
+                m.setReason(c.getString(c.getColumnIndexOrThrow(COL_SM_REASON)));
+                m.setReferenceId(c.getLong(c.getColumnIndexOrThrow(COL_SM_REFERENCE_ID)));
+                m.setNote(c.getString(c.getColumnIndexOrThrow(COL_SM_NOTE)));
+                m.setCreatedAt(c.getLong(c.getColumnIndexOrThrow(COL_SM_CREATED_AT)));
+                list.add(m);
+            }
+            c.close();
+        }
+        return list;
     }
 
     // ==========================================
@@ -1245,6 +2426,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             cv.put(COL_LOG_DESC, description);
             cv.put(COL_LOG_IS_SYNCED, 0);
             db.insert(TABLE_CHANGE_LOG, null, cv);
+
+            if (appContext != null
+                    && !TABLE_PRODUCTS.equals(tableName)
+                    && !TABLE_CATEGORIES.equals(tableName)
+                    && !TABLE_BACKUP_HISTORY.equals(tableName)
+                    && !TABLE_CHANGE_LOG.equals(tableName)) {
+                com.client.mystore.utils.BackupManager.onBusinessDataChanged(appContext, actionType);
+            }
         } catch (Exception ignored) {
         }
     }

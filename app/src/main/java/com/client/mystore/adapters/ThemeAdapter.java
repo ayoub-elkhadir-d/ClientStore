@@ -12,35 +12,36 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.card.MaterialCardView;
 import com.client.mystore.R;
 import com.client.mystore.utils.ThemeManager;
+import com.google.android.material.card.MaterialCardView;
 
 import java.util.List;
 
 /**
- * Adapter for displaying the 10 custom application themes in horizontal or grid cards.
+ * Adapter for displaying the 3 official MyStore theme preview cards
+ * (Ocean Blue, Emerald Green, Royal Violet).
  */
 public class ThemeAdapter extends RecyclerView.Adapter<ThemeAdapter.ViewHolder> {
 
     public interface OnThemeSelectedListener {
-        void onThemeSelected(int themeIndex);
+        void onThemeSelected(ThemeManager.ThemeItem theme);
     }
 
     private final Context context;
     private final List<ThemeManager.ThemeItem> themes;
-    private int selectedIndex;
+    private String selectedThemeId;
     private final OnThemeSelectedListener listener;
 
-    public ThemeAdapter(Context context, int selectedIndex, OnThemeSelectedListener listener) {
+    public ThemeAdapter(Context context, String selectedThemeId, OnThemeSelectedListener listener) {
         this.context = context;
         this.themes = ThemeManager.getThemes();
-        this.selectedIndex = selectedIndex;
+        this.selectedThemeId = ThemeManager.normalizeThemeId(selectedThemeId);
         this.listener = listener;
     }
 
-    public void setSelectedIndex(int index) {
-        this.selectedIndex = index;
+    public void setSelectedThemeId(String themeId) {
+        this.selectedThemeId = ThemeManager.normalizeThemeId(themeId);
         notifyDataSetChanged();
     }
 
@@ -54,46 +55,65 @@ public class ThemeAdapter extends RecyclerView.Adapter<ThemeAdapter.ViewHolder> 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         ThemeManager.ThemeItem theme = themes.get(position);
-        holder.tvThemeName.setText(theme.nameResId);
-
-        // Preview circles
-        setCircleColor(holder.viewPrimary, theme.primaryHex);
-        setCircleColor(holder.viewSecondary, theme.secondaryHex);
-        setCircleColor(holder.viewBg, theme.backgroundHex);
-
-        boolean isSelected = (theme.id == selectedIndex);
+        ThemeManager.ThemePalette pal = theme.palette;
         float density = context.getResources().getDisplayMetrics().density;
 
+        holder.tvThemeName.setText(theme.nameResId);
+
+        // Mini header gradient preview
+        GradientDrawable headerBg = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{pal.headerGradientStart, pal.headerGradientEnd});
+        float topRadius = 14f * density;
+        headerBg.setCornerRadii(new float[]{topRadius, topRadius, topRadius, topRadius, 0f, 0f, 0f, 0f});
+        holder.viewHeaderPreview.setBackground(headerBg);
+
+        // Palette circles: Main, Dark, Light
+        setCircleColor(holder.viewPrimary, pal.primary);
+        setCircleColor(holder.viewSecondary, pal.primaryDark);
+        setCircleColor(holder.viewBg, pal.primaryLight);
+
+        // Mini button preview
+        GradientDrawable btnBg = new GradientDrawable();
+        btnBg.setShape(GradientDrawable.RECTANGLE);
+        btnBg.setCornerRadius(12f * density);
+        btnBg.setColor(pal.primary);
+        holder.tvBtnPreview.setBackground(btnBg);
+
+        boolean isSelected = theme.key.equals(selectedThemeId);
         if (isSelected) {
-            int primaryColor = ThemeManager.getThemeColor(context, com.google.android.material.R.attr.colorPrimary);
-            holder.cardTheme.setStrokeColor(primaryColor);
-            holder.cardTheme.setStrokeWidth((int) (2.5f * density));
+            holder.cardTheme.setStrokeColor(pal.primary);
+            holder.cardTheme.setStrokeWidth(Math.round(2.5f * density));
+            GradientDrawable badgeBg = new GradientDrawable();
+            badgeBg.setShape(GradientDrawable.RECTANGLE);
+            badgeBg.setCornerRadius(999f);
+            badgeBg.setColor(pal.primaryLight);
+            holder.tvSelectedBadge.setBackground(badgeBg);
+            holder.tvSelectedBadge.setTextColor(pal.primaryDark);
             holder.tvSelectedBadge.setVisibility(View.VISIBLE);
         } else {
             holder.cardTheme.setStrokeColor(ContextCompat.getColor(context, R.color.card_stroke));
-            holder.cardTheme.setStrokeWidth((int) (1.0f * density));
+            holder.cardTheme.setStrokeWidth(Math.round(1.0f * density));
             holder.tvSelectedBadge.setVisibility(View.GONE);
         }
 
         holder.itemView.setOnClickListener(v -> {
-            int prev = selectedIndex;
-            selectedIndex = theme.id;
-            notifyItemChanged(prev);
-            notifyItemChanged(selectedIndex);
+            if (!theme.key.equals(selectedThemeId)) {
+                selectedThemeId = theme.key;
+                notifyDataSetChanged();
+            }
             if (listener != null) {
-                listener.onThemeSelected(theme.id);
+                listener.onThemeSelected(theme);
             }
         });
     }
 
-    private void setCircleColor(View view, String hexColor) {
-        try {
-            GradientDrawable drawable = new GradientDrawable();
-            drawable.setShape(GradientDrawable.OVAL);
-            drawable.setColor(Color.parseColor(hexColor));
-            drawable.setStroke(1, Color.parseColor("#33000000"));
-            view.setBackground(drawable);
-        } catch (Exception ignored) {}
+    private void setCircleColor(View view, int color) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setShape(GradientDrawable.OVAL);
+        drawable.setColor(color);
+        drawable.setStroke(1, Color.parseColor("#33000000"));
+        view.setBackground(drawable);
     }
 
     @Override
@@ -103,18 +123,22 @@ public class ThemeAdapter extends RecyclerView.Adapter<ThemeAdapter.ViewHolder> 
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         MaterialCardView cardTheme;
+        View viewHeaderPreview;
         View viewPrimary;
         View viewSecondary;
         View viewBg;
+        TextView tvBtnPreview;
         TextView tvThemeName;
         TextView tvSelectedBadge;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             cardTheme = itemView.findViewById(R.id.card_theme);
+            viewHeaderPreview = itemView.findViewById(R.id.view_theme_header_preview);
             viewPrimary = itemView.findViewById(R.id.view_color_primary);
             viewSecondary = itemView.findViewById(R.id.view_color_secondary);
             viewBg = itemView.findViewById(R.id.view_color_bg);
+            tvBtnPreview = itemView.findViewById(R.id.tv_theme_btn_preview);
             tvThemeName = itemView.findViewById(R.id.tv_theme_name);
             tvSelectedBadge = itemView.findViewById(R.id.tv_theme_selected);
         }

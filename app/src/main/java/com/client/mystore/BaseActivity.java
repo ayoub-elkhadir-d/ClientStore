@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,41 +12,55 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.client.mystore.auth.AppAuthManager;
 import com.client.mystore.update.AppLaunchCoordinator;
 import com.client.mystore.update.UpdateManager;
+import com.client.mystore.utils.ButtonPressAnimator;
+import com.client.mystore.utils.FormInputDecorator;
+import com.client.mystore.utils.LocaleManager;
 import com.client.mystore.utils.ThemeManager;
 
-import java.util.Locale;
-
 /**
- * Base Activity providing centralized dynamic theme management, RTL/Arabic locale enforcement,
+ * Base Activity providing centralized dynamic theme management, RTL/LTR locale enforcement,
  * and mandatory session-level Google/GitHub authorization and remote update gate enforcement
  * across all protected screens.
  */
 public abstract class BaseActivity extends AppCompatActivity {
 
+    private final ButtonPressAnimator buttonPressAnimator = new ButtonPressAnimator();
+    private String appliedLanguageCode;
+    private String appliedThemeId;
+    private String appliedAppearanceMode;
+
     @Override
     protected void attachBaseContext(Context newBase) {
-        Locale arabicLocale = Locale.forLanguageTag("ar");
-        Locale.setDefault(arabicLocale);
-
-        Configuration config = new Configuration(newBase.getResources().getConfiguration());
-        config.setLocale(arabicLocale);
-        config.setLayoutDirection(arabicLocale);
-
-        Context context = newBase.createConfigurationContext(config);
-        super.attachBaseContext(context);
+        super.attachBaseContext(LocaleManager.wrapContext(newBase));
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ThemeManager.applyTheme(this);
+        appliedThemeId = ThemeManager.getActiveThemeId(this);
+        appliedAppearanceMode = ThemeManager.getAppearanceMode(this);
+        appliedLanguageCode = LocaleManager.getLanguageCode(this);
         super.onCreate(savedInstanceState);
 
-        // Ensure RTL layout direction on window decor view
         if (getWindow() != null) {
-            getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            getWindow().getDecorView().setLayoutDirection(LocaleManager.getLayoutDirection(this));
         }
 
         enforceApplicationGates();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String currentLang = LocaleManager.getLanguageCode(this);
+        String currentTheme = ThemeManager.getActiveThemeId(this);
+        String currentAppearance = ThemeManager.getAppearanceMode(this);
+        if (((appliedLanguageCode != null && !appliedLanguageCode.equals(currentLang))
+                || (appliedThemeId != null && !appliedThemeId.equals(currentTheme))
+                || (appliedAppearanceMode != null && !appliedAppearanceMode.equals(currentAppearance)))
+                && !isFinishing()) {
+            recreate();
+        }
     }
 
     @Override
@@ -92,5 +107,35 @@ public abstract class BaseActivity extends AppCompatActivity {
         gateIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(gateIntent);
         finish();
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (getWindow() != null) {
+            buttonPressAnimator.handleTouchEvent(getWindow().getDecorView(), ev);
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent ev) {
+        if (getWindow() != null) {
+            buttonPressAnimator.handleGenericMotionEvent(getWindow().getDecorView(), ev);
+        }
+        return super.dispatchGenericMotionEvent(ev);
+    }
+
+    @Override
+    public void setContentView(int layoutResID) {
+        super.setContentView(layoutResID);
+        if (getWindow() != null) {
+            FormInputDecorator.applyToRoot(getWindow().getDecorView());
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        buttonPressAnimator.clearAll();
+        super.onPause();
     }
 }

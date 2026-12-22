@@ -1,206 +1,126 @@
 package com.client.mystore;
 
 import android.content.Intent;
-import android.content.res.Configuration;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.appbar.AppBarLayout;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.android.material.navigation.NavigationView;
-import com.client.mystore.adapters.CategoryChipAdapter;
-import com.client.mystore.adapters.CreditAdapter;
 import com.client.mystore.adapters.CreditCategoryAdapter;
-import com.client.mystore.adapters.InvoiceAdapter;
-import com.client.mystore.adapters.InvoiceCategoryAdapter;
-import com.client.mystore.adapters.ProductAdapter;
 import com.client.mystore.database.DatabaseHelper;
-import com.client.mystore.models.Category;
-import com.client.mystore.models.CreditRecord;
-import com.client.mystore.models.Invoice;
-import com.client.mystore.models.Product;
-import com.client.mystore.utils.AuthHelper;
-import com.client.mystore.utils.BackupManager;
-import com.client.mystore.utils.CreditReminderHelper;
-import com.client.mystore.utils.NetworkUtils;
+import com.client.mystore.database.SalesInvoiceDao;
+import com.client.mystore.database.TemplateDao;
+import com.client.mystore.fragments.CreditsFragment;
+import com.client.mystore.fragments.DashboardFragment;
+import com.client.mystore.fragments.MainSectionFragment;
+import com.client.mystore.fragments.MainShellHost;
+import com.client.mystore.fragments.ProductsFragment;
+import com.client.mystore.fragments.PurchaseReceiptsFragment;
+import com.client.mystore.fragments.SalesInvoicesFragment;
+import com.client.mystore.fragments.SuppliersFragment;
 import com.client.mystore.utils.SecurityManager;
 import com.client.mystore.utils.SettingsManager;
+import com.client.mystore.utils.StoreProfileManager;
+import com.client.mystore.utils.concurrent.AppExecutors;
+import com.client.mystore.utils.concurrent.TaskCallback;
+import com.client.mystore.utils.concurrent.TaskHandle;
+import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.navigation.NavigationView;
+import com.google.android.material.navigationrail.NavigationRailView;
 
-import java.io.File;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
 /**
- * Main Dashboard Activity:
- * - 3 Main Sections: Products (المنتجات), Credit & Debts (الكريدي والديون), Invoices (فواتير ومستندات الشراء).
- * - Navigation Drawer (Side menu) with clear Arabic RTL structure.
- * - Simplified, uncluttered top bar with Hamburger menu, App Branding, and Notification Bell.
- * - Permanent Favorites / Star feature across all three sections with dedicated filters.
- * - Independent purchase invoices management with camera/gallery, date, and full-screen viewer.
+ * Main navigation shell hosting 5 primary Stitch tabs and preserved module fragments.
  */
-public class MainActivity extends BaseActivity implements
-        CategoryChipAdapter.OnCategorySelectedListener,
-        ProductAdapter.OnProductClickListener,
-        ProductAdapter.OnSelectionListener,
-        CreditAdapter.OnCreditActionListener,
-        InvoiceAdapter.OnInvoiceClickListener {
+public class MainActivity extends BaseActivity implements MainShellHost,
+        com.client.mystore.fragments.DocumentsHubFragment.OnTabChangedListener {
+
+    private static final String STATE_CURRENT_SECTION = "state_current_section";
+    private static final String STATE_BACK_STACK = "state_back_stack";
+    private static final String STATE_FAVORITES_MODE = "state_favorites_mode";
 
     private DatabaseHelper databaseHelper;
 
-    // Adapters
-    private CategoryChipAdapter categoryChipAdapter;
-    private ProductAdapter productAdapter;
-    private CreditAdapter creditAdapter;
-    private CreditCategoryAdapter creditCategoryAdapter;
-    private InvoiceAdapter invoiceAdapter;
-
-    // Navigation Drawer
+    // Navigation Shell Views
     private DrawerLayout drawerLayout;
     private NavigationView navView;
+    private BottomNavigationView bottomNav;
+    private NavigationRailView navigationRail;
+    private boolean isSyncingNavBar = false;
 
     // Header & Contextual Selection Toolbar
+    private AppBarLayout appBarLayout;
+    private TextView tvHeaderTitle;
     private LinearLayout layoutHeader;
     private LinearLayout layoutSelectionToolbar;
     private ImageButton btnCloseSelection;
     private TextView tvSelectionCount;
     private MaterialButton btnSelectAll;
+    private ImageButton btnCreatePosterSelected;
     private ImageButton btnDeleteSelected;
     private FloatingActionButton fabAddProduct;
 
-    // Sections & Navigation (Products default; Products, Invoices & Credit in Sidebar Drawer)
-    private static final String STATE_CURRENT_SECTION = "state_current_section";
-    private LinearLayout layoutSectionProducts;
-    private LinearLayout layoutSectionCredit;
-    private LinearLayout layoutSectionInvoices;
-    private int currentSection = R.id.nav_products;
-    private final List<Integer> sectionBackStack = new ArrayList<>();
+    // Shared Header Search & Category Bars
+    private View flHeaderSearch;
+    private EditText etSearch;
+    private ImageButton btnClearSearch;
+    private ImageButton btnHeaderScanBarcode;
+    private View layoutHeaderContainer;
+    private View layoutHeaderCategories;
+    private RecyclerView rvCategories;
+    private RecyclerView rvCreditCategories;
+    private RecyclerView rvInvoiceCategories;
+    private RecyclerView rvHeaderQuickChips;
+    private com.client.mystore.adapters.HeaderQuickChipAdapter headerQuickChipAdapter;
+    private com.client.mystore.adapters.HeaderQuickChipAdapter.OnChipSelectedListener headerQuickChipListener;
+    private MaterialButton btnAddCategoryQuick;
 
-    // Notification Bell with Badge
+    // Notification Bell
     private FrameLayout flNotificationBell;
     private TextView tvNotificationBadge;
 
-    // Search and Empty State UI Elements
-    private EditText etSearch;
-    private ImageButton btnClearSearch;
-    private LinearLayout layoutEmptyState;
-    private TextView tvEmptyTitle;
-    private TextView tvEmptyDesc;
-
-    // Backup Warning Banner
-    private View cardBackupWarning;
-    private TextView tvBackupWarningText;
-    private MaterialButton btnBannerBackupNow;
-
-    // Filter states
-    private long selectedCategoryId = CategoryChipAdapter.ID_ALL; // -1 represents All Products
+    // Navigation State
+    private int currentSection = R.id.nav_products;
+    private final ArrayList<Integer> sectionBackStack = new ArrayList<>();
     private String currentSearchQuery = "";
-    private boolean isProductsFavoriteOnly = false;
     private boolean isViewingFavorites = false;
-    private MaterialCardView layoutFavoritesBanner;
-    private RecyclerView rvCategories;
-    private RecyclerView rvProducts;
-    private RecyclerView rvCredits;
-    private RecyclerView rvInvoices;
-    private RecyclerView rvCreditCategories;
-    private MaterialButton btnAddCategoryQuick;
 
-    // Credit Section UI Elements
-    private TextView tvSummaryLentAmount;
-    private TextView tvSummaryLentCount;
-    private TextView tvSummaryBorrowedAmount;
-    private TextView tvSummaryBorrowedCount;
-    private LinearLayout layoutEmptyCredit;
-    private int selectedCreditFilterId = CreditCategoryAdapter.FILTER_ALL;
-
-    // Coordinated Scrolling Header Elements
-    private AppBarLayout appBarLayout;
-    private TextView tvHeaderTitle;
-    private View layoutHeaderCategories;
-    private View flHeaderSearch;
-    private RecyclerView rvInvoiceCategories;
-    private InvoiceCategoryAdapter invoiceCategoryAdapter;
-
-    // Invoice Section UI Elements
-    private LinearLayout layoutEmptyInvoices;
-    private String selectedInvoiceCategory = null;
-    private boolean isInvoiceFavoriteOnly = false;
-
-    // Activity Result Launchers
-    private final ActivityResultLauncher<Intent> addProductLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK) {
-                    refreshData();
-                }
-            });
-
-    private final ActivityResultLauncher<Intent> addCreditLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK) {
-                    refreshCreditData();
-                    refreshNotificationBadge();
-                }
-            });
-
-    private final ActivityResultLauncher<Intent> addInvoiceLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK) {
-                    refreshInvoiceData();
-                }
-            });
-
-    private final ActivityResultLauncher<Intent> productDetailsLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RESULT_OK) {
-                    long catId = -1;
-                    if (result.getData() != null) {
-                        catId = result.getData().getLongExtra(CategoriesActivity.EXTRA_SELECTED_CATEGORY_ID, -1);
-                    }
-                    if (catId > 0) {
-                        selectCategoryById(catId);
-                    } else {
-                        refreshData();
-                    }
-                }
-            });
-
+    // Activity Result Launchers for external tools
     private final ActivityResultLauncher<Intent> categoriesLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK) {
-                    long catId = -1;
-                    if (result.getData() != null) {
-                        catId = result.getData().getLongExtra(CategoriesActivity.EXTRA_SELECTED_CATEGORY_ID, -1);
-                    }
-                    if (catId > 0) {
-                        selectCategoryById(catId);
-                    } else {
-                        refreshData();
+                    long catId = result.getData() != null
+                            ? result.getData().getLongExtra(CategoriesActivity.EXTRA_SELECTED_CATEGORY_ID, -1)
+                            : -1;
+                    Fragment current = getCurrentFragment();
+                    if (catId > 0 && current instanceof ProductsFragment) {
+                        ((ProductsFragment) current).selectCategoryById(catId);
+                    } else if (current instanceof MainSectionFragment) {
+                        ((MainSectionFragment) current).onExternalDataRefresh();
                     }
                 }
             });
@@ -208,22 +128,29 @@ public class MainActivity extends BaseActivity implements
     private final ActivityResultLauncher<Intent> backupLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK) {
-                    refreshData();
+                    notifyCurrentFragmentRefresh();
                 }
             });
 
     private final ActivityResultLauncher<Intent> settingsLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result ->
+                    notifyCurrentFragmentRefresh());
+
+    private final ActivityResultLauncher<Intent> headerBarcodeScannerLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                refreshData();
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    String scanned = result.getData().getStringExtra(BarcodeScannerActivity.EXTRA_SCANNED_BARCODE);
+                    if (scanned != null && !scanned.trim().isEmpty()) {
+                        setSearchQuery(scanned.trim());
+                    }
+                }
             });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SettingsManager.applyTheme(SettingsManager.getInstance(this).getThemeMode());
         super.onCreate(savedInstanceState);
-        if (isFinishing()) {
-            return;
-        }
+        if (isFinishing()) return;
 
         SecurityManager securityManager = SecurityManager.getInstance(this);
         if (securityManager.isPasswordSet()
@@ -237,21 +164,23 @@ public class MainActivity extends BaseActivity implements
         }
 
         setContentView(R.layout.activity_main);
-
         databaseHelper = DatabaseHelper.getInstance(this);
 
         initViews();
         setupNavigationDrawer();
-        setupRecyclerViews();
         setupSearch();
-        setupCreditSection();
-        setupInvoiceSection();
         setupNotificationBell();
         setupBackPressHandler();
 
         int initialSection = R.id.nav_products;
         if (savedInstanceState != null) {
             initialSection = savedInstanceState.getInt(STATE_CURRENT_SECTION, R.id.nav_products);
+            isViewingFavorites = savedInstanceState.getBoolean(STATE_FAVORITES_MODE, false);
+            ArrayList<Integer> savedStack = savedInstanceState.getIntegerArrayList(STATE_BACK_STACK);
+            if (savedStack != null) {
+                sectionBackStack.clear();
+                sectionBackStack.addAll(savedStack);
+            }
         } else if (getIntent() != null) {
             String extraTab = getIntent().getStringExtra("extra_nav_tab");
             if ("credit".equals(extraTab)) {
@@ -260,12 +189,8 @@ public class MainActivity extends BaseActivity implements
                 initialSection = R.id.nav_invoices;
             }
         }
-        switchSectionInternal(initialSection, false);
 
-        // Initial Data Load
-        refreshData();
-        refreshCreditData();
-        refreshInvoiceData();
+        switchSectionInternal(initialSection, false, CreditCategoryAdapter.FILTER_ALL);
         refreshNotificationBadge();
     }
 
@@ -273,224 +198,406 @@ public class MainActivity extends BaseActivity implements
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_CURRENT_SECTION, currentSection);
+        outState.putBoolean(STATE_FAVORITES_MODE, isViewingFavorites);
+        outState.putIntegerArrayList(STATE_BACK_STACK, sectionBackStack);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        refreshData();
-        refreshCreditData();
-        refreshInvoiceData();
         refreshNotificationBadge();
+        refreshDrawerDynamicData();
     }
 
     private void initViews() {
         drawerLayout = findViewById(R.id.drawer_layout);
         navView = findViewById(R.id.nav_view);
+        bottomNav = findViewById(R.id.bottom_navigation);
+        navigationRail = findViewById(R.id.navigation_rail);
+        View flBottomNavHost = findViewById(R.id.fl_bottom_nav_host);
+        if (flBottomNavHost != null) {
+            final int baseBottomPad = Math.round(10 * getResources().getDisplayMetrics().density);
+            ViewCompat.setOnApplyWindowInsetsListener(flBottomNavHost, (v, insets) -> {
+                androidx.core.graphics.Insets navBarInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPaddingRelative(
+                        v.getPaddingStart(),
+                        v.getPaddingTop(),
+                        v.getPaddingEnd(),
+                        baseBottomPad + navBarInsets.bottom
+                );
+                return insets;
+            });
+        }
+        if (bottomNav != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(bottomNav, (v, insets) -> insets);
+        }
+        setupPrimaryNavigation();
 
+        appBarLayout = findViewById(R.id.app_bar_layout);
+        tvHeaderTitle = findViewById(R.id.tv_header_title);
+        ImageView ivHeaderLogo = findViewById(R.id.iv_app_logo);
+        if (ivHeaderLogo != null) {
+            com.client.mystore.utils.GlobalHeaderHelper.applyStoreLogo(this, ivHeaderLogo);
+        }
         layoutHeader = findViewById(R.id.layout_header);
         layoutSelectionToolbar = findViewById(R.id.layout_selection_toolbar);
         btnCloseSelection = findViewById(R.id.btn_close_selection);
         tvSelectionCount = findViewById(R.id.tv_selection_count);
         btnSelectAll = findViewById(R.id.btn_select_all);
+        btnCreatePosterSelected = findViewById(R.id.btn_create_poster_selected);
         btnDeleteSelected = findViewById(R.id.btn_delete_selected);
+        if (btnCreatePosterSelected != null) {
+            btnCreatePosterSelected.setOnClickListener(v -> {
+                Fragment current = getCurrentFragment();
+                ProductsFragment pf = (current instanceof ProductsFragment) ? (ProductsFragment) current : null;
+                if (pf != null && com.client.mystore.poster.PromotionalPosterEntryController
+                        .openFromSelection(this, pf.getSelectedProductIds())) {
+                    pf.exitSelectionMode();
+                }
+            });
+        }
         fabAddProduct = findViewById(R.id.fab_add_product);
+
         ViewCompat.setOnApplyWindowInsetsListener(fabAddProduct, (v, insets) -> {
             androidx.core.graphics.Insets navBarInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
             int baseBottomMargin = getResources().getDimensionPixelSize(R.dimen.fab_bottom_margin);
-            lp.bottomMargin = baseBottomMargin + navBarInsets.bottom;
+            lp.bottomMargin = bottomNav != null ? baseBottomMargin : (baseBottomMargin + navBarInsets.bottom);
             v.setLayoutParams(lp);
             return insets;
         });
 
-        layoutSectionProducts = findViewById(R.id.layout_section_products);
-        layoutSectionCredit = findViewById(R.id.layout_section_credit);
-        layoutSectionInvoices = findViewById(R.id.layout_section_invoices);
-
-        // Coordinated Scrolling Header Views
-        appBarLayout = findViewById(R.id.app_bar_layout);
-        tvHeaderTitle = findViewById(R.id.tv_header_title);
-        layoutHeaderCategories = findViewById(R.id.layout_header_categories);
         flHeaderSearch = findViewById(R.id.fl_header_search);
-        rvInvoiceCategories = findViewById(R.id.rv_invoice_categories);
+        etSearch = findViewById(R.id.et_search);
+        btnClearSearch = findViewById(R.id.btn_clear_search);
+        btnHeaderScanBarcode = findViewById(R.id.btn_header_scan_barcode);
+        layoutHeaderContainer = findViewById(R.id.layout_header_container);
+        layoutHeaderCategories = findViewById(R.id.layout_header_categories);
+        rvCategories = findViewById(R.id.rv_categories);
         rvCreditCategories = findViewById(R.id.rv_credit_categories);
+        rvInvoiceCategories = findViewById(R.id.rv_invoice_categories);
+        rvHeaderQuickChips = findViewById(R.id.rv_header_quick_chips);
         btnAddCategoryQuick = findViewById(R.id.btn_add_category_quick);
+
+        if (btnHeaderScanBarcode != null) {
+            btnHeaderScanBarcode.setOnClickListener(v ->
+                    headerBarcodeScannerLauncher.launch(new Intent(this, BarcodeScannerActivity.class)));
+        }
+        if (rvHeaderQuickChips != null) {
+            rvHeaderQuickChips.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(
+                    this, androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL, false));
+            headerQuickChipAdapter = new com.client.mystore.adapters.HeaderQuickChipAdapter(this, chipId -> {
+                if (headerQuickChipListener != null) {
+                    headerQuickChipListener.onChipSelected(chipId);
+                }
+            });
+            rvHeaderQuickChips.setAdapter(headerQuickChipAdapter);
+        }
 
         ImageButton btnMenu = findViewById(R.id.btn_menu);
         btnMenu.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
 
-        fabAddProduct.setOnClickListener(v -> onFabClicked());
-
-        etSearch = findViewById(R.id.et_search);
-        btnClearSearch = findViewById(R.id.btn_clear_search);
-        layoutEmptyState = findViewById(R.id.layout_empty_state);
-        tvEmptyTitle = findViewById(R.id.tv_empty_title);
-        tvEmptyDesc = findViewById(R.id.tv_empty_desc);
-
-        btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
-
-        // Favorites Mode Banner & Exit Button
-        layoutFavoritesBanner = findViewById(R.id.layout_favorites_banner);
-        MaterialButton btnExitFavorites = findViewById(R.id.btn_exit_favorites);
-        if (btnExitFavorites != null) {
-            btnExitFavorites.setOnClickListener(v -> exitFavoritesMode());
-        }
-
-        // Selection Toolbar buttons
-        btnCloseSelection.setOnClickListener(v -> exitSelectionMode());
-
-        btnSelectAll.setOnClickListener(v -> {
-            if (productAdapter.getSelectedCount() == productAdapter.getTotalCount() && productAdapter.getTotalCount() > 0) {
-                productAdapter.clearSelection();
-            } else {
-                productAdapter.selectAll();
+        fabAddProduct.setOnClickListener(v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof MainSectionFragment) {
+                ((MainSectionFragment) current).onFabClicked();
             }
         });
 
-        btnDeleteSelected.setOnClickListener(v -> handleBulkDelete());
+        if (btnAddCategoryQuick != null) {
+            btnAddCategoryQuick.setOnClickListener(v -> {
+                Fragment current = getCurrentFragment();
+                if (current instanceof MainSectionFragment) {
+                    ((MainSectionFragment) current).onQuickAddCategoryClicked();
+                }
+            });
+        }
 
-        // Backup Warning Banner
-        cardBackupWarning = findViewById(R.id.card_backup_warning);
-        tvBackupWarningText = findViewById(R.id.tv_backup_warning_text);
-        btnBannerBackupNow = findViewById(R.id.btn_banner_backup_now);
-        if (btnBannerBackupNow != null) {
-            btnBannerBackupNow.setOnClickListener(v -> handleBannerBackupNow());
+        btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
+
+        btnCloseSelection.setOnClickListener(v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof ProductsFragment) {
+                ((ProductsFragment) current).exitSelectionMode();
+            }
+        });
+        btnSelectAll.setOnClickListener(v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof ProductsFragment) {
+                ((ProductsFragment) current).toggleSelectAll();
+            }
+        });
+        btnDeleteSelected.setOnClickListener(v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof ProductsFragment) {
+                ((ProductsFragment) current).handleBulkDelete();
+            }
+        });
+
+        View containerSections = findViewById(R.id.container_sections);
+        if (containerSections instanceof com.client.mystore.views.SwipeableSectionContainer) {
+            ((com.client.mystore.views.SwipeableSectionContainer) containerSections)
+                    .setOnHorizontalSwipeListener(this::handleHorizontalSectionSwipe);
+        }
+    }
+
+    private long lastSwipeNavTimeMs = 0L;
+
+    private void handleHorizontalSectionSwipe(int direction) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - lastSwipeNavTimeMs < 250L) {
+            return;
+        }
+        if (layoutSelectionToolbar != null && layoutSelectionToolbar.getVisibility() == View.VISIBLE) {
+            return;
+        }
+        int[] tabs = {R.id.nav_dashboard, R.id.nav_sales, R.id.nav_products, R.id.nav_suppliers};
+        int activeTab = (currentSection == R.id.nav_factures) ? R.id.nav_sales : currentSection;
+        int idx = -1;
+        for (int i = 0; i < tabs.length; i++) {
+            if (tabs[i] == activeTab) {
+                idx = i;
+                break;
+            }
+        }
+        if (idx < 0) return;
+        int nextIdx = idx + direction;
+        if (nextIdx >= 0 && nextIdx < tabs.length) {
+            lastSwipeNavTimeMs = now;
+            isViewingFavorites = false;
+            switchSectionInternal(tabs[nextIdx], true, CreditCategoryAdapter.FILTER_ALL);
+        }
+    }
+
+    private void setupPrimaryNavigation() {
+        if (bottomNav != null) {
+            bottomNav.setOnItemSelectedListener(item -> {
+                if (isSyncingNavBar) return true;
+                int id = item.getItemId();
+                if (id == R.id.nav_sales) {
+                    if (currentSection != R.id.nav_sales && currentSection != R.id.nav_factures) {
+                        isViewingFavorites = false;
+                        switchSectionInternal(R.id.nav_sales, true, CreditCategoryAdapter.FILTER_ALL);
+                    }
+                    return true;
+                }
+                if (id != currentSection) {
+                    isViewingFavorites = false;
+                    switchSectionInternal(id, true, CreditCategoryAdapter.FILTER_ALL);
+                }
+                return true;
+            });
+        }
+        if (navigationRail != null) {
+            navigationRail.setOnItemSelectedListener(item -> {
+                if (isSyncingNavBar) return true;
+                int id = item.getItemId();
+                if (id == R.id.nav_sales) {
+                    if (currentSection != R.id.nav_sales && currentSection != R.id.nav_factures) {
+                        isViewingFavorites = false;
+                        switchSectionInternal(R.id.nav_sales, true, CreditCategoryAdapter.FILTER_ALL);
+                    }
+                    return true;
+                }
+                if (id != currentSection) {
+                    isViewingFavorites = false;
+                    switchSectionInternal(id, true, CreditCategoryAdapter.FILTER_ALL);
+                }
+                return true;
+            });
+            View railHeader = navigationRail.getHeaderView();
+            if (railHeader != null) {
+                View railMenuBtn = railHeader.findViewById(R.id.btn_rail_menu);
+                if (railMenuBtn != null) {
+                    railMenuBtn.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
+                }
+            }
         }
     }
 
     private void setupNavigationDrawer() {
-        navView.setNavigationItemSelectedListener(item -> {
-            int id = item.getItemId();
-            drawerLayout.closeDrawer(GravityCompat.START);
+        if (navView == null) return;
 
-            if (id == R.id.nav_drawer_products) {
-                if (isViewingFavorites) {
-                    exitFavoritesMode();
-                }
-                setSelectedNavSection(R.id.nav_products);
-                return true;
-            } else if (id == R.id.nav_drawer_favorites) {
-                enterFavoritesMode();
-                return true;
-            } else if (id == R.id.nav_drawer_credit) {
-                setSelectedNavSection(R.id.nav_credit);
-                return true;
-            } else if (id == R.id.nav_drawer_invoices) {
-                setSelectedNavSection(R.id.nav_invoices);
-                return true;
-            } else if (id == R.id.nav_drawer_categories) {
-                Intent intent = new Intent(this, CategoriesActivity.class);
-                categoriesLauncher.launch(intent);
-                return true;
-            } else if (id == R.id.nav_drawer_backup) {
-                Intent intent = new Intent(this, BackupActivity.class);
-                backupLauncher.launch(intent);
-                return true;
-            } else if (id == R.id.nav_drawer_backup_history) {
-                Intent intent = new Intent(this, BackupHistoryActivity.class);
-                startActivity(intent);
-                return true;
-            } else if (id == R.id.nav_drawer_settings) {
-                Intent intent = new Intent(this, SettingsActivity.class);
-                settingsLauncher.launch(intent);
-                return true;
-            } else if (id == R.id.nav_drawer_security) {
-                Intent intent = new Intent(this, SettingsActivity.class);
-                settingsLauncher.launch(intent);
-                return true;
+        View btnDrawerClose = navView.findViewById(R.id.btn_drawer_close);
+        if (btnDrawerClose != null) {
+            btnDrawerClose.setOnClickListener(v -> drawerLayout.closeDrawer(GravityCompat.START));
+        }
+        bindDrawerClick(R.id.btn_drawer_edit_store, () ->
+                settingsLauncher.launch(new Intent(this, StoreProfileActivity.class)));
+
+        bindDrawerClick(R.id.row_drawer_dashboard, () -> navigateToSection(R.id.nav_dashboard));
+        bindDrawerClick(R.id.row_drawer_products, () -> {
+            isViewingFavorites = false;
+            Fragment current = getCurrentFragment();
+            if (currentSection == R.id.nav_products && current instanceof ProductsFragment) {
+                ((ProductsFragment) current).exitFavoritesMode();
+                syncNavSelection(R.id.nav_products);
+            } else {
+                switchSectionInternal(R.id.nav_products, true, CreditCategoryAdapter.FILTER_ALL);
             }
-            return false;
         });
+
+        View rowInvoicesHeader = navView.findViewById(R.id.row_drawer_invoices_header);
+        View layoutInvoicesSubmenu = navView.findViewById(R.id.layout_drawer_invoices_submenu);
+        ImageView ivInvoicesChevron = navView.findViewById(R.id.iv_drawer_invoices_chevron);
+        android.view.ViewGroup drawerRoot = navView.findViewById(R.id.layout_drawer_root);
+        if (rowInvoicesHeader != null && layoutInvoicesSubmenu != null) {
+            rowInvoicesHeader.setOnClickListener(v -> {
+                if (drawerRoot != null) {
+                    androidx.transition.TransitionManager.beginDelayedTransition(drawerRoot);
+                }
+                boolean isExpanded = layoutInvoicesSubmenu.getVisibility() == View.VISIBLE;
+                layoutInvoicesSubmenu.setVisibility(isExpanded ? View.GONE : View.VISIBLE);
+                if (ivInvoicesChevron != null) {
+                    ivInvoicesChevron.animate()
+                            .rotation(isExpanded ? 0f : 180f)
+                            .setDuration(200)
+                            .start();
+                }
+            });
+        }
+        bindDrawerClick(R.id.row_drawer_bon_livraison, () -> navigateToSection(R.id.nav_sales));
+        bindDrawerClick(R.id.row_drawer_facture, () -> navigateToSection(R.id.nav_factures));
+
+        bindDrawerClick(R.id.row_drawer_credit, () -> navigateToSection(R.id.nav_credit));
+        bindDrawerClick(R.id.row_drawer_suppliers, () -> navigateToSection(R.id.nav_suppliers));
+
+        bindDrawerClick(R.id.row_drawer_invoice_templates, () ->
+                startActivity(new Intent(this, SavedTemplatesActivity.class)));
+        bindDrawerClick(R.id.row_drawer_poster_backgrounds, () ->
+                startActivity(new Intent(this, com.client.mystore.poster.ui.BackgroundBrowserActivity.class)));
+        bindDrawerClick(R.id.row_drawer_categories, this::launchCategories);
+        bindDrawerClick(R.id.row_drawer_purchase_receipts, () -> navigateToSection(R.id.nav_invoices));
+        bindDrawerClick(R.id.row_drawer_favorites, this::enterFavoritesMode);
+
+        bindDrawerClick(R.id.row_drawer_settings, this::launchSettings);
+        bindDrawerClick(R.id.row_drawer_backup, this::launchBackup);
+        bindDrawerClick(R.id.row_drawer_about, this::showAboutDialog);
+
+        if (drawerLayout != null) {
+            drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+                @Override
+                public void onDrawerOpened(@NonNull View drawerView) {
+                    refreshDrawerDynamicData();
+                }
+            });
+        }
+        refreshDrawerDynamicData();
+    }
+
+    private void bindDrawerClick(int viewId, Runnable action) {
+        if (navView == null) return;
+        View row = navView.findViewById(viewId);
+        if (row != null) {
+            row.setOnClickListener(v -> {
+                if (drawerLayout != null) drawerLayout.closeDrawer(GravityCompat.START);
+                action.run();
+            });
+        }
     }
 
     private void enterFavoritesMode() {
         isViewingFavorites = true;
-        isProductsFavoriteOnly = true;
-        selectedCategoryId = CategoryChipAdapter.ID_FAVORITES;
-        if (categoryChipAdapter != null) {
-            categoryChipAdapter.setSelectedCategoryId(CategoryChipAdapter.ID_FAVORITES);
-        }
-        if (currentSection != R.id.nav_products) {
-            setSelectedNavSection(R.id.nav_products);
-        } else {
-            if (tvHeaderTitle != null) tvHeaderTitle.setText(R.string.favorites_title);
-            if (layoutFavoritesBanner != null) layoutFavoritesBanner.setVisibility(View.VISIBLE);
+        Fragment current = getCurrentFragment();
+        if (currentSection == R.id.nav_products && current instanceof ProductsFragment) {
+            ((ProductsFragment) current).enterFavoritesMode();
             syncNavSelection(R.id.nav_products);
-            refreshProducts();
-        }
-    }
-
-    private void exitFavoritesMode() {
-        if (!isViewingFavorites) return;
-        isViewingFavorites = false;
-        isProductsFavoriteOnly = false;
-        selectedCategoryId = CategoryChipAdapter.ID_ALL;
-        if (layoutFavoritesBanner != null) layoutFavoritesBanner.setVisibility(View.GONE);
-        if (tvHeaderTitle != null) tvHeaderTitle.setText(R.string.app_name);
-        if (categoryChipAdapter != null) categoryChipAdapter.setSelectedCategoryId(CategoryChipAdapter.ID_ALL);
-        syncNavSelection(R.id.nav_products);
-        refreshProducts();
-    }
-
-    private void resetProductsToAll() {
-        selectedCategoryId = CategoryChipAdapter.ID_ALL;
-        isProductsFavoriteOnly = false;
-        isViewingFavorites = false;
-        if (layoutFavoritesBanner != null) layoutFavoritesBanner.setVisibility(View.GONE);
-        if (tvHeaderTitle != null) tvHeaderTitle.setText(R.string.app_name);
-        if (categoryChipAdapter != null) categoryChipAdapter.setSelectedCategoryId(CategoryChipAdapter.ID_ALL);
-        refreshProducts();
-    }
-
-    private void resetCreditToAll() {
-        selectedCreditFilterId = CreditCategoryAdapter.FILTER_ALL;
-        if (creditCategoryAdapter != null) {
-            creditCategoryAdapter.setSelectedFilterId(CreditCategoryAdapter.FILTER_ALL);
-        }
-        refreshCreditList();
-    }
-
-    private void resetInvoicesToAll() {
-        selectedInvoiceCategory = null;
-        isInvoiceFavoriteOnly = false;
-        if (invoiceCategoryAdapter != null) {
-            invoiceCategoryAdapter.setSelectedPosition(InvoiceCategoryAdapter.POSITION_ALL);
-        }
-        refreshInvoiceData();
-    }
-
-    private void resetCurrentSectionToAll() {
-        if (currentSection == R.id.nav_products) {
-            resetProductsToAll();
-        } else if (currentSection == R.id.nav_credit) {
-            resetCreditToAll();
-        } else if (currentSection == R.id.nav_invoices) {
-            resetInvoicesToAll();
+        } else {
+            switchSectionInternal(R.id.nav_products, true, CreditCategoryAdapter.FILTER_ALL);
         }
     }
 
     private void syncNavSelection(int sectionId) {
         if (navView != null) {
-            int drawerItemId;
-            if (sectionId == R.id.nav_credit) {
-                drawerItemId = R.id.nav_drawer_credit;
+            int activeRowId;
+            if (sectionId == R.id.nav_dashboard) {
+                activeRowId = R.id.row_drawer_dashboard;
+            } else if (sectionId == R.id.nav_sales) {
+                activeRowId = R.id.row_drawer_bon_livraison;
+            } else if (sectionId == R.id.nav_factures) {
+                activeRowId = R.id.row_drawer_facture;
+            } else if (sectionId == R.id.nav_suppliers) {
+                activeRowId = R.id.row_drawer_suppliers;
+            } else if (sectionId == R.id.nav_credit) {
+                activeRowId = R.id.row_drawer_credit;
             } else if (sectionId == R.id.nav_invoices) {
-                drawerItemId = R.id.nav_drawer_invoices;
+                activeRowId = R.id.row_drawer_purchase_receipts;
             } else if (isViewingFavorites) {
-                drawerItemId = R.id.nav_drawer_favorites;
+                activeRowId = R.id.row_drawer_favorites;
             } else {
-                drawerItemId = R.id.nav_drawer_products;
+                activeRowId = R.id.row_drawer_products;
             }
-            navView.setCheckedItem(drawerItemId);
+
+            int[] rowIds = {
+                    R.id.row_drawer_dashboard,
+                    R.id.row_drawer_products,
+                    R.id.row_drawer_bon_livraison,
+                    R.id.row_drawer_facture,
+                    R.id.row_drawer_suppliers,
+                    R.id.row_drawer_credit,
+                    R.id.row_drawer_purchase_receipts,
+                    R.id.row_drawer_favorites
+            };
+            int activeColor = com.client.mystore.utils.ThemeManager.primary(this);
+            int inactiveIconColor = ContextCompat.getColor(this, R.color.stitch_on_surface_variant);
+            int inactiveTextColor = ContextCompat.getColor(this, R.color.stitch_on_surface);
+            for (int rowId : rowIds) {
+                View row = navView.findViewById(rowId);
+                if (row instanceof android.view.ViewGroup) {
+                    boolean active = rowId == activeRowId;
+                    if (active) {
+                        row.setBackgroundResource(R.drawable.bg_drawer_item_active);
+                    } else {
+                        row.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+                    }
+                    android.view.ViewGroup group = (android.view.ViewGroup) row;
+                    for (int i = 0; i < group.getChildCount(); i++) {
+                        View child = group.getChildAt(i);
+                        if (child instanceof ImageView) {
+                            ((ImageView) child).setColorFilter(active ? activeColor : inactiveIconColor);
+                        } else if (child instanceof TextView) {
+                            TextView tv = (TextView) child;
+                            tv.setTextColor(active ? activeColor : inactiveTextColor);
+                            tv.setTypeface(null, active
+                                    ? android.graphics.Typeface.BOLD
+                                    : android.graphics.Typeface.NORMAL);
+                        } else if (child instanceof android.view.ViewGroup) {
+                            android.view.ViewGroup sub = (android.view.ViewGroup) child;
+                            if (sub.getChildCount() > 0 && sub.getChildAt(0) instanceof TextView) {
+                                TextView tv = (TextView) sub.getChildAt(0);
+                                tv.setTextColor(active ? activeColor : inactiveTextColor);
+                                tv.setTypeface(null, active
+                                        ? android.graphics.Typeface.BOLD
+                                        : android.graphics.Typeface.NORMAL);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        int primaryTabId = (sectionId == R.id.nav_dashboard
+                || sectionId == R.id.nav_sales
+                || sectionId == R.id.nav_factures
+                || sectionId == R.id.nav_products
+                || sectionId == R.id.nav_suppliers)
+                ? (sectionId == R.id.nav_factures ? R.id.nav_sales : sectionId)
+                : R.id.nav_products;
+
+        isSyncingNavBar = true;
+        try {
+            if (bottomNav != null && bottomNav.getSelectedItemId() != primaryTabId) {
+                bottomNav.setSelectedItemId(primaryTabId);
+            }
+            if (navigationRail != null && navigationRail.getSelectedItemId() != primaryTabId) {
+                navigationRail.setSelectedItemId(primaryTabId);
+            }
+        } finally {
+            isSyncingNavBar = false;
         }
     }
 
-    private void setSelectedNavSection(int sectionId) {
-        switchSectionInternal(sectionId, true);
-    }
-
-    private void switchSectionInternal(int sectionId, boolean recordHistory) {
+    private void switchSectionInternal(int sectionId, boolean recordHistory, int creditFilterId) {
         if (recordHistory && sectionId != currentSection) {
             if (sectionId == R.id.nav_products) {
                 sectionBackStack.clear();
@@ -506,292 +613,170 @@ public class MainActivity extends BaseActivity implements
 
         currentSection = sectionId;
         syncNavSelection(sectionId);
-        if (productAdapter != null && productAdapter.isSelectionMode()) {
-            exitSelectionMode();
-        }
+        onSelectionModeEnded();
 
-        if (sectionId == R.id.nav_products) {
-            layoutSectionProducts.setVisibility(View.VISIBLE);
-            layoutSectionCredit.setVisibility(View.GONE);
-            layoutSectionInvoices.setVisibility(View.GONE);
-            if (flHeaderSearch != null) flHeaderSearch.setVisibility(View.VISIBLE);
-            if (etSearch != null) etSearch.setHint(R.string.search_hint);
-            if (layoutHeaderCategories != null) layoutHeaderCategories.setVisibility(View.VISIBLE);
-            if (rvCategories != null) rvCategories.setVisibility(View.VISIBLE);
-            if (rvCreditCategories != null) rvCreditCategories.setVisibility(View.GONE);
-            if (rvInvoiceCategories != null) rvInvoiceCategories.setVisibility(View.GONE);
-            if (btnAddCategoryQuick != null) btnAddCategoryQuick.setVisibility(View.VISIBLE);
-            if (appBarLayout != null) appBarLayout.setExpanded(true, true);
-            fabAddProduct.show();
-            if (isViewingFavorites) {
-                if (tvHeaderTitle != null) tvHeaderTitle.setText(R.string.favorites_title);
-                if (layoutFavoritesBanner != null) layoutFavoritesBanner.setVisibility(View.VISIBLE);
-                refreshProducts();
-            } else {
-                if (tvHeaderTitle != null) tvHeaderTitle.setText(R.string.app_name);
-                if (layoutFavoritesBanner != null) layoutFavoritesBanner.setVisibility(View.GONE);
-                resetProductsToAll();
+        View.OnClickListener fabClickListener = v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof MainSectionFragment) {
+                ((MainSectionFragment) current).onFabClicked();
             }
+        };
+
+        Fragment target;
+        if (sectionId == R.id.nav_products) {
+            configureHeaderForSection(
+                    isViewingFavorites ? R.string.favorites_title : R.string.nav_products,
+                    true, R.string.search_hint, true, true, true, false, false, false, true);
+            com.client.mystore.utils.PrimaryFabHelper.configure(
+                    fabAddProduct, true, R.string.add_product, fabClickListener);
+            target = ProductsFragment.newInstance(isViewingFavorites);
         } else if (sectionId == R.id.nav_credit) {
-            layoutSectionProducts.setVisibility(View.GONE);
-            layoutSectionCredit.setVisibility(View.VISIBLE);
-            layoutSectionInvoices.setVisibility(View.GONE);
-            if (tvHeaderTitle != null) tvHeaderTitle.setText(R.string.credit_management_title);
-            if (flHeaderSearch != null) flHeaderSearch.setVisibility(View.VISIBLE);
-            if (etSearch != null) etSearch.setHint(R.string.search_credit_hint);
-            if (layoutHeaderCategories != null) layoutHeaderCategories.setVisibility(View.VISIBLE);
-            if (rvCategories != null) rvCategories.setVisibility(View.GONE);
-            if (rvCreditCategories != null) rvCreditCategories.setVisibility(View.VISIBLE);
-            if (rvInvoiceCategories != null) rvInvoiceCategories.setVisibility(View.GONE);
-            if (btnAddCategoryQuick != null) btnAddCategoryQuick.setVisibility(View.GONE);
-            if (appBarLayout != null) appBarLayout.setExpanded(true, true);
-            fabAddProduct.show();
-            resetCreditToAll();
-            refreshCreditData();
+            configureHeaderForSection(
+                    R.string.credit_management_title,
+                    true, R.string.search_credit_hint, false, true, false, true, false, false, false);
+            com.client.mystore.utils.PrimaryFabHelper.configure(
+                    fabAddProduct, true, R.string.add_credit, fabClickListener);
+            target = CreditsFragment.newInstance(creditFilterId);
         } else if (sectionId == R.id.nav_invoices) {
-            layoutSectionProducts.setVisibility(View.GONE);
-            layoutSectionCredit.setVisibility(View.GONE);
-            layoutSectionInvoices.setVisibility(View.VISIBLE);
-            if (tvHeaderTitle != null) tvHeaderTitle.setText(R.string.invoices_title);
-            if (flHeaderSearch != null) flHeaderSearch.setVisibility(View.VISIBLE);
-            if (etSearch != null) etSearch.setHint(R.string.search_invoices_hint);
-            if (layoutHeaderCategories != null) layoutHeaderCategories.setVisibility(View.VISIBLE);
-            if (rvCategories != null) rvCategories.setVisibility(View.GONE);
-            if (rvCreditCategories != null) rvCreditCategories.setVisibility(View.GONE);
-            if (rvInvoiceCategories != null) rvInvoiceCategories.setVisibility(View.VISIBLE);
-            if (btnAddCategoryQuick != null) btnAddCategoryQuick.setVisibility(View.VISIBLE);
-            if (appBarLayout != null) appBarLayout.setExpanded(true, true);
-            fabAddProduct.show();
-            resetInvoicesToAll();
+            configureHeaderForSection(
+                    R.string.invoices_title,
+                    true, R.string.search_invoices_hint, false, true, false, false, true, false, true);
+            com.client.mystore.utils.PrimaryFabHelper.configure(
+                    fabAddProduct, true, R.string.add_invoice_title, fabClickListener);
+            target = new PurchaseReceiptsFragment();
+        } else if (sectionId == R.id.nav_sales || sectionId == R.id.nav_factures) {
+            boolean isFactures = (sectionId == R.id.nav_factures);
+            int targetTab = isFactures
+                    ? com.client.mystore.fragments.DocumentsHubFragment.TAB_FACTURES
+                    : com.client.mystore.fragments.DocumentsHubFragment.TAB_BON_COMMANDE;
+            configureHeaderForSection(
+                    isFactures ? R.string.nav_factures_title : R.string.nav_sales,
+                    true,
+                    isFactures ? R.string.factures_search_hint : R.string.sales_search_hint,
+                    false, false, false, false, false, false, false);
+            com.client.mystore.utils.PrimaryFabHelper.configure(
+                    fabAddProduct, true,
+                    isFactures ? R.string.factures_new_btn : R.string.sales_new_invoice_btn,
+                    fabClickListener);
+            Fragment existing = getCurrentFragment();
+            if (existing instanceof com.client.mystore.fragments.DocumentsHubFragment) {
+                ((com.client.mystore.fragments.DocumentsHubFragment) existing).selectTab(targetTab);
+                return;
+            }
+            target = com.client.mystore.fragments.DocumentsHubFragment.newInstance(targetTab);
+        } else if (sectionId == R.id.nav_suppliers) {
+            configureHeaderForSection(
+                    R.string.nav_suppliers,
+                    true, R.string.suppliers_search_hint, false, false, false, false, false, false, false);
+            com.client.mystore.utils.PrimaryFabHelper.configure(
+                    fabAddProduct, true, R.string.suppliers_add_btn, fabClickListener);
+            target = new SuppliersFragment();
+        } else {
+            configureHeaderForSection(
+                    R.string.nav_dashboard,
+                    true, R.string.search_hint, false, true, false, false, false, true, false);
+            com.client.mystore.utils.PrimaryFabHelper.configure(
+                    fabAddProduct, false, 0, null);
+            target = new DashboardFragment();
+        }
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                .replace(R.id.fragment_container, target)
+                .commit();
+    }
+
+    @Override
+    public void onDocumentsHubTabChanged(int tabIndex) {
+        boolean isFactures = (tabIndex == com.client.mystore.fragments.DocumentsHubFragment.TAB_FACTURES);
+        currentSection = isFactures ? R.id.nav_factures : R.id.nav_sales;
+        syncNavSelection(currentSection);
+
+        if (tvHeaderTitle != null) {
+            tvHeaderTitle.setText(isFactures ? R.string.nav_factures_title : R.string.nav_sales);
+        }
+        if (etSearch != null) {
+            etSearch.setHint(isFactures ? R.string.factures_search_hint : R.string.sales_search_hint);
+        }
+        View.OnClickListener fabClickListener = v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof MainSectionFragment) {
+                ((MainSectionFragment) current).onFabClicked();
+            }
+        };
+        com.client.mystore.utils.PrimaryFabHelper.configure(
+                fabAddProduct, true,
+                isFactures ? R.string.factures_new_btn : R.string.sales_new_invoice_btn,
+                fabClickListener);
+    }
+
+    private void configureHeaderForSection(int titleRes, boolean showSearch, int searchHintRes,
+                                           boolean showQrScanner, boolean showCategoriesBar,
+                                           boolean showProdCats, boolean showCreditCats,
+                                           boolean showInvCats, boolean showQuickChips,
+                                           boolean showQuickAddCat) {
+        if (tvHeaderTitle != null) tvHeaderTitle.setText(titleRes);
+        if (flHeaderSearch != null) flHeaderSearch.setVisibility(showSearch ? View.VISIBLE : View.GONE);
+        if (btnHeaderScanBarcode != null) btnHeaderScanBarcode.setVisibility(showQrScanner ? View.VISIBLE : View.GONE);
+        if (etSearch != null && searchHintRes != 0) etSearch.setHint(searchHintRes);
+        if (layoutHeaderCategories != null) {
+            layoutHeaderCategories.setVisibility(showCategoriesBar ? View.VISIBLE : View.GONE);
+        }
+        if (layoutHeaderContainer != null) {
+            int bottomPadPx = showCategoriesBar ? 0 : Math.round(24 * getResources().getDisplayMetrics().density);
+            layoutHeaderContainer.setPaddingRelative(
+                    layoutHeaderContainer.getPaddingStart(),
+                    0,
+                    layoutHeaderContainer.getPaddingEnd(),
+                    bottomPadPx
+            );
+        }
+        if (rvCategories != null) rvCategories.setVisibility(showProdCats ? View.VISIBLE : View.GONE);
+        if (rvCreditCategories != null) rvCreditCategories.setVisibility(showCreditCats ? View.VISIBLE : View.GONE);
+        if (rvInvoiceCategories != null) rvInvoiceCategories.setVisibility(showInvCats ? View.VISIBLE : View.GONE);
+        if (rvHeaderQuickChips != null) rvHeaderQuickChips.setVisibility(showQuickChips ? View.VISIBLE : View.GONE);
+        if (btnAddCategoryQuick != null) btnAddCategoryQuick.setVisibility(showQuickAddCat ? View.VISIBLE : View.GONE);
+        if (appBarLayout != null) appBarLayout.setExpanded(true, false);
+    }
+
+    @Override
+    public void setHeaderQuickChips(java.util.List<com.client.mystore.adapters.HeaderQuickChipAdapter.ChipItem> items,
+                                    int selectedId,
+                                    com.client.mystore.adapters.HeaderQuickChipAdapter.OnChipSelectedListener listener) {
+        this.headerQuickChipListener = listener;
+        if (headerQuickChipAdapter != null) {
+            headerQuickChipAdapter.setItems(items, selectedId);
         }
     }
 
-    private void onFabClicked() {
-        if (currentSection == R.id.nav_products) {
-            Intent intent = new Intent(this, AddProductActivity.class);
-            addProductLauncher.launch(intent);
-        } else if (currentSection == R.id.nav_credit) {
-            showCreditTypeSelectionDialog();
-        } else if (currentSection == R.id.nav_invoices) {
-            Intent intent = new Intent(this, AddInvoiceActivity.class);
-            addInvoiceLauncher.launch(intent);
-        }
-    }
+    private void setupSearch() {
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
-    private void showCreditTypeSelectionDialog() {
-        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_credit_type_selection, null);
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setView(dialogView)
-                .create();
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                currentSearchQuery = s.toString().trim();
+                btnClearSearch.setVisibility(currentSearchQuery.isEmpty() ? View.GONE : View.VISIBLE);
+                Fragment current = getCurrentFragment();
+                if (current instanceof MainSectionFragment) {
+                    ((MainSectionFragment) current).onSearchQueryChanged(currentSearchQuery);
+                }
+            }
 
-        dialogView.findViewById(R.id.card_select_borrowed).setOnClickListener(v -> {
-            dialog.dismiss();
-            launchAddCredit(CreditRecord.TYPE_BORROWED);
+            @Override
+            public void afterTextChanged(Editable s) {}
         });
-
-        dialogView.findViewById(R.id.card_select_lent).setOnClickListener(v -> {
-            dialog.dismiss();
-            launchAddCredit(CreditRecord.TYPE_LENT);
-        });
-
-        dialog.show();
-    }
-
-    private void launchAddCredit(String creditType) {
-        Intent intent = new Intent(this, AddCreditActivity.class);
-        intent.putExtra(AddCreditActivity.EXTRA_DEFAULT_TYPE, creditType);
-        addCreditLauncher.launch(intent);
     }
 
     private void setupNotificationBell() {
         flNotificationBell = findViewById(R.id.fl_notification_bell);
         tvNotificationBadge = findViewById(R.id.tv_notification_badge);
 
-        flNotificationBell.setOnClickListener(v -> {
-            setSelectedNavSection(R.id.nav_credit);
-            selectedCreditFilterId = CreditCategoryAdapter.FILTER_DUE;
-            if (creditCategoryAdapter != null) {
-                creditCategoryAdapter.setSelectedFilterId(CreditCategoryAdapter.FILTER_DUE);
-            }
-            refreshCreditList();
-        });
-    }
-
-    private void refreshNotificationBadge() {
-        if (tvNotificationBadge == null || databaseHelper == null) return;
-        int dueCount = databaseHelper.getPendingRemindersCount();
-        if (dueCount > 0) {
-            tvNotificationBadge.setText(String.valueOf(dueCount));
-            tvNotificationBadge.setVisibility(View.VISIBLE);
-        } else {
-            tvNotificationBadge.setVisibility(View.GONE);
-        }
-    }
-
-    private void setupCreditSection() {
-        tvSummaryLentAmount = findViewById(R.id.tv_summary_lent_amount);
-        tvSummaryLentCount = findViewById(R.id.tv_summary_lent_count);
-        tvSummaryBorrowedAmount = findViewById(R.id.tv_summary_borrowed_amount);
-        tvSummaryBorrowedCount = findViewById(R.id.tv_summary_borrowed_count);
-
-        MaterialCardView cardSummaryLent = findViewById(R.id.card_summary_lent);
-        MaterialCardView cardSummaryBorrowed = findViewById(R.id.card_summary_borrowed);
-
-        layoutEmptyCredit = findViewById(R.id.layout_empty_credit);
-
-        if (cardSummaryLent != null) {
-            cardSummaryLent.setOnClickListener(v -> {
-                selectedCreditFilterId = CreditCategoryAdapter.FILTER_LENT;
-                if (creditCategoryAdapter != null) {
-                    creditCategoryAdapter.setSelectedFilterId(CreditCategoryAdapter.FILTER_LENT);
-                }
-                refreshCreditList();
-            });
-        }
-
-        if (cardSummaryBorrowed != null) {
-            cardSummaryBorrowed.setOnClickListener(v -> {
-                selectedCreditFilterId = CreditCategoryAdapter.FILTER_BORROWED;
-                if (creditCategoryAdapter != null) {
-                    creditCategoryAdapter.setSelectedFilterId(CreditCategoryAdapter.FILTER_BORROWED);
-                }
-                refreshCreditList();
-            });
-        }
-    }
-
-    private void refreshCreditData() {
-        if (databaseHelper == null) return;
-
-        // 1. Update Financial Summaries
-        double totalLent = databaseHelper.getTotalAmountByType(CreditRecord.TYPE_LENT);
-        double totalBorrowed = databaseHelper.getTotalAmountByType(CreditRecord.TYPE_BORROWED);
-        double netBalance = totalLent - totalBorrowed;
-
-        List<CreditRecord> lentList = databaseHelper.getCreditsByType(CreditRecord.TYPE_LENT);
-        List<CreditRecord> borrowedList = databaseHelper.getCreditsByType(CreditRecord.TYPE_BORROWED);
-
-        if (tvSummaryLentAmount != null) {
-            tvSummaryLentAmount.setText(String.format(Locale.getDefault(), "%.2f درهم", totalLent));
-        }
-        if (tvSummaryLentCount != null) {
-            tvSummaryLentCount.setText(getString(R.string.credit_summary_count, lentList.size()));
-        }
-
-        if (tvSummaryBorrowedAmount != null) {
-            tvSummaryBorrowedAmount.setText(String.format(Locale.getDefault(), "%.2f درهم", totalBorrowed));
-        }
-        if (tvSummaryBorrowedCount != null) {
-            tvSummaryBorrowedCount.setText(getString(R.string.credit_summary_count, borrowedList.size()));
-        }
-
-        TextView tvSummaryNetAmount = findViewById(R.id.tv_summary_net_amount);
-        if (tvSummaryNetAmount != null) {
-            if (netBalance >= 0) {
-                tvSummaryNetAmount.setText(String.format(Locale.getDefault(), "+ %.2f درهم", netBalance));
-                tvSummaryNetAmount.setTextColor(Color.parseColor("#10B981"));
-            } else {
-                tvSummaryNetAmount.setText(String.format(Locale.getDefault(), "- %.2f درهم", Math.abs(netBalance)));
-                tvSummaryNetAmount.setTextColor(Color.parseColor("#D97706"));
-            }
-        }
-
-        // 2. Refresh List based on selected filter
-        refreshCreditList();
-    }
-
-    private void refreshCreditList() {
-        if (databaseHelper == null || creditAdapter == null) return;
-
-        List<CreditRecord> list;
-        if (selectedCreditFilterId == CreditCategoryAdapter.FILTER_BORROWED) {
-            list = databaseHelper.getCreditsByType(CreditRecord.TYPE_BORROWED);
-        } else if (selectedCreditFilterId == CreditCategoryAdapter.FILTER_FAVORITES) {
-            list = databaseHelper.getAllCredits(true);
-        } else if (selectedCreditFilterId == CreditCategoryAdapter.FILTER_DUE) {
-            list = databaseHelper.getPendingDueReminders();
-        } else if (selectedCreditFilterId == CreditCategoryAdapter.FILTER_LENT) {
-            list = databaseHelper.getCreditsByType(CreditRecord.TYPE_LENT);
-        } else {
-            // Default to All
-            list = databaseHelper.getAllCredits(false);
-        }
-
-        // Apply real-time search filter if query is present
-        if (currentSearchQuery != null && !currentSearchQuery.trim().isEmpty()) {
-            String query = currentSearchQuery.trim().toLowerCase(Locale.getDefault());
-            List<CreditRecord> filtered = new ArrayList<>();
-            for (CreditRecord r : list) {
-                boolean matchesName = r.getPersonName() != null && r.getPersonName().toLowerCase(Locale.getDefault()).contains(query);
-                boolean matchesTitle = r.getTitle() != null && r.getTitle().toLowerCase(Locale.getDefault()).contains(query);
-                boolean matchesAmount = String.valueOf(r.getAmount()).contains(query);
-                if (matchesName || matchesTitle || matchesAmount) {
-                    filtered.add(r);
-                }
-            }
-            list = filtered;
-        }
-
-        creditAdapter.setCreditList(list);
-
-        if (layoutEmptyCredit != null) {
-            layoutEmptyCredit.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
-        }
-    }
-
-    private void setupInvoiceSection() {
-        layoutEmptyInvoices = findViewById(R.id.layout_empty_invoices);
-        populateInvoiceCategories();
-    }
-
-    private void populateInvoiceCategories() {
-        if (invoiceCategoryAdapter != null && databaseHelper != null) {
-            invoiceCategoryAdapter.setCategories(databaseHelper.getAllCategoriesForInvoices());
-            if (isInvoiceFavoriteOnly) {
-                invoiceCategoryAdapter.setSelectedPosition(InvoiceCategoryAdapter.POSITION_FAVORITES);
-            } else if (selectedInvoiceCategory != null) {
-                invoiceCategoryAdapter.setSelectedCategory(selectedInvoiceCategory);
-            } else {
-                invoiceCategoryAdapter.setSelectedPosition(InvoiceCategoryAdapter.POSITION_ALL);
-            }
-        }
-    }
-
-    private void refreshInvoiceData() {
-        if (databaseHelper == null || invoiceAdapter == null) return;
-
-        List<Invoice> invoices = databaseHelper.getAllInvoices(isInvoiceFavoriteOnly);
-
-        if (selectedInvoiceCategory != null) {
-            List<Invoice> filtered = new ArrayList<>();
-            for (Invoice inv : invoices) {
-                if (selectedInvoiceCategory.equalsIgnoreCase(inv.getCategoryName())) {
-                    filtered.add(inv);
-                }
-            }
-            invoices = filtered;
-        }
-
-        // Apply real-time search filter if query is present
-        if (currentSearchQuery != null && !currentSearchQuery.trim().isEmpty()) {
-            String query = currentSearchQuery.trim().toLowerCase(Locale.getDefault());
-            List<Invoice> filtered = new ArrayList<>();
-            for (Invoice inv : invoices) {
-                boolean matchesSupplier = inv.getSupplierName() != null && inv.getSupplierName().toLowerCase(Locale.getDefault()).contains(query);
-                boolean matchesNotes = inv.getNotes() != null && inv.getNotes().toLowerCase(Locale.getDefault()).contains(query);
-                boolean matchesAmount = String.valueOf(inv.getAmount()).contains(query);
-                if (matchesSupplier || matchesNotes || matchesAmount) {
-                    filtered.add(inv);
-                }
-            }
-            invoices = filtered;
-        }
-
-        invoiceAdapter.setInvoiceList(invoices);
-
-        if (layoutEmptyInvoices != null) {
-            layoutEmptyInvoices.setVisibility(invoices.isEmpty() ? View.VISIBLE : View.GONE);
-        }
+        flNotificationBell.setOnClickListener(v ->
+                new com.client.mystore.dialogs.NotificationsBottomSheet()
+                        .show(getSupportFragmentManager(), com.client.mystore.dialogs.NotificationsBottomSheet.TAG));
     }
 
     private void setupBackPressHandler() {
@@ -800,19 +785,17 @@ public class MainActivity extends BaseActivity implements
             public void handleOnBackPressed() {
                 if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
                     drawerLayout.closeDrawer(GravityCompat.START);
-                } else if (productAdapter != null && productAdapter.isSelectionMode()) {
-                    exitSelectionMode();
-                } else if (currentSection == R.id.nav_products && (selectedCategoryId != CategoryChipAdapter.ID_ALL || isProductsFavoriteOnly)) {
-                    resetProductsToAll();
-                } else if (currentSection == R.id.nav_credit && selectedCreditFilterId != CreditCategoryAdapter.FILTER_ALL) {
-                    resetCreditToAll();
-                } else if (currentSection == R.id.nav_invoices && (selectedInvoiceCategory != null || isInvoiceFavoriteOnly)) {
-                    resetInvoicesToAll();
-                } else if (!sectionBackStack.isEmpty()) {
+                    return;
+                }
+                Fragment current = getCurrentFragment();
+                if (current instanceof MainSectionFragment && ((MainSectionFragment) current).handleBackPressed()) {
+                    return;
+                }
+                if (!sectionBackStack.isEmpty()) {
                     int previousSection = sectionBackStack.remove(sectionBackStack.size() - 1);
-                    switchSectionInternal(previousSection, false);
+                    switchSectionInternal(previousSection, false, CreditCategoryAdapter.FILTER_ALL);
                 } else if (currentSection != R.id.nav_products) {
-                    switchSectionInternal(R.id.nav_products, false);
+                    switchSectionInternal(R.id.nav_products, false, CreditCategoryAdapter.FILTER_ALL);
                 } else {
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
@@ -821,548 +804,202 @@ public class MainActivity extends BaseActivity implements
         });
     }
 
-    private void setupRecyclerViews() {
-        // 1. Horizontal Categories 2-row RecyclerView
-        rvCategories = findViewById(R.id.rv_categories);
-        rvCategories.setLayoutManager(new GridLayoutManager(this, 2, GridLayoutManager.HORIZONTAL, false));
-        categoryChipAdapter = new CategoryChipAdapter(this, this);
-        rvCategories.setAdapter(categoryChipAdapter);
-
-        // 2. Products Grid RecyclerView (Adaptive 2, 3, or 4 columns based on screen width)
-        rvProducts = findViewById(R.id.rv_products);
-        rvProducts.setLayoutManager(new GridLayoutManager(this, calculateSpanCount(180)));
-        rvProducts.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            int oldWidth = oldRight - oldLeft;
-            int newWidth = right - left;
-            if (oldWidth != newWidth && newWidth > 0) {
-                updateGridColumns();
-            }
-        });
-        productAdapter = new ProductAdapter(this, this);
-        productAdapter.setOnSelectionListener(this);
-        productAdapter.setOnCategoryBadgeClickListener((categoryId, categoryName) -> selectCategoryById(categoryId));
-        productAdapter.setOnProductFavoriteListener(product -> {
-            boolean newState = !product.isFavorite();
-            product.setFavorite(newState);
-            databaseHelper.setProductFavorite(product.getId(), newState);
-            productAdapter.notifyDataSetChanged();
-            Toast.makeText(this, newState ? R.string.added_to_favorites : R.string.removed_from_favorites, Toast.LENGTH_SHORT).show();
-            if (isViewingFavorites && !newState) {
-                refreshProducts();
-            }
-        });
-        rvProducts.setAdapter(productAdapter);
-
-        // 3. Credit List RecyclerView
-        rvCredits = findViewById(R.id.rv_credits);
-        rvCredits.setLayoutManager(new LinearLayoutManager(this));
-        creditAdapter = new CreditAdapter(this, this);
-        rvCredits.setAdapter(creditAdapter);
-
-        // 4. Horizontal Credit Categories 2-row RecyclerView
-        if (rvCreditCategories != null) {
-            rvCreditCategories.setLayoutManager(new GridLayoutManager(this, 2, GridLayoutManager.HORIZONTAL, false));
-            creditCategoryAdapter = new CreditCategoryAdapter(this, filterId -> {
-                selectedCreditFilterId = filterId;
-                refreshCreditList();
-            });
-            rvCreditCategories.setAdapter(creditCategoryAdapter);
-        }
-
-        // 5. Horizontal Invoice Categories 2-row RecyclerView
-        if (rvInvoiceCategories != null) {
-            rvInvoiceCategories.setLayoutManager(new GridLayoutManager(this, 2, GridLayoutManager.HORIZONTAL, false));
-            invoiceCategoryAdapter = new InvoiceCategoryAdapter(this, (position, categoryName, isFavorites) -> {
-                selectedInvoiceCategory = categoryName;
-                isInvoiceFavoriteOnly = isFavorites;
-                refreshInvoiceData();
-            });
-            rvInvoiceCategories.setAdapter(invoiceCategoryAdapter);
-        }
-
-        // 6. Invoices Grid RecyclerView (Adaptive 2, 3, or 4 columns based on screen width)
-        rvInvoices = findViewById(R.id.rv_invoices);
-        rvInvoices.setLayoutManager(new GridLayoutManager(this, calculateSpanCount(200)));
-        invoiceAdapter = new InvoiceAdapter(this, this);
-        rvInvoices.setAdapter(invoiceAdapter);
-
-        // 7. Inline Quick Add Category Button
-        if (btnAddCategoryQuick != null) {
-            btnAddCategoryQuick.setOnClickListener(v -> showQuickAddCategoryDialog(currentSection == R.id.nav_invoices));
-        }
+    private Fragment getCurrentFragment() {
+        return getSupportFragmentManager().findFragmentById(R.id.fragment_container);
     }
 
-    private int calculateSpanCount(int minCardWidthDp) {
-        int screenWidthDp = getResources().getConfiguration().screenWidthDp;
-        if (screenWidthDp >= 1150) {
-            return 5;
-        } else if (screenWidthDp >= 840) {
-            return 4;
-        } else if (screenWidthDp >= 600) {
-            return 3;
-        } else {
-            return 2;
-        }
-    }
-
-    private void updateGridColumns() {
-        int productColumns = calculateSpanCount(180);
-        int invoiceColumns = calculateSpanCount(200);
-
-        if (rvProducts != null) {
-            RecyclerView.LayoutManager lm = rvProducts.getLayoutManager();
-            if (lm instanceof GridLayoutManager) {
-                ((GridLayoutManager) lm).setSpanCount(productColumns);
-            } else {
-                rvProducts.setLayoutManager(new GridLayoutManager(this, productColumns));
-            }
-        }
-
-        if (rvInvoices != null) {
-            RecyclerView.LayoutManager lm = rvInvoices.getLayoutManager();
-            if (lm instanceof GridLayoutManager) {
-                ((GridLayoutManager) lm).setSpanCount(invoiceColumns);
-            } else {
-                rvInvoices.setLayoutManager(new GridLayoutManager(this, invoiceColumns));
-            }
+    private void notifyCurrentFragmentRefresh() {
+        Fragment current = getCurrentFragment();
+        if (current instanceof MainSectionFragment) {
+            ((MainSectionFragment) current).onExternalDataRefresh();
         }
     }
 
     @Override
-    public void onConfigurationChanged(@NonNull Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
-        updateGridColumns();
+    public String getCurrentSearchQuery() {
+        return currentSearchQuery;
     }
 
-    private void showQuickAddCategoryDialog(boolean isForInvoices) {
-        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_add_category_quick, null);
-        EditText etCategoryName = dialogView.findViewById(R.id.et_quick_category_name);
-        TextView tvDialogTitle = dialogView.findViewById(R.id.tv_quick_category_title);
-
-        if (isForInvoices) {
-            tvDialogTitle.setText(R.string.add_invoice_category_title);
-            etCategoryName.setHint(R.string.invoice_category_name_hint);
-        } else {
-            tvDialogTitle.setText(R.string.add_category);
-            etCategoryName.setHint(R.string.category_name_hint);
-        }
-
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setView(dialogView)
-                .create();
-
-        dialogView.findViewById(R.id.btn_cancel).setOnClickListener(v -> dialog.dismiss());
-        dialogView.findViewById(R.id.btn_save).setOnClickListener(v -> {
-            String name = etCategoryName.getText().toString().trim();
-            if (name.isEmpty()) {
-                etCategoryName.setError(getString(R.string.error_category_name_empty));
-                return;
-            }
-            if (isForInvoices) {
-                long id = databaseHelper.insertInvoiceCategory(name);
-                if (id != -1) {
-                    populateInvoiceCategories();
-                    selectedInvoiceCategory = name;
-                    if (invoiceCategoryAdapter != null) {
-                        invoiceCategoryAdapter.setSelectedCategory(name);
-                    }
-                    refreshInvoiceData();
-                    dialog.dismiss();
-                    Toast.makeText(this, R.string.add_invoice_category_title, Toast.LENGTH_SHORT).show();
-                } else {
-                    etCategoryName.setError("هذا القسم موجود بالفعل");
-                }
-            } else {
-                long id = databaseHelper.insertCategory(name);
-                if (id != -1) {
-                    refreshCategories();
-                    selectCategoryById(id);
-                    dialog.dismiss();
-                    Toast.makeText(this, R.string.add_category, Toast.LENGTH_SHORT).show();
-                } else {
-                    etCategoryName.setError("هذا القسم موجود بالفعل");
-                }
-            }
-        });
-
-        dialog.show();
-    }
-
-    private void setupSearch() {
-        etSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                currentSearchQuery = s.toString().trim();
-                btnClearSearch.setVisibility(currentSearchQuery.isEmpty() ? View.GONE : View.VISIBLE);
-                if (currentSection == R.id.nav_products) {
-                    refreshProducts();
-                } else if (currentSection == R.id.nav_credit) {
-                    refreshCreditList();
-                } else if (currentSection == R.id.nav_invoices) {
-                    refreshInvoiceData();
-                }
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-            }
-        });
-    }
-
-    /**
-     * Refreshes categories, products, credits, invoices, and updates backup warning status.
-     */
-    private void refreshData() {
-        resetCurrentSectionToAll();
-        refreshCategories();
-        refreshProducts();
-        populateInvoiceCategories();
-        refreshCreditData();
-        refreshInvoiceData();
-        updateBackupWarningBanner();
-    }
-
-    private void updateBackupWarningBanner() {
-        if (cardBackupWarning == null) return;
-
-        SettingsManager settings = SettingsManager.getInstance(this);
-        if (!settings.isShowBackupWarningBanner()) {
-            cardBackupWarning.setVisibility(View.GONE);
-            return;
-        }
-
-        boolean isCloudEnabled = settings.isGoogleDriveBackupEnabled();
-        boolean hasPending = settings.isCloudBackupPending();
-        boolean hasError = settings.getLastCloudError() != null;
-        boolean hasUnsynced = databaseHelper != null && databaseHelper.getUnsyncedChangesCount() > 0;
-        int pendingCount = settings.getProductsAddedSinceBackup();
-
-        boolean showBanner = isCloudEnabled && (hasPending || hasError || hasUnsynced || pendingCount > 0);
-
-        if (showBanner) {
-            cardBackupWarning.setVisibility(View.VISIBLE);
-            if (!NetworkUtils.isNetworkAvailable(this)) {
-                tvBackupWarningText.setText(R.string.backup_pending_no_internet);
-            } else if (hasError) {
-                tvBackupWarningText.setText(getString(R.string.backup_failed_warning) + ": " + settings.getLastCloudError());
-            } else {
-                tvBackupWarningText.setText(R.string.backup_pending_warning_title);
-            }
-        } else {
-            cardBackupWarning.setVisibility(View.GONE);
-        }
-    }
-
-    private void handleBannerBackupNow() {
-        if (btnBannerBackupNow == null) return;
-        btnBannerBackupNow.setEnabled(false);
-        btnBannerBackupNow.setText(R.string.backup_in_progress);
-
-        BackupManager.performManualBackup(this, new BackupManager.ManualBackupCallback() {
-            @Override
-            public void onStarted() {
-            }
-
-            @Override
-            public void onLocalSuccess(File backupFile) {
-            }
-
-            @Override
-            public void onCloudUploading() {
-            }
-
-            @Override
-            public void onCloudSuccess(File backupFile, String driveFileId) {
-                runOnUiThread(() -> {
-                    btnBannerBackupNow.setEnabled(true);
-                    btnBannerBackupNow.setText(R.string.backup_now);
-                    cardBackupWarning.setVisibility(View.GONE);
-                    Toast.makeText(MainActivity.this, R.string.backup_synced_success, Toast.LENGTH_SHORT).show();
-                    refreshData();
-                });
-            }
-
-            @Override
-            public void onCloudFailed(File backupFile, String errorMessage) {
-                runOnUiThread(() -> {
-                    btnBannerBackupNow.setEnabled(true);
-                    btnBannerBackupNow.setText(R.string.backup_now);
-                    updateBackupWarningBanner();
-                    Toast.makeText(MainActivity.this, errorMessage != null ? errorMessage : "فشل النسخ السحابي", Toast.LENGTH_LONG).show();
-                });
-            }
-
-            @Override
-            public void onError(String message) {
-                runOnUiThread(() -> {
-                    btnBannerBackupNow.setEnabled(true);
-                    btnBannerBackupNow.setText(R.string.backup_now);
-                    updateBackupWarningBanner();
-                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
-                });
-            }
-        });
-    }
-
-    /**
-     * Loads categories into the horizontal chip list.
-     */
-    private void refreshCategories() {
-        List<Category> categories = databaseHelper.getAllCategories();
-        categoryChipAdapter.setCategories(categories);
-    }
-
-    /**
-     * Searches and filters products according to active search query, category, and favorites state.
-     */
-    private void refreshProducts() {
-        List<Product> products = databaseHelper.searchProducts(currentSearchQuery, selectedCategoryId, isProductsFavoriteOnly);
-        productAdapter.setProducts(products);
-
-        if (productAdapter.isSelectionMode()) {
-            onSelectionChanged(productAdapter.getSelectedCount());
-        }
-
-        // Toggle Empty State View
-        if (products.isEmpty()) {
-            layoutEmptyState.setVisibility(View.VISIBLE);
-            if (isProductsFavoriteOnly) {
-                tvEmptyTitle.setText("لا توجد منتجات مفضلة");
-                tvEmptyDesc.setText("اضغط على أيقونة النجمة في بطاقة أي منتج لإضافته إلى المفضلة");
-            } else if (!currentSearchQuery.isEmpty() || selectedCategoryId > 0) {
-                tvEmptyTitle.setText(R.string.empty_products_title);
-                tvEmptyDesc.setText(R.string.empty_search_desc);
-            } else {
-                tvEmptyTitle.setText(R.string.empty_products_title);
-                tvEmptyDesc.setText(R.string.empty_products_desc);
-            }
-        } else {
-            layoutEmptyState.setVisibility(View.GONE);
-        }
-    }
-
-    /**
-     * Programmatically selects a category, updates the chip selector, scrolls it into view,
-     * and filters the product grid.
-     */
-    public void selectCategoryById(long categoryId) {
-        selectedCategoryId = categoryId;
-        isProductsFavoriteOnly = false;
-        isViewingFavorites = false;
-        if (layoutFavoritesBanner != null) layoutFavoritesBanner.setVisibility(View.GONE);
-        if (tvHeaderTitle != null) tvHeaderTitle.setText(R.string.app_name);
-        if (categoryChipAdapter != null) {
-            categoryChipAdapter.setSelectedCategoryId(categoryId);
-            int pos = categoryChipAdapter.getPositionForCategoryId(categoryId);
-            if (pos >= 0 && rvCategories != null) {
-                rvCategories.smoothScrollToPosition(pos);
-            }
-        }
-        refreshProducts();
-    }
-
-    /**
-     * Callback when a category is selected from the horizontal chip list.
-     */
     @Override
-    public void onCategorySelected(Category category) {
-        if (category.getId() == CategoryChipAdapter.ID_ALL) {
-            selectedCategoryId = CategoryChipAdapter.ID_ALL;
-            isProductsFavoriteOnly = false;
-            isViewingFavorites = false;
-            if (tvHeaderTitle != null) tvHeaderTitle.setText(R.string.app_name);
-            if (layoutFavoritesBanner != null) layoutFavoritesBanner.setVisibility(View.GONE);
-        } else if (category.getId() == CategoryChipAdapter.ID_FAVORITES) {
-            selectedCategoryId = CategoryChipAdapter.ID_FAVORITES;
-            isProductsFavoriteOnly = true;
-            isViewingFavorites = true;
-            if (tvHeaderTitle != null) tvHeaderTitle.setText(R.string.favorites_title);
-            if (layoutFavoritesBanner != null) layoutFavoritesBanner.setVisibility(View.VISIBLE);
-        } else {
-            selectedCategoryId = category.getId();
-            isProductsFavoriteOnly = false;
-            isViewingFavorites = false;
-            if (tvHeaderTitle != null) tvHeaderTitle.setText(R.string.app_name);
-            if (layoutFavoritesBanner != null) layoutFavoritesBanner.setVisibility(View.GONE);
+    public void setSearchQuery(String query) {
+        if (etSearch != null) {
+            etSearch.setText(query != null ? query : "");
         }
-        refreshProducts();
     }
 
-    /**
-     * Callback when a product card is clicked.
-     */
     @Override
-    public void onProductClick(Product product) {
-        Intent intent = new Intent(this, ProductDetailsActivity.class);
-        intent.putExtra(ProductDetailsActivity.EXTRA_PRODUCT_ID, product.getId());
-        productDetailsLauncher.launch(intent);
+    public RecyclerView getHeaderCategoriesRecyclerView() {
+        return rvCategories;
     }
 
-    /**
-     * Multi-Selection Callbacks
-     */
     @Override
-    public void onSelectionModeStarted() {
+    public RecyclerView getHeaderCreditCategoriesRecyclerView() {
+        return rvCreditCategories;
+    }
+
+    @Override
+    public RecyclerView getHeaderInvoiceCategoriesRecyclerView() {
+        return rvInvoiceCategories;
+    }
+
+    @Override
+    public void setHeaderTitle(int titleRes) {
+        if (tvHeaderTitle != null) tvHeaderTitle.setText(titleRes);
+    }
+
+    @Override
+    public void onSelectionModeStarted(int count, int totalCount) {
+        if (appBarLayout != null) appBarLayout.setVisibility(View.GONE);
+        View containerSections = findViewById(R.id.container_sections);
+        if (containerSections != null
+                && containerSections.getLayoutParams() instanceof androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams) {
+            androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams lp =
+                    (androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams) containerSections.getLayoutParams();
+            lp.setBehavior(null);
+            containerSections.setLayoutParams(lp);
+            containerSections.requestLayout();
+        }
         layoutHeader.setVisibility(View.GONE);
         if (flHeaderSearch != null) flHeaderSearch.setVisibility(View.GONE);
         if (layoutHeaderCategories != null) layoutHeaderCategories.setVisibility(View.GONE);
         layoutSelectionToolbar.setVisibility(View.VISIBLE);
-        if (appBarLayout != null) appBarLayout.setExpanded(true, true);
         fabAddProduct.hide();
-        onSelectionChanged(productAdapter.getSelectedCount());
+        onSelectionCountChanged(count, totalCount);
     }
 
     @Override
-    public void onSelectionChanged(int count) {
+    public void onSelectionCountChanged(int count, int totalCount) {
         tvSelectionCount.setText(getString(R.string.selected_count, count));
-        if (count == productAdapter.getTotalCount() && count > 0) {
-            btnSelectAll.setText(R.string.deselect_all);
-        } else {
-            btnSelectAll.setText(R.string.select_all);
-        }
+        btnSelectAll.setText((count == totalCount && count > 0) ? R.string.deselect_all : R.string.select_all);
         btnDeleteSelected.setEnabled(count > 0);
         btnDeleteSelected.setAlpha(count > 0 ? 1.0f : 0.4f);
+        if (btnCreatePosterSelected != null) {
+            btnCreatePosterSelected.setAlpha(count == 1 ? 1.0f : 0.4f);
+        }
     }
 
-    private void exitSelectionMode() {
-        if (productAdapter != null) {
-            productAdapter.setSelectionMode(false);
+    @Override
+    public void onSelectionModeEnded() {
+        if (layoutSelectionToolbar != null) layoutSelectionToolbar.setVisibility(View.GONE);
+        if (appBarLayout != null) {
+            appBarLayout.setVisibility(View.VISIBLE);
+            appBarLayout.setExpanded(true, false);
         }
-        layoutSelectionToolbar.setVisibility(View.GONE);
-        layoutHeader.setVisibility(View.VISIBLE);
-        if (flHeaderSearch != null) flHeaderSearch.setVisibility(View.VISIBLE);
-        if (layoutHeaderCategories != null) layoutHeaderCategories.setVisibility(View.VISIBLE);
-        fabAddProduct.show();
+        View containerSections = findViewById(R.id.container_sections);
+        if (containerSections != null
+                && containerSections.getLayoutParams() instanceof androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams) {
+            androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams lp =
+                    (androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams) containerSections.getLayoutParams();
+            lp.setBehavior(new com.google.android.material.appbar.AppBarLayout.ScrollingViewBehavior());
+            containerSections.setLayoutParams(lp);
+            containerSections.requestLayout();
+        }
+        if (layoutHeader != null) layoutHeader.setVisibility(View.VISIBLE);
+        if (currentSection == R.id.nav_products || currentSection == R.id.nav_credit || currentSection == R.id.nav_invoices) {
+            if (flHeaderSearch != null) flHeaderSearch.setVisibility(View.VISIBLE);
+            if (layoutHeaderCategories != null) layoutHeaderCategories.setVisibility(View.VISIBLE);
+            fabAddProduct.show();
+        }
     }
 
-    private void handleBulkDelete() {
-        int selectedCount = productAdapter.getSelectedCount();
-        if (selectedCount == 0) {
-            Toast.makeText(this, "يرجى تحديد منتجات للحذف", Toast.LENGTH_SHORT).show();
-            return;
+    @Override
+    public void navigateToSection(int sectionId) {
+        isViewingFavorites = false;
+        switchSectionInternal(sectionId, true, CreditCategoryAdapter.FILTER_ALL);
+    }
+
+    private TaskHandle badgeTaskHandle;
+
+    @Override
+    public void refreshNotificationBadge() {
+        if (tvNotificationBadge == null || databaseHelper == null) return;
+        if (badgeTaskHandle != null) badgeTaskHandle.cancel();
+        badgeTaskHandle = AppExecutors.getInstance().executeForActivity(this, () -> {
+            int dueCount = databaseHelper.getPendingRemindersCount();
+            int stockCount = new com.client.mystore.database.DashboardDao(databaseHelper).getLowStockCount();
+            return dueCount + stockCount;
+        }, new TaskCallback<Integer>() {
+            @Override
+            public void onSuccess(Integer totalCount) {
+                if (tvNotificationBadge == null) return;
+                if (totalCount != null && totalCount > 0) {
+                    tvNotificationBadge.setText(String.valueOf(Math.min(totalCount, 99)));
+                    tvNotificationBadge.setVisibility(View.VISIBLE);
+                } else {
+                    tvNotificationBadge.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void onError(@NonNull Exception error) {
+                android.util.Log.e("MainActivity", "Failed to refresh notification badge", error);
+            }
+        });
+    }
+
+    @Override
+    public void refreshDrawerDynamicData() {
+        ImageView ivHeaderLogo = findViewById(R.id.iv_app_logo);
+        if (ivHeaderLogo != null) {
+            com.client.mystore.utils.GlobalHeaderHelper.applyStoreLogo(this, ivHeaderLogo);
+        }
+        if (navView == null) return;
+        StoreProfileManager profile = StoreProfileManager.getInstance(this);
+
+        TextView tvStoreName = navView.findViewById(R.id.tv_drawer_store_name);
+        if (tvStoreName != null) {
+            String name = profile.getStoreName();
+            tvStoreName.setText(name == null || name.trim().isEmpty() ? "MyStore" : name.trim());
         }
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.confirm_bulk_delete_title)
-                .setMessage(getString(R.string.confirm_bulk_delete_message, selectedCount))
-                .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    AuthHelper.authenticate(MainActivity.this, getString(R.string.confirm_password_dialog_msg), this::executeBulkDelete);
-                })
-                .setNegativeButton(R.string.cancel, null)
+        ImageView ivLogo = navView.findViewById(R.id.iv_drawer_logo);
+        if (ivLogo != null) {
+            String logoPath = profile.getLogoPath();
+            if (!logoPath.isEmpty() && new java.io.File(logoPath).exists()) {
+                android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeFile(logoPath);
+                if (bmp != null) {
+                    ivLogo.setImageTintList(null);
+                    ivLogo.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    ivLogo.setImageBitmap(bmp);
+                } else {
+                    ivLogo.setImageResource(R.drawable.ic_store);
+                }
+            } else {
+                ivLogo.setImageResource(R.drawable.ic_store);
+            }
+        }
+    }
+
+    private void showAboutDialog() {
+        String version = "1.0";
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle("حول التطبيق")
+                .setMessage("Client Store — MyStore\nالإصدار: " + version)
+                .setPositiveButton("حسناً", null)
                 .show();
     }
 
-    private void executeBulkDelete() {
-        List<Long> idsToDelete = new ArrayList<>(productAdapter.getSelectedProductIds());
-        int deleted = databaseHelper.bulkDeleteProducts(idsToDelete);
-        if (deleted > 0) {
-            BackupManager.onProductsBulkDeleted(MainActivity.this, deleted);
-            Toast.makeText(MainActivity.this, getString(R.string.bulk_delete_success, deleted), Toast.LENGTH_SHORT).show();
-        }
-        exitSelectionMode();
-        refreshProducts();
-    }
-
-    // ==============================================================
-    // Credit Callbacks
-    // ==============================================================
-
     @Override
-    public void onCreditClick(CreditRecord credit) {
-        Intent intent = new Intent(this, AddCreditActivity.class);
-        intent.putExtra(AddCreditActivity.EXTRA_CREDIT_ID, credit.getId());
-        addCreditLauncher.launch(intent);
+    public void launchCategories() {
+        categoriesLauncher.launch(new Intent(this, CategoriesActivity.class));
     }
 
     @Override
-    public void onInvoiceClick(CreditRecord credit) {
-        if (credit.hasInvoice()) {
-            openImageViewer(credit.getInvoiceImagePath());
-        }
+    public void launchBackup() {
+        backupLauncher.launch(new Intent(this, BackupActivity.class));
     }
 
     @Override
-    public void onTogglePaid(CreditRecord credit) {
-        boolean newPaidState = !credit.isPaid();
-        databaseHelper.setCreditPaid(credit.getId(), newPaidState);
-        if (newPaidState) {
-            CreditReminderHelper.cancelReminder(this, credit.getId());
-        } else if (credit.getDueDateMillis() > 0) {
-            CreditReminderHelper.scheduleReminder(this, credit);
-        }
-        refreshCreditData();
-        refreshNotificationBadge();
+    public void launchBackupHistory() {
+        startActivity(new Intent(this, BackupHistoryActivity.class));
     }
 
     @Override
-    public void onCreditFavoriteToggle(CreditRecord credit) {
-        boolean newState = !credit.isFavorite();
-        credit.setFavorite(newState);
-        databaseHelper.setCreditFavorite(credit.getId(), newState);
-        creditAdapter.notifyDataSetChanged();
-        Toast.makeText(this, newState ? R.string.added_to_favorites : R.string.removed_from_favorites, Toast.LENGTH_SHORT).show();
-        refreshCreditList();
-    }
-
-    @Override
-    public void onEditCredit(CreditRecord credit) {
-        onCreditClick(credit);
-    }
-
-    @Override
-    public void onDeleteCredit(CreditRecord credit) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.confirm_delete_title)
-                .setMessage(getString(R.string.confirm_delete_credit, credit.getPersonName()))
-                .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    databaseHelper.deleteCredit(credit.getId());
-                    CreditReminderHelper.cancelReminder(this, credit.getId());
-                    refreshCreditData();
-                    refreshNotificationBadge();
-                    Toast.makeText(this, R.string.credit_deleted_success, Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
-    }
-
-    // ==============================================================
-    // Dedicated Invoice Callbacks
-    // ==============================================================
-
-    @Override
-    public void onInvoiceClick(Invoice invoice) {
-        Intent intent = new Intent(this, InvoiceViewerActivity.class);
-        intent.putExtra(InvoiceViewerActivity.EXTRA_INVOICE_ID, invoice.getId());
-        addInvoiceLauncher.launch(intent);
-    }
-
-    @Override
-    public void onInvoiceLongClick(Invoice invoice) {
-        Intent intent = new Intent(this, AddInvoiceActivity.class);
-        intent.putExtra(AddInvoiceActivity.EXTRA_INVOICE_ID, invoice.getId());
-        addInvoiceLauncher.launch(intent);
-    }
-
-    @Override
-    public void onInvoiceFavoriteToggle(Invoice invoice) {
-        boolean newState = !invoice.isFavorite();
-        invoice.setFavorite(newState);
-        databaseHelper.setInvoiceFavorite(invoice.getId(), newState);
-        invoiceAdapter.notifyDataSetChanged();
-        Toast.makeText(this, newState ? R.string.added_to_favorites : R.string.removed_from_favorites, Toast.LENGTH_SHORT).show();
-    }
-
-    private void openImageViewer(String imagePath) {
-        if (imagePath == null || imagePath.isEmpty()) return;
-        Intent intent = new Intent(this, ImageViewerActivity.class);
-        ArrayList<String> paths = new ArrayList<>();
-        paths.add(imagePath);
-        intent.putStringArrayListExtra(ImageViewerActivity.EXTRA_IMAGE_PATHS, paths);
-        intent.putExtra(ImageViewerActivity.EXTRA_INITIAL_POSITION, 0);
-        startActivity(intent);
+    public void launchSettings() {
+        settingsLauncher.launch(new Intent(this, SettingsActivity.class));
     }
 }

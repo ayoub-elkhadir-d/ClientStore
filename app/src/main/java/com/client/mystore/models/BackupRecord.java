@@ -16,6 +16,9 @@ public class BackupRecord {
     private String createdAt;
     private String driveFileId;
     private boolean isCloud;
+    private String status = "COMPLETED";
+    private String appVersion = "";
+    private boolean isLegacy = false;
 
     public BackupRecord() {
     }
@@ -98,6 +101,30 @@ public class BackupRecord {
 
     public void setCloud(boolean cloud) {
         isCloud = cloud;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getAppVersion() {
+        return appVersion;
+    }
+
+    public void setAppVersion(String appVersion) {
+        this.appVersion = appVersion;
+    }
+
+    public boolean isLegacy() {
+        return isLegacy;
+    }
+
+    public void setLegacy(boolean legacy) {
+        isLegacy = legacy;
     }
 
     public String getFormattedSize() {

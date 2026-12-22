@@ -8,6 +8,16 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+    </queries>
 
     <application
         android:name=".MyStoreApp"
@@ -136,6 +146,111 @@
             android:exported="false"
             android:theme="@style/Theme.Drogri" />
 
+        <!-- On-Device Barcode Scanner Activity -->
+        <activity
+            android:name=".BarcodeScannerActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Add / Edit Supplier Activity -->
+        <activity
+            android:name=".AddSupplierActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Supplier Details & Ledger Activity -->
+        <activity
+            android:name=".SupplierDetailsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Customer Financial Profile & History Activity -->
+        <activity
+            android:name=".CustomerDetailsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Record Supplier Payment Activity -->
+        <activity
+            android:name=".RecordSupplierPaymentActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Add Stock Purchase from Supplier Activity -->
+        <activity
+            android:name=".AddStockPurchaseActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Create Sales Invoice / Quick POS Activity -->
+        <activity
+            android:name=".CreateSalesInvoiceActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <activity
+            android:name=".InvoicePreviewActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".InvoiceTemplateSelectionActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".StoreProfileActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".TaxInvoicePlaceholderActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".CreateTaxInvoiceActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".TaxInvoicesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".TaxInvoiceDetailsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".InvoiceDesignEditorActivity"
+            android:exported="false" />
+
+        <!-- Sales Invoice Detail / Bon de Commande Activity -->
+        <activity
+            android:name=".SalesInvoiceDetailsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Store Profile & Invoice Legal Settings Activity -->
+        <activity
+            android:name=".InvoiceSettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Saved Invoice Templates Activity -->
+        <activity
+            android:name=".SavedTemplatesActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Custom A4 Invoice Template Designer (S-13) -->
+        <activity
+            android:name=".InvoiceDesignerActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Full A4 Invoice Preview (S-14) -->
+        <activity
+            android:name=".InvoiceFullPreviewActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Receiver for Credit Due Date Reminders -->
         <receiver
             android:name=".utils.CreditReminderReceiver"
@@ -146,6 +261,25 @@
                 <action android:name="com.client.mystore.ACTION_CREDIT_REMINDER" />
             </intent-filter>
         </receiver>
+
+        <activity
+            android:name=".poster.ui.BackgroundBrowserActivity"
+            android:exported="false" />
+        <activity
+            android:name=".poster.ui.ProductCutoutActivity"
+            android:exported="false" />
+        <activity
+            android:name=".poster.ui.PosterWizardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".poster.ui.PosterTemplateGalleryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".poster.ui.PosterEditorActivity"
+            android:exported="false" />
+        <activity
+            android:name=".poster.ui.PosterExportActivity"
+            android:exported="false" />
 
     </application>
 

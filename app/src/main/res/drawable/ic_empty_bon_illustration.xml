@@ -1,0 +1,45 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="148dp"
+    android:height="128dp"
+    android:viewportWidth="148"
+    android:viewportHeight="128">
+    <!-- Soft Theme Organic Background Blob -->
+    <path
+        android:fillColor="?attr/themePrimarySoft"
+        android:pathData="M34,30 C54,12 98,12 116,32 C134,52 130,92 108,106 C86,120 44,116 28,94 C12,72 14,48 34,30 Z" />
+    <!-- Ground Shadow -->
+    <path
+        android:fillColor="?attr/themePrimaryLight"
+        android:pathData="M24,106 L124,106 C126,106 126,110 124,110 L24,110 C22,110 22,106 24,106 Z" />
+    <!-- Back Receipt Card -->
+    <path
+        android:fillColor="?attr/themeSecondaryAccent"
+        android:pathData="M44,30 L96,30 C99,30 101,32 101,35 L101,94 L44,94 Z" />
+    <!-- Main Payment Receipt Sheet -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:strokeColor="?attr/themePrimary"
+        android:pathData="M50,24 L98,24 C101,24 103,26 103,29 L103,96 L96,91 L89,96 L82,91 L75,96 L68,91 L61,96 L54,91 L50,94 Z" />
+    <!-- Receipt Lines -->
+    <path
+        android:fillColor="?attr/themeSecondaryAccent"
+        android:pathData="M60,38 L92,38 C93,38 94,39 94,40 C94,41 93,42 92,42 L60,42 C59,42 58,41 58,40 C58,39 59,38 60,38 Z" />
+    <path
+        android:fillColor="?attr/themePrimaryLight"
+        android:pathData="M60,50 L86,50 C87,50 88,51 88,52 C88,53 87,54 86,54 L60,54 C59,54 58,53 58,52 C58,51 59,50 60,50 Z" />
+    <path
+        android:fillColor="?attr/themePrimaryLight"
+        android:pathData="M60,62 L80,62 C81,62 82,63 82,64 C82,65 81,66 80,66 L60,66 C59,66 58,65 58,64 C58,63 59,62 60,62 Z" />
+    <!-- Theme Check Badge -->
+    <path
+        android:fillColor="?attr/themePrimaryDark"
+        android:pathData="M96,68 C104,68 110,74 110,82 C110,90 104,96 96,96 C88,96 82,90 82,82 C82,74 88,68 96,68 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M94,86 L89,81 L91,79 L94,82 L101,75 L103,77 Z" />
+    <!-- Accent Spark Lines -->
+    <path
+        android:fillColor="?attr/themePrimary"
+        android:pathData="M26,40 L36,44 L35,47 L25,43 Z M30,51 L37,52 L37,55 L30,54 Z M116,44 L125,40 L126,43 L117,47 Z M118,54 L126,55 L126,58 L118,57 Z" />
+</vector>

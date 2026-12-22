@@ -119,6 +119,7 @@ public class AppLaunchCoordinator {
 
     // Strictly in-memory flag confirming BOTH auth and update gates passed in the current process
     private volatile boolean launchGatePassed = false;
+    private volatile boolean offlineModeActive = false;
 
     // Foreground/background lifecycle tracking
     private boolean lifecycleRegistered = false;
@@ -176,7 +177,17 @@ public class AppLaunchCoordinator {
 
     public void resetLaunchGate() {
         launchGatePassed = false;
+        offlineModeActive = false;
         authManager.resetInMemoryAuthorization();
+    }
+
+    /**
+     * Allows entering and displaying the app when no internet connection is available.
+     */
+    public void enterOfflineMode() {
+        offlineModeActive = true;
+        authManager.grantOfflineSessionAccess();
+        launchGatePassed = true;
     }
 
     /**
@@ -334,6 +345,18 @@ public class AppLaunchCoordinator {
      */
     void performBackgroundReturnVerification() {
         updateManager.reconcileInstalledVersionOnLaunch();
+
+        if (offlineModeActive) {
+            if (updateManager.isMandatoryUpdatePending()) {
+                launchGatePassed = false;
+                updateManager.checkForUpdates(updateResult -> {
+                    if (updateResult.isUpdateRequired()) {
+                        navigationBlocker.blockToMandatoryUpdate(updateResult);
+                    }
+                });
+            }
+            return;
+        }
 
         if (!authManager.hasStoredSession()) {
             launchGatePassed = false;

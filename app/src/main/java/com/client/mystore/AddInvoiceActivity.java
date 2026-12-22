@@ -172,25 +172,21 @@ public class AddInvoiceActivity extends BaseActivity {
     }
 
     private void showCreateInvoiceCategoryDialog() {
-        final EditText input = new EditText(this);
-        input.setHint("اسم القسم الجديد (خاص بالفواتير)");
-        input.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
-        input.setSingleLine(true);
-        FrameLayout container = new FrameLayout(this);
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        int margin = (int) (20 * getResources().getDisplayMetrics().density);
-        params.leftMargin = margin;
-        params.rightMargin = margin;
-        input.setLayoutParams(params);
-        container.addView(input);
+        com.client.mystore.utils.FormInputDecorator.LabeledInput field =
+                com.client.mystore.utils.FormInputDecorator.createLabeledInput(
+                        this,
+                        R.drawable.ic_category,
+                        "اسم القسم الجديد",
+                        "اسم القسم الجديد (خاص بالفواتير)",
+                        android.text.InputType.TYPE_CLASS_TEXT);
+        field.editText.setSingleLine(true);
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle("إضافة قسم فواتير جديد")
                 .setMessage("سيتم حفظ هذا القسم لاستخدامه في الفواتير")
-                .setView(container)
+                .setView(field.container)
                 .setPositiveButton("إضافة وحفظ", (dialog, which) -> {
-                    String catName = input.getText().toString().trim();
+                    String catName = field.editText.getText().toString().trim();
                     if (!catName.isEmpty()) {
                         databaseHelper.insertInvoiceCategory(catName);
                         refreshCategoryList();

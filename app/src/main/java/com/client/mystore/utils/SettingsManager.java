@@ -27,6 +27,13 @@ public class SettingsManager {
     public static final String KEY_SHOW_CATEGORY = "show_card_category";
     public static final String KEY_SHOW_COLOR = "show_card_color";
     public static final String KEY_SHOW_SIZE = "show_card_size";
+    public static final String KEY_SHOW_STOCK_QTY = "show_card_stock_qty";
+    public static final String KEY_SHOW_BARCODE = "show_card_barcode";
+    public static final String KEY_SHOW_QR_CODE = "show_card_qr_code";
+    public static final String KEY_SHOW_FAVORITE = "show_card_favorite";
+    public static final String KEY_SHOW_STOCK_STATUS = "show_card_stock_status";
+    public static final String KEY_SHOW_MOST_SOLD = "show_card_most_sold";
+    public static final String KEY_SHOW_DESCRIPTION = "show_card_description";
 
     // Currency
     public static final String KEY_CURRENCY_SYMBOL = "currency_symbol";
@@ -58,6 +65,7 @@ public class SettingsManager {
     // General
     public static final String KEY_CONFIRM_DELETE = "confirm_on_delete";
     public static final String KEY_DEFAULT_SORT = "default_sort"; // "newest", "price_asc", "price_desc", "name_asc"
+    public static final String KEY_LANGUAGE_CODE = "app_language_code"; // "ar", "fr", "en"
 
     private SettingsManager(Context context) {
         this.prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
@@ -88,6 +96,48 @@ public class SettingsManager {
 
     public void setSelectedThemeIndex(int index) {
         prefs.edit().putInt(KEY_SELECTED_THEME_INDEX, index).apply();
+    }
+
+    public String getSelectedThemeId() {
+        String stored = prefs.getString("selected_theme_id", null);
+        if (stored != null && !stored.trim().isEmpty()) {
+            return ThemeManager.normalizeThemeId(stored);
+        }
+        int legacyIdx = prefs.getInt(KEY_SELECTED_THEME_INDEX, 0);
+        if (legacyIdx == 1 || legacyIdx == 9) return ThemeManager.THEME_EMERALD_GREEN;
+        if (legacyIdx == 2) return ThemeManager.THEME_ROYAL_VIOLET;
+        return ThemeManager.THEME_OCEAN_BLUE;
+    }
+
+    public void setSelectedThemeId(String themeId) {
+        String normalized = ThemeManager.normalizeThemeId(themeId);
+        int idx = ThemeManager.getThemeById(normalized).id;
+        prefs.edit()
+                .putString("selected_theme_id", normalized)
+                .putInt(KEY_SELECTED_THEME_INDEX, idx)
+                .commit();
+    }
+
+    public String getAppearanceMode() {
+        String stored = prefs.getString("appearance_mode", null);
+        if (stored != null && !stored.trim().isEmpty()) {
+            return ThemeManager.normalizeAppearanceMode(stored);
+        }
+        int legacyMode = prefs.getInt(KEY_THEME_MODE, 0);
+        if (legacyMode == 1) return ThemeManager.APPEARANCE_DARK;
+        if (legacyMode == 2) return ThemeManager.APPEARANCE_SYSTEM;
+        return ThemeManager.APPEARANCE_LIGHT;
+    }
+
+    public void setAppearanceMode(String mode) {
+        String normalized = ThemeManager.normalizeAppearanceMode(mode);
+        int legacyMode = ThemeManager.APPEARANCE_DARK.equals(normalized) ? 1
+                : (ThemeManager.APPEARANCE_SYSTEM.equals(normalized) ? 2 : 0);
+        prefs.edit()
+                .putString("appearance_mode", normalized)
+                .putInt(KEY_THEME_MODE, legacyMode)
+                .commit();
+        applyTheme(legacyMode);
     }
 
     public static void applyTheme(int mode) {
@@ -123,6 +173,14 @@ public class SettingsManager {
 
     public void setShowCardImage(boolean show) {
         prefs.edit().putBoolean(KEY_SHOW_IMAGE, show).apply();
+    }
+
+    public boolean showCardName() {
+        return prefs.getBoolean(KEY_SHOW_NAME, true);
+    }
+
+    public void setShowCardName(boolean show) {
+        prefs.edit().putBoolean(KEY_SHOW_NAME, show).apply();
     }
 
     public boolean showCardSellingPrice() {
@@ -163,6 +221,100 @@ public class SettingsManager {
 
     public void setShowCardSize(boolean show) {
         prefs.edit().putBoolean(KEY_SHOW_SIZE, show).apply();
+    }
+
+    public boolean showCardStockQty() {
+        return prefs.getBoolean(KEY_SHOW_STOCK_QTY, true);
+    }
+
+    public void setShowCardStockQty(boolean show) {
+        prefs.edit().putBoolean(KEY_SHOW_STOCK_QTY, show).apply();
+    }
+
+    public boolean showCardBarcode() {
+        return prefs.getBoolean(KEY_SHOW_BARCODE, false);
+    }
+
+    public void setShowCardBarcode(boolean show) {
+        prefs.edit().putBoolean(KEY_SHOW_BARCODE, show).apply();
+    }
+
+    public boolean showCardQrCode() {
+        return prefs.getBoolean(KEY_SHOW_QR_CODE, false);
+    }
+
+    public void setShowCardQrCode(boolean show) {
+        prefs.edit().putBoolean(KEY_SHOW_QR_CODE, show).apply();
+    }
+
+    public boolean showCardFavorite() {
+        return prefs.getBoolean(KEY_SHOW_FAVORITE, true);
+    }
+
+    public void setShowCardFavorite(boolean show) {
+        prefs.edit().putBoolean(KEY_SHOW_FAVORITE, show).apply();
+    }
+
+    public boolean showCardStockStatus() {
+        return prefs.getBoolean(KEY_SHOW_STOCK_STATUS, true);
+    }
+
+    public void setShowCardStockStatus(boolean show) {
+        prefs.edit().putBoolean(KEY_SHOW_STOCK_STATUS, show).apply();
+    }
+
+    public boolean showCardMostSold() {
+        return prefs.getBoolean(KEY_SHOW_MOST_SOLD, true);
+    }
+
+    public void setShowCardMostSold(boolean show) {
+        prefs.edit().putBoolean(KEY_SHOW_MOST_SOLD, show).apply();
+    }
+
+    public boolean showCardDescription() {
+        return prefs.getBoolean(KEY_SHOW_DESCRIPTION, false);
+    }
+
+    public void setShowCardDescription(boolean show) {
+        prefs.edit().putBoolean(KEY_SHOW_DESCRIPTION, show).apply();
+    }
+
+    public void applyAllCardFields(boolean enabled) {
+        prefs.edit()
+                .putBoolean(KEY_SHOW_IMAGE, enabled)
+                .putBoolean(KEY_SHOW_NAME, enabled)
+                .putBoolean(KEY_SHOW_CATEGORY, enabled)
+                .putBoolean(KEY_SHOW_SELLING_PRICE, enabled)
+                .putBoolean(KEY_SHOW_PURCHASE_PRICE, enabled)
+                .putBoolean(KEY_SHOW_STOCK_QTY, enabled)
+                .putBoolean(KEY_SHOW_BARCODE, enabled)
+                .putBoolean(KEY_SHOW_QR_CODE, enabled)
+                .putBoolean(KEY_SHOW_FAVORITE, enabled)
+                .putBoolean(KEY_SHOW_STOCK_STATUS, enabled)
+                .putBoolean(KEY_SHOW_MOST_SOLD, enabled)
+                .putBoolean(KEY_SHOW_COLOR, enabled)
+                .putBoolean(KEY_SHOW_SIZE, enabled)
+                .putBoolean(KEY_SHOW_DESCRIPTION, enabled)
+                .apply();
+    }
+
+    public void restoreDefaultCardFields() {
+        prefs.edit()
+                .putBoolean(KEY_SHOW_IMAGE, true)
+                .putBoolean(KEY_SHOW_NAME, true)
+                .putBoolean(KEY_SHOW_CATEGORY, true)
+                .putBoolean(KEY_SHOW_SELLING_PRICE, true)
+                .putBoolean(KEY_SHOW_PURCHASE_PRICE, false)
+                .putBoolean(KEY_SHOW_STOCK_QTY, true)
+                .putBoolean(KEY_SHOW_BARCODE, false)
+                .putBoolean(KEY_SHOW_QR_CODE, false)
+                .putBoolean(KEY_SHOW_FAVORITE, true)
+                .putBoolean(KEY_SHOW_STOCK_STATUS, true)
+                .putBoolean(KEY_SHOW_MOST_SOLD, true)
+                .putBoolean(KEY_SHOW_COLOR, true)
+                .putBoolean(KEY_SHOW_SIZE, false)
+                .putBoolean(KEY_SHOW_DESCRIPTION, false)
+                .apply();
     }
 
     // Currency
@@ -371,5 +523,45 @@ public class SettingsManager {
 
     public void setDefaultSort(String sort) {
         prefs.edit().putString(KEY_DEFAULT_SORT, sort).apply();
+    }
+
+    public String getLanguageCode() {
+        return prefs.getString(KEY_LANGUAGE_CODE, LocaleManager.DEFAULT_LANG);
+    }
+
+    public void setLanguageCode(String code) {
+        prefs.edit().putString(KEY_LANGUAGE_CODE, LocaleManager.normalizeLanguageCode(code)).commit();
+    }
+
+    public boolean isProductsGridMode() {
+        return prefs.getBoolean("products_grid_mode", true);
+    }
+
+    public void setProductsGridMode(boolean gridMode) {
+        prefs.edit().putBoolean("products_grid_mode", gridMode).apply();
+    }
+
+    public int getProductsViewMode() {
+        int mode = prefs.getInt("products_view_mode_int", isProductsGridMode() ? 0 : 1);
+        if (mode == 3) mode = 2; // Legacy list-paged maps to grid-paged
+        return (mode >= 0 && mode <= 2) ? mode : 0;
+    }
+
+    public void setProductsViewMode(int mode) {
+        int normalized = (mode >= 0 && mode <= 2) ? mode : 0;
+        prefs.edit()
+                .putInt("products_view_mode_int", normalized)
+                .putBoolean("products_grid_mode", normalized == 0 || normalized == 2)
+                .apply();
+    }
+
+    public int getProductsPerRow() {
+        int count = prefs.getInt("products_per_row", 2);
+        return Math.max(2, Math.min(4, count));
+    }
+
+    public void setProductsPerRow(int perRow) {
+        int clamped = Math.max(2, Math.min(4, perRow));
+        prefs.edit().putInt("products_per_row", clamped).apply();
     }
 }

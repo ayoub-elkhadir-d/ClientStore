@@ -143,7 +143,7 @@ public class InvoiceAdapter extends RecyclerView.Adapter<InvoiceAdapter.InvoiceV
             if (invoice.hasAmount()) {
                 tvAmount.setText(invoice.getFormattedAmount());
             } else {
-                tvAmount.setText("غير محدد");
+                tvAmount.setText(R.string.price_not_specified);
             }
 
             String date = invoice.getInvoiceDate();

@@ -1,46 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/stitch_surface"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- Top App Bar (Prominent Header Design) -->
-    <LinearLayout
+    <!-- Shared Global Blue Wavy Header -->
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/header_bg"
-        android:elevation="2dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="12dp">
+        android:layout_height="78dp">
 
-        <ImageButton
-            android:id="@+id/btn_back"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cancel"
-            android:src="@drawable/ic_arrow_back"
-            app:tint="@color/header_icon" />
+        <com.client.mystore.views.WavyHeaderBackgroundView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:text="@string/backup_dashboard_title"
-            android:textColor="@color/header_text"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp">
+
+            <ImageButton
+                android:id="@+id/btn_back"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cancel"
+                android:src="@drawable/ic_arrow_back"
+                app:tint="@color/header_icon" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/iv_backup_header_logo"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="10dp"
+                android:background="#26FFFFFF"
+                android:contentDescription="@string/app_name"
+                android:padding="7dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_store"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.AppLogo"
+                app:tint="@color/header_icon" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/backup_dashboard_title"
+                android:textColor="@color/header_text"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </FrameLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -48,25 +66,24 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingStart="16dp"
+        android:paddingHorizontal="16dp"
         android:paddingTop="16dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="48dp">
+        android:paddingBottom="32dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Card 1: Local Backup Status -->
+            <!-- Card 1: Google Drive Cloud & Sync Status -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
-                app:cardBackgroundColor="@color/surface"
+                android:layout_marginBottom="12dp"
+                app:cardBackgroundColor="@color/stitch_surface_container_lowest"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="1dp"
-                app:strokeColor="@color/card_stroke"
+                app:cardElevation="2dp"
+                app:strokeColor="@color/stitch_outline_variant"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -90,138 +107,58 @@
                                 android:layout_width="22dp"
                                 android:layout_height="22dp"
                                 android:layout_gravity="center"
-                                android:src="@drawable/ic_backup"
                                 android:contentDescription="@null"
-                                app:tint="?attr/colorPrimary" />
+                                android:src="@drawable/ic_google_logo" />
                         </FrameLayout>
 
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginHorizontal="12dp"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/local_backup_section"
-                                android:textColor="?attr/colorPrimary"
+                                android:text="@string/cloud_backup_section"
+                                android:textColor="@color/stitch_on_surface"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
 
                             <TextView
-                                android:id="@+id/tv_local_status"
+                                android:id="@+id/tv_google_account_status"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="@string/local_backup_present"
-                                android:textColor="@color/accent_green"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="@string/not_connected"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp" />
                         </LinearLayout>
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="12dp"
-                        android:background="@color/divider" />
-
-                    <!-- Last local backup date -->
-                    <TextView
-                        android:id="@+id/tv_last_local_backup"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        tools:text="آخر نسخة محلية: 2026-11-21 22:30" />
-
-                    <!-- Local backup stats: size, products, images -->
-                    <TextView
-                        android:id="@+id/tv_local_details"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        tools:text="الحجم: 31 KB • المنتجات: 5 • الصور: 8" />
-
-                    <!-- Unsynced changes counter -->
-                    <TextView
-                        android:id="@+id/tv_unsynced_counter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        tools:text="تغييرات غير متزامنة: 0" />
-
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Card 2: Google Drive Cloud Backup Status -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
-                app:cardBackgroundColor="@color/surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="1dp"
-                app:strokeColor="@color/card_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/cloud_backup_section"
-                            android:textColor="?attr/colorPrimary"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_google_auth"
                             style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:backgroundTint="?attr/colorPrimaryContainer"
+                            android:layout_height="38dp"
+                            android:backgroundTint="?attr/themeButtonSecondaryBackground"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
                             android:text="@string/connect_google"
-                            android:textColor="?attr/colorPrimary"
+                            android:textColor="?attr/themePrimary"
                             android:textSize="12sp"
-                            app:cornerRadius="12dp" />
+                            android:textStyle="bold"
+                            app:cornerRadius="10dp" />
                     </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tv_google_account_status"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="@string/not_connected"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginBottom="10dp"
+                        android:layout_marginVertical="12dp"
                         android:background="@color/divider" />
 
-                    <!-- Cloud Sync Status Indicator -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -240,45 +177,39 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_status_pill_neutral"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="3dp"
                             android:text="@string/cloud_status_not_synced"
                             android:textColor="@color/text_secondary"
-                            android:textSize="13sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Last cloud backup date -->
                     <TextView
                         android:id="@+id/tv_last_cloud_backup"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/text_primary"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/stitch_on_surface"
                         android:textSize="13sp"
-                        tools:text="آخر نسخة سحابية: 2026-11-21 21:00" />
+                        tools:text="آخر نسخة سحابية: 2026-12-20 21:00" />
 
-                    <!-- Last cloud backup file info -->
                     <TextView
                         android:id="@+id/tv_cloud_file_info"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="3dp"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
-                        android:visibility="gone"
-                        tools:text="الملف: MyStore_Backup_xxx.zip • الحجم: 31 KB" />
+                        android:visibility="gone" />
 
-                    <!-- Last cloud backup file ID -->
                     <TextView
                         android:id="@+id/tv_cloud_file_id"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textColor="@color/text_tertiary"
-                        android:textSize="11sp"
-                        android:visibility="gone"
-                        tools:text="معرف الملف: 1A2B3C..." />
+                        android:visibility="gone" />
 
-                    <!-- Threshold progress counter -->
                     <TextView
                         android:id="@+id/tv_products_counter"
                         android:layout_width="wrap_content"
@@ -288,7 +219,6 @@
                         android:textSize="12sp"
                         tools:text="منتجات مضافة منذ آخر نسخة: 0 / 10" />
 
-                    <!-- Error message box -->
                     <TextView
                         android:id="@+id/tv_cloud_error"
                         android:layout_width="match_parent"
@@ -299,21 +229,19 @@
                         android:padding="10dp"
                         android:textColor="@color/danger"
                         android:textSize="12sp"
-                        android:visibility="gone"
-                        tools:text="خطأ في الرفع: Google Drive API غير مفعلة" />
-
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Card 3: Action Buttons -->
+            <!-- Card 2: Local Backup Status -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
-                app:cardBackgroundColor="@color/surface"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/stitch_surface_container_lowest"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp"
-                app:strokeColor="@color/card_stroke"
+                app:strokeColor="@color/stitch_outline_variant"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -322,68 +250,166 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <!-- Button 1: Backup Now -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_badge_primary">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_backup"
+                                app:tint="@color/stitch_primary" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/local_backup_section"
+                                android:textColor="@color/stitch_on_surface"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tv_local_status"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/local_backup_absent"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_last_local_backup"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:textColor="@color/stitch_on_surface"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tv_local_details"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tv_unsynced_counter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Card 3: Actions -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/stitch_surface_container_lowest"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
+                app:strokeColor="@color/stitch_outline_variant"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <!-- Primary Action: Create Backup -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_backup_now"
                         android:layout_width="match_parent"
-                        android:layout_height="52dp"
-                        android:backgroundTint="?attr/colorPrimary"
+                        android:layout_height="50dp"
+                        android:background="@drawable/bg_btn_gradient_blue"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:text="@string/backup_now"
                         android:textColor="@color/white"
                         android:textSize="15sp"
                         android:textStyle="bold"
+                        app:backgroundTint="@null"
                         app:cornerRadius="12dp"
                         app:icon="@drawable/ic_backup"
                         app:iconGravity="textStart"
                         app:iconTint="@color/white" />
 
-                    <!-- Button 2: View History & Deleted Products -->
+                    <!-- Secondary Row: Restore Cloud & Restore Local -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_restore_drive"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="46dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:text="@string/restore_drive"
+                            android:textColor="@color/stitch_primary"
+                            android:textSize="12.5sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/stitch_primary" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_restore_local"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="46dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:text="@string/restore_local"
+                            android:textColor="@color/stitch_on_surface"
+                            android:textSize="12.5sp"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/stitch_outline_variant" />
+                    </LinearLayout>
+
+                    <!-- History Button -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_view_history"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="match_parent"
-                        android:layout_height="52dp"
+                        android:layout_height="44dp"
                         android:layout_marginTop="10dp"
-                        android:backgroundTint="@color/surface_variant"
+                        android:backgroundTint="@color/surface_elevated"
                         android:text="@string/backup_history"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14sp"
+                        android:textColor="@color/stitch_on_surface"
+                        android:textSize="13.5sp"
                         android:textStyle="bold"
                         app:cornerRadius="12dp"
-                        app:icon="@drawable/ic_restore"
+                        app:icon="@drawable/ic_history"
                         app:iconGravity="textStart"
-                        app:iconTint="@color/text_primary" />
-
-                    <!-- Button 3: Restore Local Backup -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_restore_local"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginTop="10dp"
-                        android:text="@string/restore_local"
-                        android:textColor="?attr/colorPrimary"
-                        android:textSize="14sp"
-                        app:cornerRadius="12dp"
-                        app:strokeColor="?attr/colorPrimary" />
-
-                    <!-- Button 4: Restore From Drive -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_restore_drive"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginTop="10dp"
-                        android:text="@string/restore_drive"
-                        android:textColor="@color/accent_green_dark"
-                        android:textSize="14sp"
-                        app:cornerRadius="12dp"
-                        app:strokeColor="@color/accent_green" />
-
+                        app:iconTint="@color/stitch_on_surface" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
 </LinearLayout>

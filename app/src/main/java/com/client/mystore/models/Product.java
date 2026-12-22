@@ -41,6 +41,33 @@ public class Product {
     private boolean isFavorite = false;
     private String description;
 
+    // Extended Stitch v7 fields (all optional for backward compatibility)
+    public static final String STOCK_AVAILABLE = "AVAILABLE";
+    public static final String STOCK_LOW = "LOW";
+    public static final String STOCK_OUT = "OUT";
+
+    private String barcode;
+    private String sku;
+    private String brand;
+    private String unit;
+    private int stockQuantity;
+    private int minStockAlert;
+    private Long supplierId;
+    private String supplierName;
+    private double wholesalePrice;
+    private double installmentPrice;
+    private double minSellPrice;
+    private double tvaRate;
+    private double defaultDiscount;
+    private String storageLocation;
+    private String expiryDate;
+    private String lotNumber;
+    private String originCountry;
+    private String material;
+    private boolean availableInPos = true;
+    private boolean returnable = true;
+    private boolean expiryAlertEnabled = false;
+
     public String getDescription() {
         return description != null ? description : "";
     }
@@ -390,5 +417,83 @@ public class Product {
         } else {
             return String.format(Locale.US, "%.2f", val);
         }
+    }
+
+    // Extended Stitch v7 getters/setters
+    public String getBarcode() { return barcode != null ? barcode : ""; }
+    public void setBarcode(String barcode) { this.barcode = barcode; }
+
+    public String getSku() { return sku != null ? sku : ""; }
+    public void setSku(String sku) { this.sku = sku; }
+
+    public String getBrand() { return brand != null ? brand : ""; }
+    public void setBrand(String brand) { this.brand = brand; }
+
+    public String getUnit() { return unit != null ? unit : ""; }
+    public void setUnit(String unit) { this.unit = unit; }
+
+    public int getStockQuantity() { return stockQuantity; }
+    public void setStockQuantity(int stockQuantity) { this.stockQuantity = Math.max(0, stockQuantity); }
+
+    public int getMinStockAlert() { return minStockAlert; }
+    public void setMinStockAlert(int minStockAlert) { this.minStockAlert = Math.max(0, minStockAlert); }
+
+    public Long getSupplierId() { return supplierId; }
+    public void setSupplierId(Long supplierId) { this.supplierId = supplierId; }
+
+    public String getSupplierName() { return supplierName != null ? supplierName : ""; }
+    public void setSupplierName(String supplierName) { this.supplierName = supplierName; }
+
+    public double getWholesalePrice() { return wholesalePrice; }
+    public void setWholesalePrice(double wholesalePrice) { this.wholesalePrice = wholesalePrice; }
+
+    public double getInstallmentPrice() { return installmentPrice; }
+    public void setInstallmentPrice(double installmentPrice) { this.installmentPrice = installmentPrice; }
+
+    public double getMinSellPrice() { return minSellPrice; }
+    public void setMinSellPrice(double minSellPrice) { this.minSellPrice = minSellPrice; }
+
+    public double getTvaRate() { return tvaRate; }
+    public void setTvaRate(double tvaRate) { this.tvaRate = tvaRate; }
+
+    public double getDefaultDiscount() { return defaultDiscount; }
+    public void setDefaultDiscount(double defaultDiscount) { this.defaultDiscount = defaultDiscount; }
+
+    public String getStorageLocation() { return storageLocation != null ? storageLocation : ""; }
+    public void setStorageLocation(String storageLocation) { this.storageLocation = storageLocation; }
+
+    public String getExpiryDate() { return expiryDate != null ? expiryDate : ""; }
+    public void setExpiryDate(String expiryDate) { this.expiryDate = expiryDate; }
+
+    public String getLotNumber() { return lotNumber != null ? lotNumber : ""; }
+    public void setLotNumber(String lotNumber) { this.lotNumber = lotNumber; }
+
+    public String getOriginCountry() { return originCountry != null ? originCountry : ""; }
+    public void setOriginCountry(String originCountry) { this.originCountry = originCountry; }
+
+    public String getMaterial() { return material != null ? material : ""; }
+    public void setMaterial(String material) { this.material = material; }
+
+    public boolean isAvailableInPos() { return availableInPos; }
+    public void setAvailableInPos(boolean availableInPos) { this.availableInPos = availableInPos; }
+
+    public boolean isReturnable() { return returnable; }
+    public void setReturnable(boolean returnable) { this.returnable = returnable; }
+
+    public boolean isExpiryAlertEnabled() { return expiryAlertEnabled; }
+    public void setExpiryAlertEnabled(boolean expiryAlertEnabled) { this.expiryAlertEnabled = expiryAlertEnabled; }
+
+    public boolean isOutOfStock() {
+        return stockQuantity <= 0;
+    }
+
+    public boolean isLowStock() {
+        return stockQuantity > 0 && minStockAlert > 0 && stockQuantity <= minStockAlert;
+    }
+
+    public String getStockStatus() {
+        if (isOutOfStock()) return STOCK_OUT;
+        if (isLowStock()) return STOCK_LOW;
+        return STOCK_AVAILABLE;
     }
 }

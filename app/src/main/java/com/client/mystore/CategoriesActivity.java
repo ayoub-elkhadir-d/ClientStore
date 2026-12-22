@@ -167,14 +167,16 @@ public class CategoriesActivity extends BaseActivity implements CategoryManageAd
             return;
         }
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.confirm_delete_category_title)
-                .setMessage("هل أنت متأكد من رغبتك في حذف قسم \"" + category.getName() + "\"؟")
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    AuthHelper.authenticate(CategoriesActivity.this, getString(R.string.confirm_password_dialog_msg), () -> performDeleteCategory(category));
-                })
-                .show();
+        com.client.mystore.utils.ConfirmationDialogHelper.showDestructive(
+                this,
+                getString(R.string.confirm_delete_category_title),
+                getString(R.string.confirm_delete_category_msg),
+                category.getName(),
+                getString(R.string.delete),
+                () -> AuthHelper.authenticate(
+                        CategoriesActivity.this,
+                        getString(R.string.confirm_password_dialog_msg),
+                        () -> performDeleteCategory(category)));
     }
 
     private void performDeleteCategory(Category category) {

@@ -1,15 +1,88 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Base.Theme.Drogri" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Brand Colors in Dark Mode -->
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorAccent">?attr/colorPrimary</item>
-        <item name="colorControlActivated">?attr/colorPrimary</item>
-        <item name="colorPrimaryVariant">@color/primary_variant</item>
-        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimary">?attr/themePrimary</item>
+        <item name="colorAccent">?attr/themePrimary</item>
+        <item name="colorControlActivated">?attr/themePrimary</item>
+        <item name="colorPrimaryVariant">?attr/themePrimaryDark</item>
+        <item name="colorOnPrimary">?attr/themeOnPrimary</item>
         <item name="colorSecondary">@color/accent_green</item>
         <item name="colorOnSecondary">@color/white</item>
 
-        <!-- Neutral Backgrounds & Surfaces in Dark Mode (Pure Black) -->
+        <!-- Default Semantic Theme Tokens (Ocean Blue fallback) -->
+        <item name="themePrimary">#3B82F6</item>
+        <item name="themePrimaryDark">#1D4ED8</item>
+        <item name="themePrimaryDeep">#102B5C</item>
+        <item name="themePrimaryLight">#1E3A8A</item>
+        <item name="themePrimarySoft">#172554</item>
+        <item name="themeSecondaryAccent">#60A5FA</item>
+        <item name="themeOnPrimary">#FFFFFF</item>
+        <item name="themePrimaryText">#93C5FD</item>
+        <item name="themeSecondaryText">#60A5FA</item>
+        <item name="themeScreenAccent">#3B82F6</item>
+        <item name="themeCardAccent">#1E3A8A</item>
+        <item name="themeBorderAccent">#3B82F6</item>
+        <item name="themeIconAccent">#60A5FA</item>
+        <item name="themeButtonPrimaryBackground">#2563EB</item>
+        <item name="themeButtonSecondaryBackground">#172554</item>
+        <item name="themeSelectedItemBackground">#1E3A8A</item>
+        <item name="themeSelectedItemText">#DBEAFE</item>
+        <item name="themeTabActiveBackground">#2563EB</item>
+        <item name="themeTabActiveText">#FFFFFF</item>
+        <item name="themeTabInactiveText">#93C5FD</item>
+        <item name="themeHeaderGradientStart">#1D4ED8</item>
+        <item name="themeHeaderGradientEnd">#0F172A</item>
+        <item name="themeNavSelectedColor">#60A5FA</item>
+        <item name="themeProgressIndicatorColor">#3B82F6</item>
+        <item name="themeChartAccent">#3B82F6</item>
+        <item name="themeInputFocusedBorder">#3B82F6</item>
+        <item name="themeSwitchActiveColor">#3B82F6</item>
+        <item name="themeCheckboxActiveColor">#3B82F6</item>
+        <item name="themeRadioActiveColor">#3B82F6</item>
+        <item name="themeWaveOverlayLight">#2860A5FA</item>
+        <item name="themeWaveOverlayDark">#22102B5C</item>
+        <item name="themeChartStart">#593B82F6</item>
+        <item name="themeChartEnd">#053B82F6</item>
+
+        <!-- Dark Mode Surface, Text, Border & Semantic Status Tokens -->
+        <item name="themeBackground">@color/background</item>
+        <item name="themeSurface">@color/surface</item>
+        <item name="themeSurfaceElevated">@color/surface_elevated</item>
+        <item name="themeSurfaceSecondary">@color/surface_variant</item>
+        <item name="themeImageSurface">@color/product_img_bg</item>
+        <item name="themeSurfaceTertiary">#2E2E2E</item>
+        <item name="themeCardBackground">@color/surface</item>
+        <item name="themeDialogBackground">@color/surface_elevated</item>
+        <item name="themeBottomSheetBackground">@color/surface</item>
+        <item name="themeNavigationBackground">@color/surface_variant</item>
+        <item name="themeInputBackground">#262626</item>
+        <item name="themeDisabledSurface">#1A1A1A</item>
+        <item name="themeTextPrimary">@color/text_primary</item>
+        <item name="themeTextSecondary">@color/text_secondary</item>
+        <item name="themeTextTertiary">@color/text_tertiary</item>
+        <item name="themeTextOnPrimary">@color/white</item>
+        <item name="themeTextDisabled">#6B7280</item>
+        <item name="themeTextOnCard">@color/text_primary</item>
+        <item name="themeBorder">@color/card_stroke</item>
+        <item name="themeBorderSubtle">#2A2A2A</item>
+        <item name="themeDivider">@color/divider</item>
+        <item name="themeInputBorder">#404040</item>
+        <item name="themeShadow">#40000000</item>
+        <item name="themeRipple">#26FFFFFF</item>
+        <item name="themeOverlay">#99000000</item>
+        <item name="themeTabInactiveBackground">#202020</item>
+        <item name="themeSuccess">@color/accent_green</item>
+        <item name="themeWarning">@color/accent_orange</item>
+        <item name="themeError">@color/danger</item>
+        <item name="themeInformation">#60A5FA</item>
+        <item name="themePositiveFinancial">@color/accent_green</item>
+        <item name="themeNegativeFinancial">@color/danger</item>
+        <item name="themePaid">@color/accent_green</item>
+        <item name="themeUnpaid">@color/danger</item>
+        <item name="themeLowStock">@color/accent_orange</item>
+        <item name="themeOutOfStock">@color/danger</item>
+
+        <!-- Neutral Backgrounds & Surfaces in Dark Mode -->
         <item name="android:windowBackground">@color/background</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorSurfaceContainer">@color/surface</item>
@@ -20,19 +93,17 @@
         <item name="colorOutlineVariant">@color/divider</item>
 
         <!-- Status & Navigation Bar Styling in Dark Mode -->
-        <item name="android:statusBarColor">@color/header_bg</item>
+        <item name="android:statusBarColor">?attr/themePrimaryDeep</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">@color/surface_variant</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
 
-        <!-- Typography / Font -->
         <item name="fontFamily">sans-serif</item>
         <item name="android:fontFamily">sans-serif</item>
     </style>
 
     <style name="Theme.Drogri" parent="Base.Theme.Drogri" />
 
-    <!-- Classic Material Card Style in Dark Mode - Restrained rounding and subtle stroke -->
     <style name="Widget.MyStore.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardCornerRadius">8dp</item>
         <item name="cardElevation">0dp</item>
@@ -41,93 +112,363 @@
         <item name="cardBackgroundColor">@color/surface</item>
     </style>
 
-    <!-- App Logo Rounded Shape Style in Dark Mode -->
     <style name="ShapeAppearance.AppLogo" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">10dp</item>
     </style>
 
-    <!-- ============================================== -->
-    <!-- 10 APPLICATION CUSTOM THEMES (DARK MODE)        -->
-    <!-- Interactive accent colors only, neutral cards -->
-    <!-- ============================================== -->
     <style name="Theme.Drogri.OceanBlue" parent="Theme.Drogri">
-        <item name="colorPrimary">@color/theme_ocean_blue_primary</item>
-        <item name="colorAccent">@color/theme_ocean_blue_primary</item>
-        <item name="colorControlActivated">@color/theme_ocean_blue_primary</item>
-        <item name="colorSecondary">@color/theme_ocean_blue_secondary</item>
-        <item name="colorPrimaryContainer">@color/theme_ocean_blue_container</item>
+        <item name="themeImageSurface">#26303D</item>
+        <item name="colorPrimary">#3B82F6</item>
+        <item name="colorPrimaryVariant">#1D4ED8</item>
+        <item name="colorAccent">#3B82F6</item>
+        <item name="colorControlActivated">#3B82F6</item>
+        <item name="colorSecondary">#60A5FA</item>
+        <item name="colorPrimaryContainer">#1E3A8A</item>
+        <item name="android:statusBarColor">#102B5C</item>
+
+        <item name="themePrimary">#3B82F6</item>
+        <item name="themePrimaryDark">#1D4ED8</item>
+        <item name="themePrimaryDeep">#102B5C</item>
+        <item name="themePrimaryLight">#1E3A8A</item>
+        <item name="themePrimarySoft">#172554</item>
+        <item name="themeSecondaryAccent">#60A5FA</item>
+        <item name="themeOnPrimary">#FFFFFF</item>
+        <item name="themePrimaryText">#93C5FD</item>
+        <item name="themeSecondaryText">#60A5FA</item>
+        <item name="themeScreenAccent">#3B82F6</item>
+        <item name="themeCardAccent">#1E3A8A</item>
+        <item name="themeBorderAccent">#3B82F6</item>
+        <item name="themeIconAccent">#60A5FA</item>
+        <item name="themeButtonPrimaryBackground">#2563EB</item>
+        <item name="themeButtonSecondaryBackground">#172554</item>
+        <item name="themeSelectedItemBackground">#1E3A8A</item>
+        <item name="themeSelectedItemText">#DBEAFE</item>
+        <item name="themeTabActiveBackground">#2563EB</item>
+        <item name="themeTabActiveText">#FFFFFF</item>
+        <item name="themeTabInactiveText">#93C5FD</item>
+        <item name="themeHeaderGradientStart">#1D4ED8</item>
+        <item name="themeHeaderGradientEnd">#0F172A</item>
+        <item name="themeNavSelectedColor">#60A5FA</item>
+        <item name="themeProgressIndicatorColor">#3B82F6</item>
+        <item name="themeChartAccent">#3B82F6</item>
+        <item name="themeInputFocusedBorder">#3B82F6</item>
+        <item name="themeSwitchActiveColor">#3B82F6</item>
+        <item name="themeCheckboxActiveColor">#3B82F6</item>
+        <item name="themeRadioActiveColor">#3B82F6</item>
+        <item name="themeWaveOverlayLight">#2860A5FA</item>
+        <item name="themeWaveOverlayDark">#22102B5C</item>
+        <item name="themeChartStart">#593B82F6</item>
+        <item name="themeChartEnd">#053B82F6</item>
     </style>
 
-    <style name="Theme.Drogri.ForestGreen" parent="Theme.Drogri">
-        <item name="colorPrimary">@color/theme_forest_green_primary</item>
-        <item name="colorAccent">@color/theme_forest_green_primary</item>
-        <item name="colorControlActivated">@color/theme_forest_green_primary</item>
-        <item name="colorSecondary">@color/theme_forest_green_secondary</item>
-        <item name="colorPrimaryContainer">@color/theme_forest_green_container</item>
+    <style name="Theme.Drogri.EmeraldGreen" parent="Theme.Drogri">
+        <item name="themeImageSurface">#23302D</item>
+        <item name="colorPrimary">#10B981</item>
+        <item name="colorPrimaryVariant">#047857</item>
+        <item name="colorAccent">#10B981</item>
+        <item name="colorControlActivated">#10B981</item>
+        <item name="colorSecondary">#34D399</item>
+        <item name="colorPrimaryContainer">#064E3B</item>
+        <item name="android:statusBarColor">#064E3B</item>
+
+        <item name="themePrimary">#10B981</item>
+        <item name="themePrimaryDark">#047857</item>
+        <item name="themePrimaryDeep">#064E3B</item>
+        <item name="themePrimaryLight">#065F46</item>
+        <item name="themePrimarySoft">#022C22</item>
+        <item name="themeSecondaryAccent">#34D399</item>
+        <item name="themeOnPrimary">#FFFFFF</item>
+        <item name="themePrimaryText">#6EE7B7</item>
+        <item name="themeSecondaryText">#34D399</item>
+        <item name="themeScreenAccent">#10B981</item>
+        <item name="themeCardAccent">#064E3B</item>
+        <item name="themeBorderAccent">#10B981</item>
+        <item name="themeIconAccent">#34D399</item>
+        <item name="themeButtonPrimaryBackground">#10B981</item>
+        <item name="themeButtonSecondaryBackground">#022C22</item>
+        <item name="themeSelectedItemBackground">#064E3B</item>
+        <item name="themeSelectedItemText">#D1FAE5</item>
+        <item name="themeTabActiveBackground">#10B981</item>
+        <item name="themeTabActiveText">#FFFFFF</item>
+        <item name="themeTabInactiveText">#6EE7B7</item>
+        <item name="themeHeaderGradientStart">#047857</item>
+        <item name="themeHeaderGradientEnd">#022C22</item>
+        <item name="themeNavSelectedColor">#34D399</item>
+        <item name="themeProgressIndicatorColor">#10B981</item>
+        <item name="themeChartAccent">#10B981</item>
+        <item name="themeInputFocusedBorder">#10B981</item>
+        <item name="themeSwitchActiveColor">#10B981</item>
+        <item name="themeCheckboxActiveColor">#10B981</item>
+        <item name="themeRadioActiveColor">#10B981</item>
+        <item name="themeWaveOverlayLight">#2834D399</item>
+        <item name="themeWaveOverlayDark">#22064E3B</item>
+        <item name="themeChartStart">#5910B981</item>
+        <item name="themeChartEnd">#0510B981</item>
     </style>
 
-    <style name="Theme.Drogri.RoyalPurple" parent="Theme.Drogri">
-        <item name="colorPrimary">@color/theme_royal_purple_primary</item>
-        <item name="colorAccent">@color/theme_royal_purple_primary</item>
-        <item name="colorControlActivated">@color/theme_royal_purple_primary</item>
-        <item name="colorSecondary">@color/theme_royal_purple_secondary</item>
-        <item name="colorPrimaryContainer">@color/theme_royal_purple_container</item>
-    </style>
+    <style name="Theme.Drogri.RoyalViolet" parent="Theme.Drogri">
+        <item name="themeImageSurface">#2A2838</item>
+        <item name="colorPrimary">#8B5CF6</item>
+        <item name="colorPrimaryVariant">#6D28D9</item>
+        <item name="colorAccent">#8B5CF6</item>
+        <item name="colorControlActivated">#8B5CF6</item>
+        <item name="colorSecondary">#A78BFA</item>
+        <item name="colorPrimaryContainer">#3B0764</item>
+        <item name="android:statusBarColor">#3B0764</item>
 
-    <style name="Theme.Drogri.SunsetOrange" parent="Theme.Drogri">
-        <item name="colorPrimary">@color/theme_sunset_orange_primary</item>
-        <item name="colorAccent">@color/theme_sunset_orange_primary</item>
-        <item name="colorControlActivated">@color/theme_sunset_orange_primary</item>
-        <item name="colorSecondary">@color/theme_sunset_orange_secondary</item>
-        <item name="colorPrimaryContainer">@color/theme_sunset_orange_container</item>
-    </style>
-
-    <style name="Theme.Drogri.GoldenYellow" parent="Theme.Drogri">
-        <item name="colorPrimary">@color/theme_golden_yellow_primary</item>
-        <item name="colorAccent">@color/theme_golden_yellow_primary</item>
-        <item name="colorControlActivated">@color/theme_golden_yellow_primary</item>
-        <item name="colorSecondary">@color/theme_golden_yellow_secondary</item>
-        <item name="colorPrimaryContainer">@color/theme_golden_yellow_container</item>
-    </style>
-
-    <style name="Theme.Drogri.RosePink" parent="Theme.Drogri">
-        <item name="colorPrimary">@color/theme_rose_pink_primary</item>
-        <item name="colorAccent">@color/theme_rose_pink_primary</item>
-        <item name="colorControlActivated">@color/theme_rose_pink_primary</item>
-        <item name="colorSecondary">@color/theme_rose_pink_secondary</item>
-        <item name="colorPrimaryContainer">@color/theme_rose_pink_container</item>
+        <item name="themePrimary">#8B5CF6</item>
+        <item name="themePrimaryDark">#6D28D9</item>
+        <item name="themePrimaryDeep">#3B0764</item>
+        <item name="themePrimaryLight">#4C1D95</item>
+        <item name="themePrimarySoft">#2E1065</item>
+        <item name="themeSecondaryAccent">#A78BFA</item>
+        <item name="themeOnPrimary">#FFFFFF</item>
+        <item name="themePrimaryText">#C4B5FD</item>
+        <item name="themeSecondaryText">#A78BFA</item>
+        <item name="themeScreenAccent">#8B5CF6</item>
+        <item name="themeCardAccent">#3B0764</item>
+        <item name="themeBorderAccent">#8B5CF6</item>
+        <item name="themeIconAccent">#A78BFA</item>
+        <item name="themeButtonPrimaryBackground">#8B5CF6</item>
+        <item name="themeButtonSecondaryBackground">#2E1065</item>
+        <item name="themeSelectedItemBackground">#4C1D95</item>
+        <item name="themeSelectedItemText">#EDE9FE</item>
+        <item name="themeTabActiveBackground">#8B5CF6</item>
+        <item name="themeTabActiveText">#FFFFFF</item>
+        <item name="themeTabInactiveText">#C4B5FD</item>
+        <item name="themeHeaderGradientStart">#6D28D9</item>
+        <item name="themeHeaderGradientEnd">#2E1065</item>
+        <item name="themeNavSelectedColor">#A78BFA</item>
+        <item name="themeProgressIndicatorColor">#8B5CF6</item>
+        <item name="themeChartAccent">#8B5CF6</item>
+        <item name="themeInputFocusedBorder">#8B5CF6</item>
+        <item name="themeSwitchActiveColor">#8B5CF6</item>
+        <item name="themeCheckboxActiveColor">#8B5CF6</item>
+        <item name="themeRadioActiveColor">#8B5CF6</item>
+        <item name="themeWaveOverlayLight">#28A78BFA</item>
+        <item name="themeWaveOverlayDark">#223B0764</item>
+        <item name="themeChartStart">#598B5CF6</item>
+        <item name="themeChartEnd">#058B5CF6</item>
     </style>
 
     <style name="Theme.Drogri.Teal" parent="Theme.Drogri">
-        <item name="colorPrimary">@color/theme_teal_primary</item>
-        <item name="colorAccent">@color/theme_teal_primary</item>
-        <item name="colorControlActivated">@color/theme_teal_primary</item>
-        <item name="colorSecondary">@color/theme_teal_secondary</item>
-        <item name="colorPrimaryContainer">@color/theme_teal_container</item>
+        <item name="themeImageSurface">#223032</item>
+        <item name="colorPrimary">#14B8A6</item>
+        <item name="colorPrimaryVariant">#0F766E</item>
+        <item name="colorAccent">#14B8A6</item>
+        <item name="colorControlActivated">#14B8A6</item>
+        <item name="colorSecondary">#5EEAD4</item>
+        <item name="colorPrimaryContainer">#134E4A</item>
+        <item name="android:statusBarColor">#134E4A</item>
+        <item name="themePrimary">#14B8A6</item>
+        <item name="themePrimaryDark">#0F766E</item>
+        <item name="themePrimaryDeep">#134E4A</item>
+        <item name="themePrimaryLight">#115E59</item>
+        <item name="themePrimarySoft">#042F2E</item>
+        <item name="themeSecondaryAccent">#5EEAD4</item>
+        <item name="themeOnPrimary">#FFFFFF</item>
+        <item name="themePrimaryText">#99F6E4</item>
+        <item name="themeSecondaryText">#5EEAD4</item>
+        <item name="themeScreenAccent">#14B8A6</item>
+        <item name="themeCardAccent">#134E4A</item>
+        <item name="themeBorderAccent">#14B8A6</item>
+        <item name="themeIconAccent">#5EEAD4</item>
+        <item name="themeButtonPrimaryBackground">#14B8A6</item>
+        <item name="themeButtonSecondaryBackground">#042F2E</item>
+        <item name="themeSelectedItemBackground">#134E4A</item>
+        <item name="themeSelectedItemText">#CCFBF1</item>
+        <item name="themeTabActiveBackground">#14B8A6</item>
+        <item name="themeTabActiveText">#FFFFFF</item>
+        <item name="themeTabInactiveText">#99F6E4</item>
+        <item name="themeHeaderGradientStart">#0F766E</item>
+        <item name="themeHeaderGradientEnd">#042F2E</item>
+        <item name="themeNavSelectedColor">#5EEAD4</item>
+        <item name="themeProgressIndicatorColor">#14B8A6</item>
+        <item name="themeChartAccent">#14B8A6</item>
+        <item name="themeInputFocusedBorder">#14B8A6</item>
+        <item name="themeSwitchActiveColor">#14B8A6</item>
+        <item name="themeCheckboxActiveColor">#14B8A6</item>
+        <item name="themeRadioActiveColor">#14B8A6</item>
+        <item name="themeWaveOverlayLight">#285EEAD4</item>
+        <item name="themeWaveOverlayDark">#22134E4A</item>
+        <item name="themeChartStart">#5914B8A6</item>
+        <item name="themeChartEnd">#0514B8A6</item>
     </style>
 
-    <style name="Theme.Drogri.Midnight" parent="Theme.Drogri">
-        <item name="colorPrimary">@color/theme_midnight_primary</item>
-        <item name="colorAccent">@color/theme_midnight_primary</item>
-        <item name="colorControlActivated">@color/theme_midnight_primary</item>
-        <item name="colorSecondary">@color/theme_midnight_secondary</item>
-        <item name="colorPrimaryContainer">@color/theme_midnight_container</item>
+    <style name="Theme.Drogri.Terracotta" parent="Theme.Drogri">
+        <item name="themeImageSurface">#302925</item>
+        <item name="colorPrimary">#EA580C</item>
+        <item name="colorPrimaryVariant">#C2410C</item>
+        <item name="colorAccent">#EA580C</item>
+        <item name="colorControlActivated">#EA580C</item>
+        <item name="colorSecondary">#FB923C</item>
+        <item name="colorPrimaryContainer">#7C2D12</item>
+        <item name="android:statusBarColor">#7C2D12</item>
+        <item name="themePrimary">#EA580C</item>
+        <item name="themePrimaryDark">#C2410C</item>
+        <item name="themePrimaryDeep">#7C2D12</item>
+        <item name="themePrimaryLight">#9A3412</item>
+        <item name="themePrimarySoft">#431407</item>
+        <item name="themeSecondaryAccent">#FB923C</item>
+        <item name="themeOnPrimary">#FFFFFF</item>
+        <item name="themePrimaryText">#FDBA74</item>
+        <item name="themeSecondaryText">#FB923C</item>
+        <item name="themeScreenAccent">#EA580C</item>
+        <item name="themeCardAccent">#7C2D12</item>
+        <item name="themeBorderAccent">#EA580C</item>
+        <item name="themeIconAccent">#FB923C</item>
+        <item name="themeButtonPrimaryBackground">#EA580C</item>
+        <item name="themeButtonSecondaryBackground">#431407</item>
+        <item name="themeSelectedItemBackground">#7C2D12</item>
+        <item name="themeSelectedItemText">#FFEDD5</item>
+        <item name="themeTabActiveBackground">#EA580C</item>
+        <item name="themeTabActiveText">#FFFFFF</item>
+        <item name="themeTabInactiveText">#FDBA74</item>
+        <item name="themeHeaderGradientStart">#C2410C</item>
+        <item name="themeHeaderGradientEnd">#431407</item>
+        <item name="themeNavSelectedColor">#FB923C</item>
+        <item name="themeProgressIndicatorColor">#EA580C</item>
+        <item name="themeChartAccent">#EA580C</item>
+        <item name="themeInputFocusedBorder">#EA580C</item>
+        <item name="themeSwitchActiveColor">#EA580C</item>
+        <item name="themeCheckboxActiveColor">#EA580C</item>
+        <item name="themeRadioActiveColor">#EA580C</item>
+        <item name="themeWaveOverlayLight">#28FB923C</item>
+        <item name="themeWaveOverlayDark">#227C2D12</item>
+        <item name="themeChartStart">#59EA580C</item>
+        <item name="themeChartEnd">#05EA580C</item>
     </style>
 
-    <style name="Theme.Drogri.Burgundy" parent="Theme.Drogri">
-        <item name="colorPrimary">@color/theme_burgundy_primary</item>
-        <item name="colorAccent">@color/theme_burgundy_primary</item>
-        <item name="colorControlActivated">@color/theme_burgundy_primary</item>
-        <item name="colorSecondary">@color/theme_burgundy_secondary</item>
-        <item name="colorPrimaryContainer">@color/theme_burgundy_container</item>
+    <style name="Theme.Drogri.Ruby" parent="Theme.Drogri">
+        <item name="themeImageSurface">#30262B</item>
+        <item name="colorPrimary">#E11D48</item>
+        <item name="colorPrimaryVariant">#BE123C</item>
+        <item name="colorAccent">#E11D48</item>
+        <item name="colorControlActivated">#E11D48</item>
+        <item name="colorSecondary">#FB7185</item>
+        <item name="colorPrimaryContainer">#881337</item>
+        <item name="android:statusBarColor">#881337</item>
+        <item name="themePrimary">#E11D48</item>
+        <item name="themePrimaryDark">#BE123C</item>
+        <item name="themePrimaryDeep">#881337</item>
+        <item name="themePrimaryLight">#9F1239</item>
+        <item name="themePrimarySoft">#4C0519</item>
+        <item name="themeSecondaryAccent">#FB7185</item>
+        <item name="themeOnPrimary">#FFFFFF</item>
+        <item name="themePrimaryText">#FDA4AF</item>
+        <item name="themeSecondaryText">#FB7185</item>
+        <item name="themeScreenAccent">#E11D48</item>
+        <item name="themeCardAccent">#881337</item>
+        <item name="themeBorderAccent">#E11D48</item>
+        <item name="themeIconAccent">#FB7185</item>
+        <item name="themeButtonPrimaryBackground">#E11D48</item>
+        <item name="themeButtonSecondaryBackground">#4C0519</item>
+        <item name="themeSelectedItemBackground">#881337</item>
+        <item name="themeSelectedItemText">#FFE4E6</item>
+        <item name="themeTabActiveBackground">#E11D48</item>
+        <item name="themeTabActiveText">#FFFFFF</item>
+        <item name="themeTabInactiveText">#FDA4AF</item>
+        <item name="themeHeaderGradientStart">#BE123C</item>
+        <item name="themeHeaderGradientEnd">#4C0519</item>
+        <item name="themeNavSelectedColor">#FB7185</item>
+        <item name="themeProgressIndicatorColor">#E11D48</item>
+        <item name="themeChartAccent">#E11D48</item>
+        <item name="themeInputFocusedBorder">#E11D48</item>
+        <item name="themeSwitchActiveColor">#E11D48</item>
+        <item name="themeCheckboxActiveColor">#E11D48</item>
+        <item name="themeRadioActiveColor">#E11D48</item>
+        <item name="themeWaveOverlayLight">#28FB7185</item>
+        <item name="themeWaveOverlayDark">#22881337</item>
+        <item name="themeChartStart">#59E11D48</item>
+        <item name="themeChartEnd">#05E11D48</item>
     </style>
 
-    <style name="Theme.Drogri.Emerald" parent="Theme.Drogri">
-        <item name="colorPrimary">@color/theme_emerald_primary</item>
-        <item name="colorAccent">@color/theme_emerald_primary</item>
-        <item name="colorControlActivated">@color/theme_emerald_primary</item>
-        <item name="colorSecondary">@color/theme_emerald_secondary</item>
-        <item name="colorPrimaryContainer">@color/theme_emerald_container</item>
+    <style name="Theme.Drogri.Slate" parent="Theme.Drogri">
+        <item name="themeImageSurface">#272F3A</item>
+        <item name="colorPrimary">#64748B</item>
+        <item name="colorPrimaryVariant">#475569</item>
+        <item name="colorAccent">#64748B</item>
+        <item name="colorControlActivated">#64748B</item>
+        <item name="colorSecondary">#94A3B8</item>
+        <item name="colorPrimaryContainer">#1E293B</item>
+        <item name="android:statusBarColor">#1E293B</item>
+        <item name="themePrimary">#64748B</item>
+        <item name="themePrimaryDark">#475569</item>
+        <item name="themePrimaryDeep">#1E293B</item>
+        <item name="themePrimaryLight">#334155</item>
+        <item name="themePrimarySoft">#0F172A</item>
+        <item name="themeSecondaryAccent">#94A3B8</item>
+        <item name="themeOnPrimary">#FFFFFF</item>
+        <item name="themePrimaryText">#CBD5E1</item>
+        <item name="themeSecondaryText">#94A3B8</item>
+        <item name="themeScreenAccent">#64748B</item>
+        <item name="themeCardAccent">#1E293B</item>
+        <item name="themeBorderAccent">#64748B</item>
+        <item name="themeIconAccent">#94A3B8</item>
+        <item name="themeButtonPrimaryBackground">#64748B</item>
+        <item name="themeButtonSecondaryBackground">#0F172A</item>
+        <item name="themeSelectedItemBackground">#1E293B</item>
+        <item name="themeSelectedItemText">#E2E8F0</item>
+        <item name="themeTabActiveBackground">#64748B</item>
+        <item name="themeTabActiveText">#FFFFFF</item>
+        <item name="themeTabInactiveText">#CBD5E1</item>
+        <item name="themeHeaderGradientStart">#475569</item>
+        <item name="themeHeaderGradientEnd">#0F172A</item>
+        <item name="themeNavSelectedColor">#94A3B8</item>
+        <item name="themeProgressIndicatorColor">#64748B</item>
+        <item name="themeChartAccent">#64748B</item>
+        <item name="themeInputFocusedBorder">#64748B</item>
+        <item name="themeSwitchActiveColor">#64748B</item>
+        <item name="themeCheckboxActiveColor">#64748B</item>
+        <item name="themeRadioActiveColor">#64748B</item>
+        <item name="themeWaveOverlayLight">#2894A3B8</item>
+        <item name="themeWaveOverlayDark">#221E293B</item>
+        <item name="themeChartStart">#5964748B</item>
+        <item name="themeChartEnd">#0564748B</item>
+    </style>
+
+    <style name="Theme.Drogri.Monochrome" parent="Theme.Drogri">
+        <item name="themeImageSurface">#282B30</item>
+        <item name="colorPrimary">#71717A</item>
+        <item name="colorPrimaryVariant">#27272A</item>
+        <item name="colorAccent">#71717A</item>
+        <item name="colorControlActivated">#71717A</item>
+        <item name="colorSecondary">#A1A1AA</item>
+        <item name="colorPrimaryContainer">#27272A</item>
+        <item name="android:statusBarColor">#09090B</item>
+        <item name="themePrimary">#71717A</item>
+        <item name="themePrimaryDark">#27272A</item>
+        <item name="themePrimaryDeep">#09090B</item>
+        <item name="themePrimaryLight">#27272A</item>
+        <item name="themePrimarySoft">#18181B</item>
+        <item name="themeSecondaryAccent">#A1A1AA</item>
+        <item name="themeOnPrimary">#FFFFFF</item>
+        <item name="themePrimaryText">#E4E4E7</item>
+        <item name="themeSecondaryText">#A1A1AA</item>
+        <item name="themeScreenAccent">#71717A</item>
+        <item name="themeCardAccent">#27272A</item>
+        <item name="themeBorderAccent">#71717A</item>
+        <item name="themeIconAccent">#E4E4E7</item>
+        <item name="themeButtonPrimaryBackground">#27272A</item>
+        <item name="themeButtonSecondaryBackground">#18181B</item>
+        <item name="themeSelectedItemBackground">#27272A</item>
+        <item name="themeSelectedItemText">#F4F4F5</item>
+        <item name="themeTabActiveBackground">#27272A</item>
+        <item name="themeTabActiveText">#FFFFFF</item>
+        <item name="themeTabInactiveText">#A1A1AA</item>
+        <item name="themeHeaderGradientStart">#27272A</item>
+        <item name="themeHeaderGradientEnd">#09090B</item>
+        <item name="themeNavSelectedColor">#E4E4E7</item>
+        <item name="themeProgressIndicatorColor">#A1A1AA</item>
+        <item name="themeChartAccent">#A1A1AA</item>
+        <item name="themeInputFocusedBorder">#A1A1AA</item>
+        <item name="themeSwitchActiveColor">#A1A1AA</item>
+        <item name="themeCheckboxActiveColor">#A1A1AA</item>
+        <item name="themeRadioActiveColor">#A1A1AA</item>
+        <item name="themeWaveOverlayLight">#28A1A1AA</item>
+        <item name="themeWaveOverlayDark">#2209090B</item>
+        <item name="themeChartStart">#59A1A1AA</item>
+        <item name="themeChartEnd">#05A1A1AA</item>
     </style>
 </resources>

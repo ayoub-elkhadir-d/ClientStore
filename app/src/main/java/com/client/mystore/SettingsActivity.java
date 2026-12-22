@@ -30,8 +30,10 @@ import com.client.mystore.auth.AppAuthManager;
 import com.client.mystore.database.DatabaseHelper;
 import com.client.mystore.utils.AuthHelper;
 import com.client.mystore.utils.BackupManager;
+import com.client.mystore.utils.LocaleManager;
 import com.client.mystore.utils.SecurityManager;
 import com.client.mystore.utils.SettingsManager;
+import com.google.android.material.card.MaterialCardView;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -60,14 +62,22 @@ public class SettingsActivity extends BaseActivity {
     private SwitchMaterial switchBiometricAuth;
     private TextView tvBiometricDesc;
 
+    // Language
+    private TextView tvCurrentLanguageBadge;
+    private MaterialCardView cardLangAr, cardLangFr, cardLangEn;
+    private View ivLangCheckAr, ivLangCheckFr, ivLangCheckEn;
+
     // Appearance & Themes
     private RadioGroup rgTheme;
-    private RadioButton rbLight, rbDark;
+    private RadioButton rbLight, rbDark, rbSystem;
     private SwitchMaterial switchCompactCard;
 
-    // Card Display Checkboxes
-    private CheckBox cbShowImage, cbShowSellingPrice, cbShowPurchasePrice;
-    private CheckBox cbShowCategory, cbShowColor, cbShowSize;
+    // Card Display Checkboxes & Live Preview
+    private CheckBox cbShowImage, cbShowName, cbShowSellingPrice, cbShowPurchasePrice;
+    private CheckBox cbShowCategory, cbShowStockQty, cbShowStockStatus, cbShowFavorite;
+    private CheckBox cbShowMostSold, cbShowBarcode, cbShowQrCode, cbShowColor, cbShowSize, cbShowDescription;
+    private android.widget.FrameLayout flCardPreviewContainer;
+    private boolean previewGridMode = true;
 
     // Currency
     private EditText etCurrencySymbol;
@@ -137,19 +147,57 @@ public class SettingsActivity extends BaseActivity {
         switchBiometricAuth = findViewById(R.id.switch_biometric_auth);
         tvBiometricDesc = findViewById(R.id.tv_biometric_desc);
 
+        // Language
+        tvCurrentLanguageBadge = findViewById(R.id.tv_current_language_badge);
+        cardLangAr = findViewById(R.id.card_lang_ar);
+        cardLangFr = findViewById(R.id.card_lang_fr);
+        cardLangEn = findViewById(R.id.card_lang_en);
+        ivLangCheckAr = findViewById(R.id.iv_lang_check_ar);
+        ivLangCheckFr = findViewById(R.id.iv_lang_check_fr);
+        ivLangCheckEn = findViewById(R.id.iv_lang_check_en);
+
         // Themes & Appearance
+        androidx.recyclerview.widget.RecyclerView rvAppThemes = findViewById(R.id.rv_app_themes);
+        if (rvAppThemes != null) {
+            rvAppThemes.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(this, 2));
+            com.client.mystore.adapters.ThemeAdapter themeAdapter = new com.client.mystore.adapters.ThemeAdapter(
+                    this,
+                    com.client.mystore.utils.ThemeManager.getActiveThemeId(this),
+                    theme -> {
+                        if (theme.key.equals(com.client.mystore.utils.ThemeManager.getActiveThemeId(this))) {
+                            return;
+                        }
+                        com.client.mystore.utils.ThemeManager.setTheme(this, theme.key);
+                        setResult(RESULT_OK);
+                        Toast.makeText(this,
+                                getString(R.string.theme_applied_toast, getString(theme.nameResId)),
+                                Toast.LENGTH_SHORT).show();
+                        recreate();
+                    });
+            rvAppThemes.setAdapter(themeAdapter);
+        }
         rgTheme = findViewById(R.id.rg_theme);
         rbLight = findViewById(R.id.rb_theme_light);
         rbDark = findViewById(R.id.rb_theme_dark);
+        rbSystem = findViewById(R.id.rb_theme_system);
         switchCompactCard = findViewById(R.id.switch_compact_card);
 
         // Product Card Display
+        flCardPreviewContainer = findViewById(R.id.fl_card_preview_container);
         cbShowImage = findViewById(R.id.cb_show_image);
+        cbShowName = findViewById(R.id.cb_show_name);
         cbShowSellingPrice = findViewById(R.id.cb_show_selling_price);
         cbShowPurchasePrice = findViewById(R.id.cb_show_purchase_price);
         cbShowCategory = findViewById(R.id.cb_show_category);
+        cbShowStockQty = findViewById(R.id.cb_show_stock_qty);
+        cbShowStockStatus = findViewById(R.id.cb_show_stock_status);
+        cbShowFavorite = findViewById(R.id.cb_show_favorite);
+        cbShowMostSold = findViewById(R.id.cb_show_most_sold);
+        cbShowBarcode = findViewById(R.id.cb_show_barcode);
+        cbShowQrCode = findViewById(R.id.cb_show_qr_code);
         cbShowColor = findViewById(R.id.cb_show_color);
         cbShowSize = findViewById(R.id.cb_show_size);
+        cbShowDescription = findViewById(R.id.cb_show_description);
 
         // Currency
         etCurrencySymbol = findViewById(R.id.et_currency_symbol);
@@ -185,6 +233,12 @@ public class SettingsActivity extends BaseActivity {
             }
         }
 
+        // Language
+        updateLanguageSelectionUi();
+        if (cardLangAr != null) cardLangAr.setOnClickListener(v -> onLanguageSelected(LocaleManager.LANG_AR));
+        if (cardLangFr != null) cardLangFr.setOnClickListener(v -> onLanguageSelected(LocaleManager.LANG_FR));
+        if (cardLangEn != null) cardLangEn.setOnClickListener(v -> onLanguageSelected(LocaleManager.LANG_EN));
+
         // Security
         updatePasswordSecurityUi();
         switchProtectSensitive.setChecked(securityManager.isProtectSensitiveOperations());
@@ -202,10 +256,12 @@ public class SettingsActivity extends BaseActivity {
             switchBiometricAuth.setChecked(securityManager.isBiometricAuthEnabled(this));
         }
 
-        // Theme mode (Light / Dark)
-        int themeMode = settingsManager.getThemeMode();
-        if (themeMode == 1) {
+        // Appearance mode (Light / Dark / System Default)
+        String appearanceMode = com.client.mystore.utils.ThemeManager.getAppearanceMode(this);
+        if (com.client.mystore.utils.ThemeManager.APPEARANCE_DARK.equals(appearanceMode)) {
             rbDark.setChecked(true);
+        } else if (com.client.mystore.utils.ThemeManager.APPEARANCE_SYSTEM.equals(appearanceMode) && rbSystem != null) {
+            rbSystem.setChecked(true);
         } else {
             rbLight.setChecked(true);
         }
@@ -213,12 +269,8 @@ public class SettingsActivity extends BaseActivity {
         switchCompactCard.setChecked(settingsManager.isCardCompact());
 
         // Card Display
-        cbShowImage.setChecked(settingsManager.showCardImage());
-        cbShowSellingPrice.setChecked(settingsManager.showCardSellingPrice());
-        cbShowPurchasePrice.setChecked(settingsManager.showCardPurchasePrice());
-        cbShowCategory.setChecked(settingsManager.showCardCategory());
-        cbShowColor.setChecked(settingsManager.showCardColor());
-        cbShowSize.setChecked(settingsManager.showCardSize());
+        syncCardCheckboxesFromSettings();
+        refreshCardPreview();
 
         // Currency
         etCurrencySymbol.setText(settingsManager.getCurrencySymbol());
@@ -381,33 +433,63 @@ public class SettingsActivity extends BaseActivity {
         switchBiometricAuth.setOnCheckedChangeListener((buttonView, isChecked) ->
                 securityManager.setAuthMethod(isChecked ? SecurityManager.AUTH_METHOD_BIOMETRIC : SecurityManager.AUTH_METHOD_PASSWORD));
 
-        // Light/Dark Theme change
+        // Appearance Mode change (Light / Dark / System Default)
         rgTheme.setOnCheckedChangeListener((group, checkedId) -> {
-            int mode = (checkedId == R.id.rb_theme_dark) ? 1 : 0;
-            settingsManager.setThemeMode(mode);
+            String newMode = com.client.mystore.utils.ThemeManager.APPEARANCE_LIGHT;
+            if (checkedId == R.id.rb_theme_dark) {
+                newMode = com.client.mystore.utils.ThemeManager.APPEARANCE_DARK;
+            } else if (checkedId == R.id.rb_theme_system) {
+                newMode = com.client.mystore.utils.ThemeManager.APPEARANCE_SYSTEM;
+            }
+            if (!newMode.equals(com.client.mystore.utils.ThemeManager.getAppearanceMode(this))) {
+                com.client.mystore.utils.ThemeManager.setAppearanceMode(this, newMode);
+                setResult(RESULT_OK);
+                recreate();
+            }
         });
 
         switchCompactCard.setOnCheckedChangeListener((buttonView, isChecked) ->
                 settingsManager.setCardCompact(isChecked));
 
-        // Card Display Checkboxes
-        cbShowImage.setOnCheckedChangeListener((buttonView, isChecked) ->
-                settingsManager.setShowCardImage(isChecked));
+        // Card Display Checkboxes & Live Preview Actions
+        bindCardCheckbox(cbShowImage, v -> settingsManager.setShowCardImage(v));
+        bindCardCheckbox(cbShowName, v -> settingsManager.setShowCardName(v));
+        bindCardCheckbox(cbShowSellingPrice, v -> settingsManager.setShowCardSellingPrice(v));
+        bindCardCheckbox(cbShowPurchasePrice, v -> settingsManager.setShowCardPurchasePrice(v));
+        bindCardCheckbox(cbShowCategory, v -> settingsManager.setShowCardCategory(v));
+        bindCardCheckbox(cbShowStockQty, v -> settingsManager.setShowCardStockQty(v));
+        bindCardCheckbox(cbShowStockStatus, v -> settingsManager.setShowCardStockStatus(v));
+        bindCardCheckbox(cbShowFavorite, v -> settingsManager.setShowCardFavorite(v));
+        bindCardCheckbox(cbShowMostSold, v -> settingsManager.setShowCardMostSold(v));
+        bindCardCheckbox(cbShowBarcode, v -> settingsManager.setShowCardBarcode(v));
+        bindCardCheckbox(cbShowQrCode, v -> settingsManager.setShowCardQrCode(v));
+        bindCardCheckbox(cbShowColor, v -> settingsManager.setShowCardColor(v));
+        bindCardCheckbox(cbShowSize, v -> settingsManager.setShowCardSize(v));
+        bindCardCheckbox(cbShowDescription, v -> settingsManager.setShowCardDescription(v));
 
-        cbShowSellingPrice.setOnCheckedChangeListener((buttonView, isChecked) ->
-                settingsManager.setShowCardSellingPrice(isChecked));
+        View btnPrevGrid = findViewById(R.id.btn_preview_grid);
+        View btnPrevList = findViewById(R.id.btn_preview_list);
+        if (btnPrevGrid != null) btnPrevGrid.setOnClickListener(v -> { previewGridMode = true; refreshCardPreview(); });
+        if (btnPrevList != null) btnPrevList.setOnClickListener(v -> { previewGridMode = false; refreshCardPreview(); });
 
-        cbShowPurchasePrice.setOnCheckedChangeListener((buttonView, isChecked) ->
-                settingsManager.setShowCardPurchasePrice(isChecked));
-
-        cbShowCategory.setOnCheckedChangeListener((buttonView, isChecked) ->
-                settingsManager.setShowCardCategory(isChecked));
-
-        cbShowColor.setOnCheckedChangeListener((buttonView, isChecked) ->
-                settingsManager.setShowCardColor(isChecked));
-
-        cbShowSize.setOnCheckedChangeListener((buttonView, isChecked) ->
-                settingsManager.setShowCardSize(isChecked));
+        View btnSelAll = findViewById(R.id.btn_card_select_all);
+        View btnClrAll = findViewById(R.id.btn_card_clear_all);
+        View btnDef = findViewById(R.id.btn_card_restore_default);
+        if (btnSelAll != null) btnSelAll.setOnClickListener(v -> {
+            settingsManager.applyAllCardFields(true);
+            syncCardCheckboxesFromSettings();
+            refreshCardPreview();
+        });
+        if (btnClrAll != null) btnClrAll.setOnClickListener(v -> {
+            settingsManager.applyAllCardFields(false);
+            syncCardCheckboxesFromSettings();
+            refreshCardPreview();
+        });
+        if (btnDef != null) btnDef.setOnClickListener(v -> {
+            settingsManager.restoreDefaultCardFields();
+            syncCardCheckboxesFromSettings();
+            refreshCardPreview();
+        });
 
         // Currency text watcher
         etCurrencySymbol.addTextChangedListener(new SimpleTextWatcher() {
@@ -570,6 +652,104 @@ public class SettingsActivity extends BaseActivity {
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+    }
+
+    private void updateLanguageSelectionUi() {
+        String current = LocaleManager.getLanguageCode(this);
+        if (tvCurrentLanguageBadge != null) {
+            tvCurrentLanguageBadge.setText(LocaleManager.getNativeLanguageLabel(current));
+        }
+        applyLangCardState(cardLangAr, ivLangCheckAr, LocaleManager.LANG_AR.equals(current));
+        applyLangCardState(cardLangFr, ivLangCheckFr, LocaleManager.LANG_FR.equals(current));
+        applyLangCardState(cardLangEn, ivLangCheckEn, LocaleManager.LANG_EN.equals(current));
+    }
+
+    private void applyLangCardState(MaterialCardView card, View checkIcon, boolean selected) {
+        if (card != null) {
+            com.client.mystore.utils.ThemeManager.ThemePalette pal =
+                    com.client.mystore.utils.ThemeManager.getPalette(this);
+            card.setStrokeColor(selected ? pal.primaryDark : pal.border);
+            card.setStrokeWidth(Math.round((selected ? 2f : 1f) * getResources().getDisplayMetrics().density));
+            card.setCardBackgroundColor(selected ? pal.primarySoft : pal.inputBackground);
+        }
+        if (checkIcon != null) {
+            checkIcon.setVisibility(selected ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void onLanguageSelected(String langCode) {
+        String current = LocaleManager.getLanguageCode(this);
+        if (current.equals(LocaleManager.normalizeLanguageCode(langCode))) {
+            return;
+        }
+        LocaleManager.setLanguage(this, langCode);
+        setResult(RESULT_OK);
+        Toast.makeText(this, R.string.language_changed_toast, Toast.LENGTH_SHORT).show();
+        recreate();
+    }
+
+    private void bindCardCheckbox(CheckBox cb, java.util.function.Consumer<Boolean> setter) {
+        if (cb == null) return;
+        cb.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            setter.accept(isChecked);
+            refreshCardPreview();
+        });
+    }
+
+    private void syncCardCheckboxesFromSettings() {
+        if (cbShowImage != null) cbShowImage.setChecked(settingsManager.showCardImage());
+        if (cbShowName != null) cbShowName.setChecked(settingsManager.showCardName());
+        if (cbShowSellingPrice != null) cbShowSellingPrice.setChecked(settingsManager.showCardSellingPrice());
+        if (cbShowPurchasePrice != null) cbShowPurchasePrice.setChecked(settingsManager.showCardPurchasePrice());
+        if (cbShowCategory != null) cbShowCategory.setChecked(settingsManager.showCardCategory());
+        if (cbShowStockQty != null) cbShowStockQty.setChecked(settingsManager.showCardStockQty());
+        if (cbShowStockStatus != null) cbShowStockStatus.setChecked(settingsManager.showCardStockStatus());
+        if (cbShowFavorite != null) cbShowFavorite.setChecked(settingsManager.showCardFavorite());
+        if (cbShowMostSold != null) cbShowMostSold.setChecked(settingsManager.showCardMostSold());
+        if (cbShowBarcode != null) cbShowBarcode.setChecked(settingsManager.showCardBarcode());
+        if (cbShowQrCode != null) cbShowQrCode.setChecked(settingsManager.showCardQrCode());
+        if (cbShowColor != null) cbShowColor.setChecked(settingsManager.showCardColor());
+        if (cbShowSize != null) cbShowSize.setChecked(settingsManager.showCardSize());
+        if (cbShowDescription != null) cbShowDescription.setChecked(settingsManager.showCardDescription());
+    }
+
+    private void refreshCardPreview() {
+        if (flCardPreviewContainer == null) return;
+        flCardPreviewContainer.removeAllViews();
+
+        com.client.mystore.models.Product sample = new com.client.mystore.models.Product();
+        sample.setId(999L);
+        sample.setName("Produit Exemple");
+        sample.setCategoryName("Électronique");
+        sample.setSellingPrice(120.0);
+        sample.setPurchasePrice(80.0);
+        sample.setCurrency(settingsManager.getCurrencySymbol());
+        sample.setStockQuantity(18);
+        sample.setMinStockAlert(5);
+        sample.setBarcode("6111234567890");
+        sample.setColor("Noir");
+        sample.setSize("Standard");
+        sample.setDescription("Aperçu dynamique des champs sélectionnés.");
+        sample.setFavorite(true);
+
+        com.client.mystore.adapters.ProductAdapter previewAdapter =
+                new com.client.mystore.adapters.ProductAdapter(this, null);
+        previewAdapter.setGridMode(previewGridMode);
+        previewAdapter.setBestSellerProductIds(java.util.Collections.singleton(999L));
+        previewAdapter.setProducts(java.util.Collections.singletonList(sample));
+
+        com.client.mystore.adapters.ProductAdapter.ViewHolder vh =
+                previewAdapter.onCreateViewHolder(flCardPreviewContainer, 0);
+        previewAdapter.onBindViewHolder(vh, 0);
+        if (previewGridMode) {
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                    Math.round(180 * getResources().getDisplayMetrics().density),
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.CENTER_HORIZONTAL);
+            flCardPreviewContainer.addView(vh.itemView, lp);
+        } else {
+            flCardPreviewContainer.addView(vh.itemView);
+        }
     }
 
     private abstract static class SimpleTextWatcher implements TextWatcher {

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_invoices"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:padding="6dp"
+        android:paddingBottom="84dp" />
+
+    <LinearLayout
+        android:id="@+id/layout_empty_invoices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="148dp"
+            android:layout_height="128dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_empty_bon_illustration" />
+
+        <TextView
+            style="@style/TextAppearance.Stitch.TitleLg"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/no_invoices_title" />
+
+        <TextView
+            style="@style/TextAppearance.Stitch.BodyMd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/no_invoices_desc"
+            android:textColor="@color/stitch_on_surface_variant" />
+    </LinearLayout>
+</FrameLayout>

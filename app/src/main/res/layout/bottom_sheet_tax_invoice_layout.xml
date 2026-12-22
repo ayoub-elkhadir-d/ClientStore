@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/white">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="تخصيص تصميم الفاتورة"
+                android:textAlignment="viewStart"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_layout_reset"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:text="استعادة الافتراضي"
+                android:textColor="#DC2626"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Logo Size -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="حجم الشعار"
+            android:textAlignment="viewStart"
+            android:textColor="@color/stitch_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_logo_size"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_logo_small"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="صغير" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_logo_medium"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="متوسط" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_logo_large"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="كبير" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Logo Alignment -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="موضع الشعار"
+            android:textAlignment="viewStart"
+            android:textColor="@color/stitch_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_logo_align"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_logo_left"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="يسار" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_logo_center"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="وسط" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_logo_right"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="يمين" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Store Info -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="معلومات المتجر في الرأس"
+            android:textAlignment="viewStart"
+            android:textColor="@color/stitch_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/sw_show_store_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="عرض تفاصيل المتجر في رأس الفاتورة"
+            android:textSize="12.5sp" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_store_pos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_store_beside"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="بجانب الشعار" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_store_below"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="أسفل الشعار" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Customer Arrangement & Alignment -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="ترتيب ومحاذاة معلومات العميل"
+            android:textAlignment="viewStart"
+            android:textColor="@color/stitch_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_cust_arr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_cust_grid"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="شبكة عمودين" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_cust_stacked"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="عمودي مكدس" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Font Size -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="حجم الخط"
+            android:textAlignment="viewStart"
+            android:textColor="@color/stitch_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_font_size"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_font_small"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="صغير" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_font_medium"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="متوسط" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_font_large"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="كبير" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Section Spacing -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="التباعد بين الأقسام"
+            android:textAlignment="viewStart"
+            android:textColor="@color/stitch_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_sec_spacing"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_space_compact"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="مدمج" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_space_normal"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="عادي" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_space_relaxed"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="موسع" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Table Column Proportions -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="أعمدة جدول المنتجات"
+            android:textAlignment="viewStart"
+            android:textColor="@color/stitch_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_table_cols"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_cols_balanced"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="متوازن" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_cols_wide_desc"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="اسم منتج أعرض" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_cols_compact_desc"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="أرقام أعرض" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Page Margin -->
+        <TextView
+            android:id="@+id/tv_layout_margin_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="هوامش الصفحة: 10 مم"
+            android:textAlignment="viewStart"
+            android:textColor="@color/stitch_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/slider_layout_margin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:stepSize="1"
+            android:valueFrom="4"
+            android:valueTo="20" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_layout_done"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_btn_gradient_blue"
+            android:text="تم"
+            android:textColor="@color/white"
+            android:textStyle="bold"
+            app:backgroundTint="@null" />
+    </LinearLayout>
+</ScrollView>

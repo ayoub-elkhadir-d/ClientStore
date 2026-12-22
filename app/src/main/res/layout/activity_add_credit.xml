@@ -14,7 +14,7 @@
         android:id="@+id/layout_top_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/header_bg"
+        android:background="@drawable/bg_header_gradient_flat"
         android:elevation="2dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"

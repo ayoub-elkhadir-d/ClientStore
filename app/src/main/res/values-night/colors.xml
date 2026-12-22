@@ -20,21 +20,21 @@
     <color name="danger">#EF4444</color>
     <color name="danger_light">#7F1D1D</color>
 
-    <!-- Refined Dark Mode Neutral / Background Palette -->
-    <color name="background">#121212</color>
-    <color name="surface">#202020</color>
-    <color name="surface_variant">#181818</color>
-    <color name="surface_elevated">#292929</color>
-    <color name="card_stroke">#383838</color>
+    <!-- Refined Dark Mode Neutral / Background Palette (Neutral Charcoal, No Blue Cast) -->
+    <color name="background">#111315</color>
+    <color name="surface">#1B1E23</color>
+    <color name="surface_variant">#16181C</color>
+    <color name="surface_elevated">#24282F</color>
+    <color name="card_stroke">#2E333B</color>
 
     <!-- Typography & Icon Colors in Dark Mode -->
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#BDBDBD</color>
     <color name="text_tertiary">#757575</color>
-    <color name="divider">#383838</color>
+    <color name="divider">#2E333B</color>
 
-    <!-- Product Image background in Dark Mode: keep white for processed images -->
-    <color name="product_img_bg">#FFFFFF</color>
+    <!-- Product Image background in Dark Mode: muted cool-gray surface -->
+    <color name="product_img_bg">#26303D</color>
 
     <!-- Standard Colors -->
     <color name="white">#FFFFFF</color>
@@ -99,4 +99,54 @@
     <color name="theme_emerald_secondary">#10B981</color>
     <color name="theme_emerald_background">#121212</color>
     <color name="theme_emerald_container">#202020</color>
+
+    <!-- ============================================== -->
+    <!-- STITCH DESIGN SYSTEM TOKENS (DARK PALETTE)     -->
+    <!-- ============================================== -->
+    <color name="stitch_deep_navy">#0F172A</color>
+    <color name="stitch_primary">#3B82F6</color>
+    <color name="stitch_primary_dark">#2563EB</color>
+    <color name="stitch_on_primary">#FFFFFF</color>
+    <color name="stitch_primary_container">#1E3A8A</color>
+    <color name="stitch_on_primary_container">#DBE1FF</color>
+
+    <color name="stitch_teal">#2DD4BF</color>
+    <color name="stitch_secondary">#0F766E</color>
+    <color name="stitch_on_secondary">#FFFFFF</color>
+    <color name="stitch_secondary_container">#134E4A</color>
+    <color name="stitch_on_secondary_container">#B4FFF1</color>
+
+    <color name="stitch_amber">#F59E0B</color>
+    <color name="stitch_tertiary">#B45309</color>
+    <color name="stitch_on_tertiary">#FFFFFF</color>
+    <color name="stitch_tertiary_container">#451A03</color>
+    <color name="stitch_on_tertiary_container">#FFEEDE</color>
+
+    <color name="stitch_error">#EF4444</color>
+    <color name="stitch_on_error">#FFFFFF</color>
+    <color name="stitch_error_container">#7F1D1D</color>
+    <color name="stitch_on_error_container">#FFDAD6</color>
+
+    <color name="stitch_surface">#111315</color>
+    <color name="stitch_on_surface">#F1F5F9</color>
+    <color name="stitch_surface_container_lowest">#1B1E23</color>
+    <color name="stitch_surface_container_low">#16181C</color>
+    <color name="stitch_surface_container">#1B1E23</color>
+    <color name="stitch_surface_container_high">#24282F</color>
+    <color name="stitch_on_surface_variant">#CBD5E1</color>
+    <color name="stitch_outline">#64748B</color>
+    <color name="stitch_outline_variant">#2E333B</color>
+    <color name="stitch_scrim">#99000000</color>
+
+    <!-- Chart / Gradient Fills -->
+    <color name="stitch_chart_blue_start">#663B82F6</color>
+    <color name="stitch_chart_blue_end">#0A3B82F6</color>
+    <color name="stitch_chart_teal_start">#592DD4BF</color>
+    <color name="stitch_chart_teal_end">#0A2DD4BF</color>
+
+    <!-- A4 Legal Paper (Always Light / Printable) -->
+    <color name="stitch_paper_white">#FFFFFF</color>
+    <color name="stitch_paper_text">#0F172A</color>
+    <color name="stitch_paper_muted">#475569</color>
+    <color name="stitch_paper_border">#CBD5E1</color>
 </resources>

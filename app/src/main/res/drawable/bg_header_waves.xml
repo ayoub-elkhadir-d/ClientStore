@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="400dp"
+    android:height="200dp"
+    android:viewportWidth="400"
+    android:viewportHeight="200">
+
+    <!-- Upper-left soft theme highlight wave -->
+    <path
+        android:fillColor="?attr/themeWaveOverlayLight"
+        android:pathData="M0,0 L185,0 C150,55 110,95 45,115 C20,122 8,125 0,126 Z" />
+
+    <!-- Right-side deep curved accent wave -->
+    <path
+        android:fillColor="?attr/themeWaveOverlayDark"
+        android:pathData="M240,0 L400,0 L400,150 C340,145 295,115 268,68 C252,40 245,18 240,0 Z" />
+
+    <!-- Lower sweeping translucent wave -->
+    <path
+        android:fillColor="?attr/themeWaveOverlayLight"
+        android:pathData="M0,140 C85,112 175,165 275,148 C335,138 372,116 400,98 L400,200 L0,200 Z" />
+
+    <!-- Subtle top-center specular arc -->
+    <path
+        android:fillColor="#14FFFFFF"
+        android:pathData="M110,0 L310,0 C280,38 230,58 180,52 C142,47 120,24 110,0 Z" />
+</vector>

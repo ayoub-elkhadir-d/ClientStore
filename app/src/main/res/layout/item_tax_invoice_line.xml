@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    app:cardBackgroundColor="#F8FAFC"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="0dp"
+    app:strokeColor="#E2E8F0"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <!-- Row 1: Designation + Remove button -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/et_line_designation"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_input_rounded_white"
+                android:hint="@string/tax_form_line_name_hint"
+                android:inputType="text"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="8dp"
+                android:textAlignment="viewStart"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btn_line_remove"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/delete"
+                android:padding="6dp"
+                android:src="@drawable/ic_delete"
+                app:tint="#DC2626" />
+        </LinearLayout>
+
+        <!-- Row 2: Quantity (editable + +/-) | Unit | Unit Price (HT) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_input_rounded_white"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="4dp">
+
+                <ImageButton
+                    android:id="@+id/btn_line_qty_minus"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="-"
+                    android:src="@drawable/ic_remove"
+                    app:tint="@color/stitch_primary" />
+
+                <EditText
+                    android:id="@+id/et_line_qty"
+                    android:layout_width="48dp"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:gravity="center"
+                    android:inputType="numberDecimal"
+                    android:maxLines="1"
+                    android:text="1"
+                    android:textColor="@color/stitch_on_surface"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/btn_line_qty_plus"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="+"
+                    android:src="@drawable/ic_add"
+                    app:tint="@color/stitch_primary" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/et_line_unit"
+                android:layout_width="64dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_input_rounded_white"
+                android:gravity="center"
+                android:hint="@string/tax_form_unit_default"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingHorizontal="6dp"
+                android:text="@string/tax_form_unit_default"
+                android:textColor="@color/stitch_on_surface_variant"
+                android:textSize="12sp" />
+
+            <EditText
+                android:id="@+id/et_line_price"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_input_rounded_white"
+                android:gravity="center_vertical|end"
+                android:hint="@string/tax_form_unit_price_ht_hint"
+                android:inputType="numberDecimal"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Row 3: Item Discount | VAT Rate Selector | Line Total -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/et_line_discount"
+                android:layout_width="68dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_input_rounded_white"
+                android:gravity="center"
+                android:hint="@string/tax_form_discount_hint"
+                android:inputType="numberDecimal"
+                android:maxLines="1"
+                android:paddingHorizontal="6dp"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/btn_line_disc_type"
+                android:layout_width="36dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_input_rounded_white"
+                android:gravity="center"
+                android:text="DH"
+                android:textColor="@color/stitch_primary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_line_vat"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_input_rounded_white"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="TVA 20%"
+                android:textColor="@color/stitch_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_line_total"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:text="0.00 DH"
+                android:textColor="@color/stitch_on_surface"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

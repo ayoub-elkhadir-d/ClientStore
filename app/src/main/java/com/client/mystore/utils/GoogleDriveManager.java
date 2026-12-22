@@ -3,13 +3,14 @@ package com.client.mystore.utils;
 import android.content.Context;
 import android.util.Log;
 
+import com.client.mystore.models.BackupRecord;
+import com.client.mystore.utils.backup.DriveBackupConfig;
 import com.google.android.gms.auth.GoogleAuthUtil;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
 import com.google.android.gms.common.api.Scope;
-import com.client.mystore.models.BackupRecord;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -27,20 +28,48 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 
 /**
- * Manages Google Drive API v3 operations: OAuth2 token generation,
- * SINGLE backup file management (MyStore_Backup.zip), in-place file updating via files.update,
- * multipart upload (<= 5MB), resumable upload (> 5MB), download, listing, and duplicate cleanup.
+ * Manages Google Drive API v3 operations strictly through {@link DriveBackupConfig#OFFICIAL_ROOT_FOLDER}:
+ * MyStore_Backups/
+ *   ├── backup_manifest.json
+ *   ├── latest_backup.json
+ *   └── backups/
+ *         └── backup_yyyy-MM-dd_HHmmss_<id>.zip
+ *
+ * Never writes to the legacy "MyStore Backups" folder or Drive root.
+ * Detects duplicate official folders and reports ambiguity instead of picking arbitrarily.
  */
 public class GoogleDriveManager {
 
     public static final String TAG = "MyStoreBackup";
     public static final String DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+    public static final String ROOT_FOLDER_NAME = DriveBackupConfig.OFFICIAL_ROOT_FOLDER;
+    public static final String BACKUPS_SUBFOLDER_NAME = DriveBackupConfig.OFFICIAL_BACKUPS_SUBFOLDER;
     public static final String CLOUD_BACKUP_FILENAME = "MyStore_Backup.zip";
     public static final long RESUMABLE_THRESHOLD = 5 * 1024 * 1024; // 5 MB
+
+    public static class FolderResolution {
+        public final String folderId;
+        public final String errorMessage;
+
+        public FolderResolution(String folderId, String errorMessage) {
+            this.folderId = folderId;
+            this.errorMessage = errorMessage;
+        }
+
+        public boolean isOk() {
+            return folderId != null && !folderId.isEmpty() && errorMessage == null;
+        }
+    }
 
     public static class UploadResult {
         public boolean success;
@@ -78,20 +107,13 @@ public class GoogleDriveManager {
     public static String getAccessToken(Context context) {
         GoogleSignInAccount account = GoogleSignIn.getLastSignedInAccount(context);
         if (account == null || account.getAccount() == null) {
-            Log.w(TAG, "Access token acquisition failed: account is null");
             return null;
         }
         try {
             String token = GoogleAuthUtil.getToken(context, account.getAccount(), "oauth2:" + DRIVE_SCOPE);
-            if (token != null && !token.trim().isEmpty()) {
-                Log.i(TAG, "Access token acquisition result: SUCCESS (token withheld)");
-                return token.trim();
-            } else {
-                Log.w(TAG, "Access token acquisition result: EMPTY");
-                return null;
-            }
+            return (token != null && !token.trim().isEmpty()) ? token.trim() : null;
         } catch (Exception e) {
-            Log.e(TAG, "Access token acquisition result: FAILED (" + e.getMessage() + ")");
+            Log.e(TAG, "Access token acquisition failed: " + e.getMessage());
             return null;
         }
     }
@@ -100,54 +122,32 @@ public class GoogleDriveManager {
         if (token != null) {
             try {
                 GoogleAuthUtil.clearToken(context, token);
-                Log.i(TAG, "Google OAuth token invalidated successfully");
-            } catch (Exception e) {
-                Log.w(TAG, "Failed to invalidate token: " + e.getMessage());
+            } catch (Exception ignored) {
             }
         }
     }
 
     /**
-     * Verifies if a specific Google Drive file exists and is not in trash.
+     * Resolves a folder strictly by name and optional parentId:
+     * - If 1 exists -> returns it.
+     * - If >1 exist -> returns an explicit ambiguity error without creating or choosing one arbitrarily.
+     * - If 0 exist -> creates it only if createIfMissing is true.
      */
-    public static boolean verifyDriveFileExists(String token, String fileId) {
-        if (token == null || fileId == null || fileId.trim().isEmpty()) return false;
-        HttpURLConnection conn = null;
-        try {
-            URL url = new URL("https://www.googleapis.com/drive/v3/files/" + fileId + "?fields=id,name,trashed");
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setRequestProperty("Authorization", "Bearer " + token);
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(15000);
-
-            int code = conn.getResponseCode();
-            if (code == HttpURLConnection.HTTP_OK) {
-                String res = readStream(conn.getInputStream());
-                JSONObject json = new JSONObject(res);
-                return !json.optBoolean("trashed", false);
-            }
-            return false;
-        } catch (Exception e) {
-            Log.w(TAG, "Failed verifying file " + fileId + ": " + e.getMessage());
-            return false;
-        } finally {
-            if (conn != null) conn.disconnect();
+    public static FolderResolution resolveFolderStrict(
+            Context context, String token, String folderName, String parentId, boolean createIfMissing) {
+        if (token == null || folderName == null) {
+            return new FolderResolution(null, "تصريح الوصول إلى Google Drive غير متوفر");
         }
-    }
-
-    /**
-     * Gets or creates the dedicated "MyStore Backups" folder in Google Drive.
-     */
-    public static String getOrCreateBackupFolderId(Context context, String token) {
-        if (token == null) return null;
         HttpURLConnection conn = null;
         try {
-            // 1. Search for existing folder
-            String query = "name = 'MyStore Backups' and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
+            String query = "name = '" + folderName.replace("'", "\\'") + "' and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
+            if (parentId != null) {
+                query += " and '" + parentId + "' in parents";
+            } else {
+                query += " and 'root' in parents";
+            }
             URL searchUrl = new URL("https://www.googleapis.com/drive/v3/files?q="
-                    + URLEncoder.encode(query, "UTF-8")
-                    + "&fields=files(id)");
+                    + URLEncoder.encode(query, "UTF-8") + "&fields=files(id,name)");
             conn = (HttpURLConnection) searchUrl.openConnection();
             conn.setRequestMethod("GET");
             conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -156,25 +156,28 @@ public class GoogleDriveManager {
 
             int code = conn.getResponseCode();
             if (code == HttpURLConnection.HTTP_OK) {
-                String res = readStream(conn.getInputStream());
-                JSONObject json = new JSONObject(res);
+                JSONObject json = new JSONObject(readStream(conn.getInputStream()));
                 JSONArray files = json.optJSONArray("files");
-                if (files != null && files.length() > 0) {
-                    String folderId = files.getJSONObject(0).getString("id");
-                    Log.i(TAG, "Found existing Drive folder ID: " + folderId);
-                    return folderId;
+                if (files != null && files.length() > 1) {
+                    return new FolderResolution(null,
+                            "تم اكتشاف عدة مجلدات بنفس الاسم (" + folderName + ") في Google Drive. يرجى توحيدها في مجلد واحد لضمان سلامة النسخ.");
+                }
+                if (files != null && files.length() == 1) {
+                    return new FolderResolution(files.getJSONObject(0).getString("id"), null);
                 }
             } else if (code == HttpURLConnection.HTTP_UNAUTHORIZED) {
                 invalidateToken(context, token);
-                return null;
-            } else if (code == HttpURLConnection.HTTP_FORBIDDEN) {
+                return new FolderResolution(null, "انتهت صلاحية جلسة Google. يرجى إعادة ربط الحساب.");
+            } else {
                 String err = readStream(conn.getErrorStream());
-                Log.e(TAG, "Drive API access forbidden (" + code + "): " + err);
-                return null;
+                return new FolderResolution(null, parseGoogleApiError(code, err));
             }
             conn.disconnect();
 
-            // 2. Create folder if not found
+            if (!createIfMissing) {
+                return new FolderResolution(null, null);
+            }
+
             URL createUrl = new URL("https://www.googleapis.com/drive/v3/files");
             conn = (HttpURLConnection) createUrl.openConnection();
             conn.setRequestMethod("POST");
@@ -183,9 +186,13 @@ public class GoogleDriveManager {
             conn.setDoOutput(true);
 
             JSONObject folderMeta = new JSONObject();
-            folderMeta.put("name", "MyStore Backups");
+            folderMeta.put("name", folderName);
             folderMeta.put("mimeType", "application/vnd.google-apps.folder");
-
+            if (parentId != null) {
+                JSONArray parents = new JSONArray();
+                parents.put(parentId);
+                folderMeta.put("parents", parents);
+            }
             try (OutputStream os = conn.getOutputStream()) {
                 os.write(folderMeta.toString().getBytes(StandardCharsets.UTF_8));
                 os.flush();
@@ -193,197 +200,198 @@ public class GoogleDriveManager {
 
             int createCode = conn.getResponseCode();
             if (createCode == HttpURLConnection.HTTP_OK || createCode == HttpURLConnection.HTTP_CREATED) {
-                String res = readStream(conn.getInputStream());
-                JSONObject json = new JSONObject(res);
-                String newFolderId = json.has("id") ? json.getString("id") : null;
-                Log.i(TAG, "Created new Drive folder ID: " + newFolderId);
-                return newFolderId;
+                JSONObject json = new JSONObject(readStream(conn.getInputStream()));
+                return new FolderResolution(json.optString("id", null), null);
             } else {
                 String err = readStream(conn.getErrorStream());
-                Log.e(TAG, "Failed creating Drive folder (" + createCode + "): " + err);
+                return new FolderResolution(null, parseGoogleApiError(createCode, err));
             }
         } catch (Exception e) {
-            Log.e(TAG, "Failed to get or create MyStore Backups folder: " + e.getMessage());
+            return new FolderResolution(null, "تعذر الوصول إلى مجلد Google Drive (" + folderName + "): " + e.getMessage());
         } finally {
             if (conn != null) conn.disconnect();
         }
-        return null;
     }
 
     /**
-     * Resolves the single valid Google Drive backup file ID.
-     * Checks locally cached ID, searches Drive folder for MyStore_Backup.zip,
-     * and automatically removes duplicate backup files if any were created previously.
-     */
-    public static String resolveSingleBackupFileId(Context context, String token, String folderId) {
-        SettingsManager settings = SettingsManager.getInstance(context);
-        String cachedId = settings.getLastCloudBackupId();
-
-        // 1. Check if cached ID is still valid in Drive
-        if (cachedId != null && !cachedId.trim().isEmpty()) {
-            if (verifyDriveFileExists(token, cachedId)) {
-                Log.i(TAG, "Using verified single cloud backup file ID: " + cachedId);
-                return cachedId;
-            } else {
-                Log.w(TAG, "Cached cloud backup ID " + cachedId + " no longer exists or was trashed");
-                settings.setLastCloudBackupId(null);
-            }
-        }
-
-        // 2. Search Drive for existing files named MyStore_Backup.zip (or old backups)
-        HttpURLConnection conn = null;
-        try {
-            String query;
-            if (folderId != null) {
-                query = "'" + folderId + "' in parents and name contains 'MyStore_Backup' and trashed = false";
-            } else {
-                query = "name contains 'MyStore_Backup' and trashed = false";
-            }
-
-            URL url = new URL("https://www.googleapis.com/drive/v3/files?q="
-                    + URLEncoder.encode(query, "UTF-8")
-                    + "&fields=files(id,name,modifiedTime,createdTime)&orderBy=modifiedTime desc");
-
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setRequestProperty("Authorization", "Bearer " + token);
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(15000);
-
-            int code = conn.getResponseCode();
-            if (code == HttpURLConnection.HTTP_OK) {
-                String res = readStream(conn.getInputStream());
-                JSONObject json = new JSONObject(res);
-                JSONArray files = json.optJSONArray("files");
-
-                if (files != null && files.length() > 0) {
-                    // Pick the most recent one as our single official backup file
-                    String singleFileId = files.getJSONObject(0).getString("id");
-                    Log.i(TAG, "Identified single active backup file ID: " + singleFileId);
-                    settings.setLastCloudBackupId(singleFileId);
-
-                    // Duplicate cleanup: If multiple old backup files exist, delete redundant older duplicates
-                    if (files.length() > 1) {
-                        Log.i(TAG, "Found " + files.length() + " backup files in Drive. Cleaning up " + (files.length() - 1) + " old duplicates...");
-                        for (int i = 1; i < files.length(); i++) {
-                            String dupId = files.getJSONObject(i).getString("id");
-                            deleteDriveBackup(context, dupId);
-                            Log.i(TAG, "Cleaned up duplicate Drive backup file: " + dupId);
-                        }
-                    }
-
-                    return singleFileId;
-                }
-            } else if (code == HttpURLConnection.HTTP_UNAUTHORIZED) {
-                invalidateToken(context, token);
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Error resolving single backup file in Drive: " + e.getMessage());
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
-
-        return null; // Signals that no backup file exists yet in Google Drive
-    }
-
-    /**
-     * Uploads the backup ZIP to Google Drive.
-     * If a single backup file already exists, it UPDATES that file in-place using files.update.
-     * If no backup file exists yet, it CREATES the single MyStore_Backup.zip using files.create.
-     * Duplicate backup files are automatically prevented and cleaned up.
+     * Uploads a new versioned backup ZIP strictly into MyStore_Backups/backups/.
+     * Never writes to Drive root or the legacy "MyStore Backups" folder.
      */
     public static UploadResult uploadBackup(Context context, File zipFile, String description) {
         long startTime = System.currentTimeMillis();
-        Log.i(TAG, "Starting Google Drive backup process for: " + zipFile.getName() + " (" + zipFile.length() + " bytes)");
+        String ts = new SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.US).format(new Date());
+        String shortId = UUID.randomUUID().toString().substring(0, 6);
+        String versionedName = "backup_" + ts + "_" + shortId + ".zip";
 
         UploadResult result = new UploadResult(false);
-        result.fileName = CLOUD_BACKUP_FILENAME;
+        result.fileName = versionedName;
         result.fileSize = zipFile.length();
 
         String token = getAccessToken(context);
         if (token == null) {
             result.userFriendlyMessage = "فشل الحصول على تصريح الوصول لحساب Google";
-            Log.e(TAG, "Final backup status: FAILED (missing token)");
             return result;
         }
 
-        String folderId = getOrCreateBackupFolderId(context, token);
-        if (folderId != null) {
-            Log.i(TAG, "Target Google Drive Folder ID: " + folderId);
-        } else {
-            Log.w(TAG, "Google Drive Folder ID is null, attempting root search/upload");
+        FolderResolution rootRes = resolveFolderStrict(context, token, DriveBackupConfig.OFFICIAL_ROOT_FOLDER, null, true);
+        if (!rootRes.isOk()) {
+            result.userFriendlyMessage = rootRes.errorMessage != null ? rootRes.errorMessage
+                    : "تعذر الوصول إلى المجلد الرسمي " + DriveBackupConfig.OFFICIAL_ROOT_FOLDER;
+            SettingsManager.getInstance(context).setLastCloudError(result.userFriendlyMessage);
+            return result;
         }
 
-        // Check for existing single backup file ID to update
-        String existingFileId = resolveSingleBackupFileId(context, token, folderId);
-        boolean isUpdate = (existingFileId != null);
-        result.wasUpdated = isUpdate;
-
-        if (isUpdate) {
-            Log.i(TAG, "Existing single cloud backup found (" + existingFileId + "). Updating in-place with files.update");
-        } else {
-            Log.i(TAG, "No existing cloud backup found. Creating first single backup with files.create");
+        FolderResolution backupsRes = resolveFolderStrict(
+                context, token, DriveBackupConfig.OFFICIAL_BACKUPS_SUBFOLDER, rootRes.folderId, true);
+        if (!backupsRes.isOk()) {
+            result.userFriendlyMessage = backupsRes.errorMessage != null ? backupsRes.errorMessage
+                    : "تعذر الوصول إلى مجلد النسخ " + DriveBackupConfig.OFFICIAL_ROOT_FOLDER + "/" + DriveBackupConfig.OFFICIAL_BACKUPS_SUBFOLDER;
+            SettingsManager.getInstance(context).setLastCloudError(result.userFriendlyMessage);
+            return result;
         }
 
         boolean useResumable = zipFile.length() > RESUMABLE_THRESHOLD;
-        Log.i(TAG, "Upload method: " + (useResumable ? "Resumable (> 5MB)" : "Multipart (<= 5MB)") + " | In-place update: " + isUpdate);
-
         if (useResumable) {
-            result = uploadResumable(context, token, zipFile, description, folderId, existingFileId);
+            result = uploadResumable(context, token, zipFile, versionedName, description, backupsRes.folderId);
         } else {
-            result = uploadMultipart(context, token, zipFile, description, folderId, existingFileId);
+            result = uploadMultipart(context, token, zipFile, versionedName, description, backupsRes.folderId);
         }
 
-        result.fileName = CLOUD_BACKUP_FILENAME;
+        result.fileName = versionedName;
         result.fileSize = zipFile.length();
-        result.wasUpdated = isUpdate;
-
-        long duration = System.currentTimeMillis() - startTime;
-        Log.i(TAG, "Upload duration: " + duration + "ms");
+        result.wasUpdated = false;
 
         if (result.success && result.fileId != null) {
-            Log.i(TAG, "Returned single file ID: " + result.fileId);
-            Log.i(TAG, "Final backup status: SUCCESS (single file " + (isUpdate ? "updated" : "created") + ")");
+            updateDriveMetadataFiles(context, token, rootRes.folderId, backupsRes.folderId,
+                    result.fileId, versionedName, zipFile.length(), description);
             SettingsManager settings = SettingsManager.getInstance(context);
             settings.setLastCloudBackupTime(System.currentTimeMillis());
-            settings.setLastCloudBackupName(CLOUD_BACKUP_FILENAME);
+            settings.setLastCloudBackupName(versionedName);
             settings.setLastCloudBackupId(result.fileId);
             settings.setLastCloudBackupSize(result.fileSize);
             settings.setLastCloudError(null);
             settings.resetProductsAddedSinceBackup();
+            Log.i(TAG, "Official Drive backup uploaded in " + (System.currentTimeMillis() - startTime) + "ms: " + versionedName);
         } else {
-            Log.e(TAG, "Final backup status: FAILED (HTTP " + result.httpStatusCode + ": " + result.errorMessage + ")");
             SettingsManager.getInstance(context).setLastCloudError(result.userFriendlyMessage);
         }
 
         return result;
     }
 
-    private static UploadResult uploadMultipart(Context context, String token, File zipFile, String description, String folderId, String existingFileId) {
+    private static void updateDriveMetadataFiles(
+            Context context, String token, String rootFolderId, String backupsFolderId,
+            String fileId, String fileName, long sizeBytes, String description) {
+        try {
+            JSONObject latest = new JSONObject();
+            latest.put("file_id", fileId);
+            latest.put("file_name", fileName);
+            latest.put("size_bytes", sizeBytes);
+            latest.put("created_at_millis", System.currentTimeMillis());
+            latest.put("description", description != null ? description : "");
+            latest.put("status", "COMPLETED");
+            upsertJsonFileInFolder(token, rootFolderId, DriveBackupConfig.LATEST_BACKUP_FILE, latest.toString(2));
+
+            List<BackupRecord> current = listBackupsInFolder(context, token, backupsFolderId, false, null);
+            JSONArray arr = new JSONArray();
+            for (BackupRecord r : current) {
+                JSONObject o = new JSONObject();
+                o.put("file_id", r.getDriveFileId());
+                o.put("file_name", r.getBackupName());
+                o.put("size_bytes", r.getFileSize());
+                o.put("created_at", r.getCreatedAt());
+                o.put("status", r.getStatus() != null ? r.getStatus() : "COMPLETED");
+                if (r.getAppVersion() != null) o.put("app_version", r.getAppVersion());
+                arr.put(o);
+            }
+            JSONObject manifest = new JSONObject();
+            manifest.put("folder", DriveBackupConfig.OFFICIAL_ROOT_FOLDER);
+            manifest.put("updated_at_millis", System.currentTimeMillis());
+            manifest.put("total_backups", current.size());
+            manifest.put("backups", arr);
+            upsertJsonFileInFolder(token, rootFolderId, DriveBackupConfig.BACKUP_MANIFEST_FILE, manifest.toString(2));
+        } catch (Exception e) {
+            Log.w(TAG, "Non-fatal metadata update warning: " + e.getMessage());
+        }
+    }
+
+    private static void upsertJsonFileInFolder(String token, String folderId, String fileName, String jsonContent) {
+        HttpURLConnection conn = null;
+        try {
+            String existingId = findFileIdInFolder(token, folderId, fileName);
+            String boundary = "-------MyStoreJsonBoundary" + System.currentTimeMillis();
+            boolean isUpdate = existingId != null;
+            URL url = isUpdate
+                    ? new URL("https://www.googleapis.com/upload/drive/v3/files/" + existingId + "?uploadType=multipart")
+                    : new URL("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart");
+
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("POST");
+            if (isUpdate) conn.setRequestProperty("X-HTTP-Method-Override", "PATCH");
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Authorization", "Bearer " + token);
+            conn.setRequestProperty("Content-Type", "multipart/related; boundary=" + boundary);
+
+            JSONObject meta = new JSONObject();
+            meta.put("name", fileName);
+            meta.put("mimeType", "application/json");
+            if (!isUpdate) {
+                JSONArray parents = new JSONArray();
+                parents.put(folderId);
+                meta.put("parents", parents);
+            }
+
+            try (OutputStream os = new BufferedOutputStream(conn.getOutputStream())) {
+                String p1 = "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta.toString() + "\r\n";
+                String p2 = "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + jsonContent + "\r\n--" + boundary + "--\r\n";
+                os.write(p1.getBytes(StandardCharsets.UTF_8));
+                os.write(p2.getBytes(StandardCharsets.UTF_8));
+                os.flush();
+            }
+            conn.getResponseCode();
+        } catch (Exception e) {
+            Log.w(TAG, "Failed upserting " + fileName + ": " + e.getMessage());
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    private static String findFileIdInFolder(String token, String folderId, String fileName) {
+        HttpURLConnection conn = null;
+        try {
+            String query = "'" + folderId + "' in parents and name = '" + fileName + "' and trashed = false";
+            URL url = new URL("https://www.googleapis.com/drive/v3/files?q="
+                    + URLEncoder.encode(query, "UTF-8") + "&fields=files(id)");
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("Authorization", "Bearer " + token);
+            if (conn.getResponseCode() == HttpURLConnection.HTTP_OK) {
+                JSONObject json = new JSONObject(readStream(conn.getInputStream()));
+                JSONArray files = json.optJSONArray("files");
+                if (files != null && files.length() > 0) {
+                    return files.getJSONObject(0).getString("id");
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        return null;
+    }
+
+    private static UploadResult uploadMultipart(
+            Context context, String token, File zipFile, String fileName, String description, String folderId) {
         UploadResult result = new UploadResult(false);
-        result.fileName = CLOUD_BACKUP_FILENAME;
+        result.fileName = fileName;
         result.fileSize = zipFile.length();
 
         HttpURLConnection conn = null;
         try {
             String boundary = "-------MyStoreBoundary" + System.currentTimeMillis();
-            URL url;
-            boolean isUpdate = (existingFileId != null);
-
-            if (isUpdate) {
-                // files.update endpoint
-                url = new URL("https://www.googleapis.com/upload/drive/v3/files/" + existingFileId + "?uploadType=multipart");
-            } else {
-                // files.create endpoint
-                url = new URL("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart");
-            }
+            URL url = new URL("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart");
 
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
-            if (isUpdate) {
-                // Use standard Google API method override to perform PATCH update safely
-                conn.setRequestProperty("X-HTTP-Method-Override", "PATCH");
-            }
             conn.setDoOutput(true);
             conn.setDoInput(true);
             conn.setUseCaches(false);
@@ -393,23 +401,19 @@ public class GoogleDriveManager {
             conn.setRequestProperty("Content-Type", "multipart/related; boundary=" + boundary);
 
             JSONObject metadata = new JSONObject();
-            metadata.put("name", CLOUD_BACKUP_FILENAME);
+            metadata.put("name", fileName);
             metadata.put("mimeType", "application/zip");
-            metadata.put("description", description != null ? description : "MyStore Android Backup");
-            if (!isUpdate && folderId != null) {
-                JSONArray parents = new JSONArray();
-                parents.put(folderId);
-                metadata.put("parents", parents);
-            }
+            metadata.put("description", description != null ? description : "MyStore Full Backup");
+            JSONArray parents = new JSONArray();
+            parents.put(folderId);
+            metadata.put("parents", parents);
 
             try (OutputStream os = new BufferedOutputStream(conn.getOutputStream())) {
-                String part1 = "--" + boundary + "\r\n"
-                        + "Content-Type: application/json; charset=UTF-8\r\n\r\n"
+                String part1 = "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"
                         + metadata.toString() + "\r\n";
                 os.write(part1.getBytes(StandardCharsets.UTF_8));
 
-                String part2 = "--" + boundary + "\r\n"
-                        + "Content-Type: application/zip\r\n\r\n";
+                String part2 = "--" + boundary + "\r\nContent-Type: application/zip\r\n\r\n";
                 os.write(part2.getBytes(StandardCharsets.UTF_8));
 
                 try (InputStream fis = new BufferedInputStream(new FileInputStream(zipFile))) {
@@ -419,35 +423,24 @@ public class GoogleDriveManager {
                         os.write(buffer, 0, len);
                     }
                 }
-
-                String end = "\r\n--" + boundary + "--\r\n";
-                os.write(end.getBytes(StandardCharsets.UTF_8));
+                os.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
                 os.flush();
             }
 
             int code = conn.getResponseCode();
             result.httpStatusCode = code;
-            Log.i(TAG, "Multipart HTTP response code: " + code + " (isUpdate=" + isUpdate + ")");
-
             if (code == HttpURLConnection.HTTP_OK || code == HttpURLConnection.HTTP_CREATED) {
-                String response = readStream(conn.getInputStream());
-                JSONObject resObj = new JSONObject(response);
+                JSONObject resObj = new JSONObject(readStream(conn.getInputStream()));
                 result.fileId = resObj.getString("id");
                 result.success = true;
-                result.userFriendlyMessage = isUpdate ?
-                        "تم تحديث النسخة الاحتياطية في Google Drive بنجاح" :
-                        "تم إنشاء النسخة الاحتياطية في Google Drive بنجاح";
+                result.userFriendlyMessage = "تم رفع النسخة الاحتياطية الكاملة إلى Google Drive بنجاح";
             } else {
-                if (code == HttpURLConnection.HTTP_UNAUTHORIZED) {
-                    invalidateToken(context, token);
-                }
+                if (code == HttpURLConnection.HTTP_UNAUTHORIZED) invalidateToken(context, token);
                 String err = readStream(conn.getErrorStream());
                 result.errorMessage = err;
                 result.userFriendlyMessage = parseGoogleApiError(code, err);
-                Log.e(TAG, "Google API error message: " + err);
             }
         } catch (Exception e) {
-            Log.e(TAG, "Exception in uploadMultipart", e);
             result.errorMessage = e.getMessage();
             result.userFriendlyMessage = "خطأ في الاتصال بالإنترنت: " + e.getMessage();
         } finally {
@@ -456,26 +449,17 @@ public class GoogleDriveManager {
         return result;
     }
 
-    private static UploadResult uploadResumable(Context context, String token, File zipFile, String description, String folderId, String existingFileId) {
+    private static UploadResult uploadResumable(
+            Context context, String token, File zipFile, String fileName, String description, String folderId) {
         UploadResult result = new UploadResult(false);
-        result.fileName = CLOUD_BACKUP_FILENAME;
+        result.fileName = fileName;
         result.fileSize = zipFile.length();
 
         HttpURLConnection conn = null;
         try {
-            boolean isUpdate = (existingFileId != null);
-            URL initUrl;
-            if (isUpdate) {
-                initUrl = new URL("https://www.googleapis.com/upload/drive/v3/files/" + existingFileId + "?uploadType=resumable");
-            } else {
-                initUrl = new URL("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable");
-            }
-
+            URL initUrl = new URL("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable");
             conn = (HttpURLConnection) initUrl.openConnection();
             conn.setRequestMethod("POST");
-            if (isUpdate) {
-                conn.setRequestProperty("X-HTTP-Method-Override", "PATCH");
-            }
             conn.setDoOutput(true);
             conn.setConnectTimeout(30000);
             conn.setReadTimeout(30000);
@@ -485,14 +469,12 @@ public class GoogleDriveManager {
             conn.setRequestProperty("X-Upload-Content-Length", String.valueOf(zipFile.length()));
 
             JSONObject metadata = new JSONObject();
-            metadata.put("name", CLOUD_BACKUP_FILENAME);
+            metadata.put("name", fileName);
             metadata.put("mimeType", "application/zip");
-            metadata.put("description", description != null ? description : "MyStore Android Backup");
-            if (!isUpdate && folderId != null) {
-                JSONArray parents = new JSONArray();
-                parents.put(folderId);
-                metadata.put("parents", parents);
-            }
+            metadata.put("description", description != null ? description : "MyStore Full Backup");
+            JSONArray parents = new JSONArray();
+            parents.put(folderId);
+            metadata.put("parents", parents);
 
             try (OutputStream os = conn.getOutputStream()) {
                 os.write(metadata.toString().getBytes(StandardCharsets.UTF_8));
@@ -501,30 +483,22 @@ public class GoogleDriveManager {
 
             int code = conn.getResponseCode();
             result.httpStatusCode = code;
-            Log.i(TAG, "Resumable init HTTP response code: " + code);
-
             if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_CREATED) {
-                if (code == HttpURLConnection.HTTP_UNAUTHORIZED) {
-                    invalidateToken(context, token);
-                }
+                if (code == HttpURLConnection.HTTP_UNAUTHORIZED) invalidateToken(context, token);
                 String err = readStream(conn.getErrorStream());
                 result.errorMessage = err;
                 result.userFriendlyMessage = parseGoogleApiError(code, err);
-                Log.e(TAG, "Google API error message (resumable init): " + err);
                 return result;
             }
 
             String sessionUri = conn.getHeaderField("Location");
             conn.disconnect();
-
             if (sessionUri == null || sessionUri.isEmpty()) {
                 result.userFriendlyMessage = "فشل بدء جلسة الرفع مع Google Drive";
                 return result;
             }
 
-            // Step 2: Upload file bytes
-            URL uploadUrl = new URL(sessionUri);
-            conn = (HttpURLConnection) uploadUrl.openConnection();
+            conn = (HttpURLConnection) new URL(sessionUri).openConnection();
             conn.setRequestMethod("PUT");
             conn.setDoOutput(true);
             conn.setConnectTimeout(60000);
@@ -544,25 +518,17 @@ public class GoogleDriveManager {
 
             int uploadCode = conn.getResponseCode();
             result.httpStatusCode = uploadCode;
-            Log.i(TAG, "Resumable upload HTTP response code: " + uploadCode);
-
             if (uploadCode == HttpURLConnection.HTTP_OK || uploadCode == HttpURLConnection.HTTP_CREATED) {
-                String response = readStream(conn.getInputStream());
-                JSONObject resObj = new JSONObject(response);
+                JSONObject resObj = new JSONObject(readStream(conn.getInputStream()));
                 result.fileId = resObj.getString("id");
                 result.success = true;
-                result.userFriendlyMessage = isUpdate ?
-                        "تم تحديث النسخة الاحتياطية في Google Drive بنجاح" :
-                        "تم إنشاء النسخة الاحتياطية في Google Drive بنجاح";
+                result.userFriendlyMessage = "تم رفع النسخة الاحتياطية الكاملة إلى Google Drive بنجاح";
             } else {
                 String err = readStream(conn.getErrorStream());
                 result.errorMessage = err;
                 result.userFriendlyMessage = parseGoogleApiError(uploadCode, err);
-                Log.e(TAG, "Google API error message (resumable put): " + err);
             }
-
         } catch (Exception e) {
-            Log.e(TAG, "Exception in uploadResumable", e);
             result.errorMessage = e.getMessage();
             result.userFriendlyMessage = "خطأ في الاتصال بالإنترنت أثناء الرفع: " + e.getMessage();
         } finally {
@@ -572,22 +538,82 @@ public class GoogleDriveManager {
     }
 
     /**
-     * Lists the single active MyStore backup present in the user's Google Drive.
+     * Lists backups strictly from the official MyStore_Backups/backups/ folder.
      */
     public static List<BackupRecord> listDriveBackups(Context context) {
         List<BackupRecord> list = new ArrayList<>();
         String token = getAccessToken(context);
         if (token == null) return list;
 
+        FolderResolution rootRes = resolveFolderStrict(context, token, DriveBackupConfig.OFFICIAL_ROOT_FOLDER, null, false);
+        if (!rootRes.isOk()) {
+            return list;
+        }
+        FolderResolution backupsRes = resolveFolderStrict(
+                context, token, DriveBackupConfig.OFFICIAL_BACKUPS_SUBFOLDER, rootRes.folderId, false);
+        if (!backupsRes.isOk()) {
+            return list;
+        }
+
+        Map<String, JSONObject> manifestByFileId = loadManifestIndex(token, rootRes.folderId);
+        return listBackupsInFolder(context, token, backupsRes.folderId, false, manifestByFileId);
+    }
+
+    /**
+     * Explicit read-only compatibility lookup for legacy backups in "MyStore Backups".
+     * Never called during normal official restore listing unless explicitly requested.
+     */
+    public static List<BackupRecord> listLegacyDriveBackups(Context context) {
+        List<BackupRecord> list = new ArrayList<>();
+        String token = getAccessToken(context);
+        if (token == null) return list;
+
+        FolderResolution legacyRes = resolveFolderStrict(context, token, DriveBackupConfig.LEGACY_READONLY_FOLDER, null, false);
+        if (!legacyRes.isOk()) {
+            return list;
+        }
+        return listBackupsInFolder(context, token, legacyRes.folderId, true, null);
+    }
+
+    private static Map<String, JSONObject> loadManifestIndex(String token, String rootFolderId) {
+        Map<String, JSONObject> map = new HashMap<>();
+        String manifestId = findFileIdInFolder(token, rootFolderId, DriveBackupConfig.BACKUP_MANIFEST_FILE);
+        if (manifestId == null) return map;
         HttpURLConnection conn = null;
         try {
-            String query = "name contains 'MyStore_Backup' and trashed = false";
+            URL url = new URL("https://www.googleapis.com/drive/v3/files/" + manifestId + "?alt=media");
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("Authorization", "Bearer " + token);
+            if (conn.getResponseCode() == HttpURLConnection.HTTP_OK) {
+                JSONObject root = new JSONObject(readStream(conn.getInputStream()));
+                JSONArray arr = root.optJSONArray("backups");
+                if (arr != null) {
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject o = arr.getJSONObject(i);
+                        String fid = o.optString("file_id", "");
+                        if (!fid.isEmpty()) map.put(fid, o);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        return map;
+    }
+
+    private static List<BackupRecord> listBackupsInFolder(
+            Context context, String token, String folderId, boolean isLegacy, Map<String, JSONObject> manifestByFileId) {
+        List<BackupRecord> list = new ArrayList<>();
+        HttpURLConnection conn = null;
+        try {
+            String query = "'" + folderId + "' in parents and mimeType = 'application/zip' and trashed = false";
             String urlStr = "https://www.googleapis.com/drive/v3/files?q="
                     + URLEncoder.encode(query, "UTF-8")
                     + "&fields=files(id,name,size,modifiedTime,createdTime,description)&orderBy=modifiedTime desc";
 
-            URL url = new URL(urlStr);
-            conn = (HttpURLConnection) url.openConnection();
+            conn = (HttpURLConnection) new URL(urlStr).openConnection();
             conn.setRequestMethod("GET");
             conn.setRequestProperty("Authorization", "Bearer " + token);
             conn.setConnectTimeout(15000);
@@ -595,27 +621,34 @@ public class GoogleDriveManager {
 
             int code = conn.getResponseCode();
             if (code == HttpURLConnection.HTTP_OK) {
-                String response = readStream(conn.getInputStream());
-                JSONObject resObj = new JSONObject(response);
+                JSONObject resObj = new JSONObject(readStream(conn.getInputStream()));
                 JSONArray files = resObj.optJSONArray("files");
                 if (files != null) {
                     for (int i = 0; i < files.length(); i++) {
                         JSONObject f = files.getJSONObject(i);
+                        String fid = f.optString("id", "");
                         BackupRecord rec = new BackupRecord();
-                        rec.setDriveFileId(f.getString("id"));
-                        rec.setBackupName(f.getString("name"));
+                        rec.setDriveFileId(fid);
+                        rec.setBackupName(f.optString("name", CLOUD_BACKUP_FILENAME));
+                        rec.setBackupType(isLegacy ? "LEGACY_DRIVE" : "GOOGLE_DRIVE");
                         rec.setFileSize(f.optLong("size", 0));
-                        String timestamp = f.optString("modifiedTime", f.optString("createdTime", ""));
-                        rec.setCreatedAt(timestamp);
-                        rec.setBackupType("GOOGLE_DRIVE");
+                        rec.setCreatedAt(f.optString("modifiedTime", f.optString("createdTime", "")));
                         rec.setCloud(true);
+                        rec.setLegacy(isLegacy);
+                        if (isLegacy) {
+                            rec.setStatus("LEGACY");
+                        } else if (manifestByFileId != null && manifestByFileId.containsKey(fid)) {
+                            JSONObject m = manifestByFileId.get(fid);
+                            rec.setStatus(m.optString("status", "COMPLETED"));
+                            rec.setAppVersion(m.optString("app_version", ""));
+                        } else {
+                            rec.setStatus(rec.getFileSize() > 0 ? "COMPLETED" : "INCOMPLETE");
+                        }
                         list.add(rec);
                     }
                 }
             } else if (code == HttpURLConnection.HTTP_UNAUTHORIZED) {
                 invalidateToken(context, token);
-            } else {
-                Log.e(TAG, "List drive backups failed (" + code + "): " + readStream(conn.getErrorStream()));
             }
         } catch (Exception e) {
             Log.e(TAG, "Error listing Google Drive backups", e);
@@ -625,9 +658,6 @@ public class GoogleDriveManager {
         return list;
     }
 
-    /**
-     * Downloads a backup ZIP from Google Drive to a destination file on local disk.
-     */
     public static boolean downloadDriveBackup(Context context, String driveFileId, File destFile) {
         String token = getAccessToken(context);
         if (token == null) return false;
@@ -663,9 +693,6 @@ public class GoogleDriveManager {
         }
     }
 
-    /**
-     * Deletes a backup from Google Drive.
-     */
     public static boolean deleteDriveBackup(Context context, String driveFileId) {
         String token = getAccessToken(context);
         if (token == null || driveFileId == null || driveFileId.isEmpty()) return false;
@@ -678,9 +705,7 @@ public class GoogleDriveManager {
             conn.setRequestProperty("Authorization", "Bearer " + token);
             conn.setConnectTimeout(15000);
             conn.setReadTimeout(15000);
-
             int code = conn.getResponseCode();
-            Log.i(TAG, "Delete file " + driveFileId + " response code: " + code);
             return code == HttpURLConnection.HTTP_NO_CONTENT || code == HttpURLConnection.HTTP_OK;
         } catch (Exception e) {
             Log.e(TAG, "Error deleting file from Google Drive", e);
@@ -690,9 +715,6 @@ public class GoogleDriveManager {
         }
     }
 
-    /**
-     * Parses Google API error responses into clear, actionable Arabic messages for Moroccan users.
-     */
     public static String parseGoogleApiError(int statusCode, String errorJson) {
         if (errorJson == null || errorJson.isEmpty()) {
             return "فشل الاتصال بـ Google Drive (رمز الخطأ: " + statusCode + ")";
@@ -703,7 +725,6 @@ public class GoogleDriveManager {
             if (errObj != null) {
                 String message = errObj.optString("message", "");
                 String status = errObj.optString("status", "");
-
                 if (statusCode == 403 && (message.contains("Google Drive API has not been used") || message.contains("disabled") || "PERMISSION_DENIED".equals(status))) {
                     return "خدمة Google Drive API غير مفعلة في مشروع Google Cloud (رقم المشروع: 383221348854). يرجى تفعيلها من Google Cloud Console.";
                 }
@@ -724,9 +745,7 @@ public class GoogleDriveManager {
         try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
             StringBuilder sb = new StringBuilder();
             String line;
-            while ((line = br.readLine()) != null) {
-                sb.append(line);
-            }
+            while ((line = br.readLine()) != null) sb.append(line);
             return sb.toString();
         } catch (Exception e) {
             return "";

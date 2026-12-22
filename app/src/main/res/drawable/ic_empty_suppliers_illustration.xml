@@ -1,0 +1,51 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="148dp"
+    android:height="128dp"
+    android:viewportWidth="148"
+    android:viewportHeight="128">
+    <!-- Soft Theme Organic Background Blob -->
+    <path
+        android:fillColor="?attr/themePrimarySoft"
+        android:pathData="M34,30 C54,12 98,12 116,32 C134,52 130,92 108,106 C86,120 44,116 28,94 C12,72 14,48 34,30 Z" />
+    <!-- Ground Shadow -->
+    <path
+        android:fillColor="?attr/themePrimaryLight"
+        android:pathData="M24,106 L124,106 C126,106 126,110 124,110 L24,110 C22,110 22,106 24,106 Z" />
+    <!-- Stacked Theme Packages -->
+    <path
+        android:fillColor="?attr/themePrimary"
+        android:pathData="M30,82 L56,82 L56,106 L30,106 Z" />
+    <path
+        android:fillColor="?attr/themeSecondaryAccent"
+        android:pathData="M40,82 L46,82 L46,91 L40,91 Z" />
+    <path
+        android:fillColor="?attr/themeSecondaryAccent"
+        android:pathData="M36,60 L60,60 L60,82 L36,82 Z" />
+    <path
+        android:fillColor="?attr/themePrimaryLight"
+        android:pathData="M45,60 L51,60 L51,69 L45,69 Z" />
+    <!-- Supplier Character -->
+    <path
+        android:fillColor="?attr/themePrimary"
+        android:pathData="M62,74 C62,62 70,56 82,56 C94,56 102,62 102,74 L102,106 L62,106 Z" />
+    <path
+        android:fillColor="?attr/themePrimaryLight"
+        android:pathData="M82,28 C90,28 95,34 95,42 C95,50 90,55 82,55 C74,55 69,50 69,42 C69,34 74,28 82,28 Z" />
+    <path
+        android:fillColor="?attr/themePrimaryDark"
+        android:pathData="M68,34 C68,25 74,21 82,21 C90,21 96,25 96,34 L102,34 C102,36 98,37 94,37 L68,37 Z" />
+    <!-- Clipboard -->
+    <path
+        android:fillColor="?attr/themePrimaryDeep"
+        android:pathData="M90,60 L114,60 C116,60 117,61 117,63 L117,94 C117,96 116,97 114,97 L90,97 C88,97 87,96 87,94 L87,63 C87,61 88,60 90,60 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M93,67 L111,67 L111,91 L93,91 Z" />
+    <path
+        android:fillColor="?attr/themeSecondaryAccent"
+        android:pathData="M96,57 L108,57 L108,62 L96,62 Z" />
+    <!-- Accent Spark Lines -->
+    <path
+        android:fillColor="?attr/themePrimary"
+        android:pathData="M24,38 L34,42 L33,45 L23,41 Z M28,49 L35,50 L35,53 L28,52 Z M118,60 L126,56 L127,59 L119,63 Z M120,70 L128,71 L128,74 L120,73 Z" />
+</vector>

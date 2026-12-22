@@ -15,6 +15,7 @@ import com.client.mystore.auth.AuthCheckResult;
 import com.client.mystore.auth.AuthConfig;
 import com.client.mystore.auth.GoogleCredentialHelper;
 import com.client.mystore.update.AppLaunchCoordinator;
+import com.client.mystore.update.UpdateManager;
 import com.client.mystore.utils.NetworkUtils;
 import com.client.mystore.utils.SettingsManager;
 import com.google.android.material.button.MaterialButton;
@@ -166,18 +167,14 @@ public class AuthGateActivity extends BaseActivity {
             return;
         }
 
-        // Every fresh launch re-evaluates the full pipeline:
-        // Installed version reconciliation -> Google auth -> GitHub auth -> GitHub update check
+        // Enter the app immediately without blocking on internet/network checks
         launchCoordinator.resetLaunchGate();
-
-        if (!authManager.hasStoredSession()) {
-            // First-time user or user explicitly signed out -> show Google Sign-In screen
-            showLoginScreen(null);
+        if (UpdateManager.getInstance(this).isMandatoryUpdatePending()) {
+            proceedToMandatoryUpdate();
             return;
         }
-
-        // Returning user -> hide login UI and silently execute Auth -> Update launch pipeline
-        runSilentReturningUserCheck();
+        launchCoordinator.enterOfflineMode();
+        proceedToApplication();
     }
 
     private void runSilentReturningUserCheck() {
@@ -200,11 +197,8 @@ public class AuthGateActivity extends BaseActivity {
             return;
         }
         if (!NetworkUtils.isNetworkAvailable(this)) {
-            showBlockedScreen(
-                    AuthCheckResult.Status.NO_INTERNET,
-                    authManager.getSignedInEmail(),
-                    getString(R.string.auth_error_no_internet)
-            );
+            launchCoordinator.enterOfflineMode();
+            proceedToApplication();
             return;
         }
 
@@ -418,7 +412,10 @@ public class AuthGateActivity extends BaseActivity {
                 showLoginScreen(getString(R.string.auth_error_missing_client_id));
                 break;
             case NO_INTERNET:
-                if (email.isEmpty()) {
+                if (!fromRecheckButton) {
+                    launchCoordinator.enterOfflineMode();
+                    proceedToApplication();
+                } else if (email.isEmpty()) {
                     showLoginScreen(getString(R.string.auth_error_no_internet));
                 } else {
                     showBlockedScreen(AuthCheckResult.Status.NO_INTERNET, email, getString(R.string.auth_error_no_internet));

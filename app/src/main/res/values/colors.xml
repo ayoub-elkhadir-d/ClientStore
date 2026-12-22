@@ -34,7 +34,7 @@
     <color name="divider">#E2E8F0</color>
 
     <!-- Product Image Background -->
-    <color name="product_img_bg">#FFFFFF</color>
+    <color name="product_img_bg">#F5F7FA</color>
 
     <!-- Standard Colors -->
     <color name="white">#FFFFFF</color>
@@ -111,4 +111,54 @@
     <color name="theme_emerald_secondary">#34D399</color>
     <color name="theme_emerald_background">#F5FBF8</color>
     <color name="theme_emerald_container">#D1FAE5</color>
+
+    <!-- ============================================== -->
+    <!-- STITCH DESIGN SYSTEM TOKENS (LIGHT PALETTE)    -->
+    <!-- ============================================== -->
+    <color name="stitch_deep_navy">#172B4D</color>
+    <color name="stitch_primary">#2563EB</color>
+    <color name="stitch_primary_dark">#1D4ED8</color>
+    <color name="stitch_on_primary">#FFFFFF</color>
+    <color name="stitch_primary_container">#DBE1FF</color>
+    <color name="stitch_on_primary_container">#00174B</color>
+
+    <color name="stitch_teal">#14B8A6</color>
+    <color name="stitch_secondary">#006B5F</color>
+    <color name="stitch_on_secondary">#FFFFFF</color>
+    <color name="stitch_secondary_container">#B4FFF1</color>
+    <color name="stitch_on_secondary_container">#00201C</color>
+
+    <color name="stitch_amber">#F59E0B</color>
+    <color name="stitch_tertiary">#855300</color>
+    <color name="stitch_on_tertiary">#FFFFFF</color>
+    <color name="stitch_tertiary_container">#FFEEDE</color>
+    <color name="stitch_on_tertiary_container">#2A1700</color>
+
+    <color name="stitch_error">#BA1A1A</color>
+    <color name="stitch_on_error">#FFFFFF</color>
+    <color name="stitch_error_container">#FFDAD6</color>
+    <color name="stitch_on_error_container">#410002</color>
+
+    <color name="stitch_surface">#F1F5F9</color>
+    <color name="stitch_on_surface">#172B4D</color>
+    <color name="stitch_surface_container_lowest">#FFFFFF</color>
+    <color name="stitch_surface_container_low">#F8FAFC</color>
+    <color name="stitch_surface_container">#EDF0FF</color>
+    <color name="stitch_surface_container_high">#E2E8F0</color>
+    <color name="stitch_on_surface_variant">#4C5E83</color>
+    <color name="stitch_outline">#7E91B9</color>
+    <color name="stitch_outline_variant">#DFE1F4</color>
+    <color name="stitch_scrim">#73172B4D</color>
+
+    <!-- Chart / Gradient Fills -->
+    <color name="stitch_chart_blue_start">#592563EB</color>
+    <color name="stitch_chart_blue_end">#052563EB</color>
+    <color name="stitch_chart_teal_start">#4D14B8A6</color>
+    <color name="stitch_chart_teal_end">#0514B8A6</color>
+
+    <!-- A4 Legal Paper (Always Light / Printable) -->
+    <color name="stitch_paper_white">#FFFFFF</color>
+    <color name="stitch_paper_text">#0F172A</color>
+    <color name="stitch_paper_muted">#475569</color>
+    <color name="stitch_paper_border">#CBD5E1</color>
 </resources>

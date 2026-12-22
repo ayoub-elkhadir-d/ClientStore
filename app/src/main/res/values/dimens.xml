@@ -8,4 +8,30 @@
     <dimen name="fab_bottom_margin">24dp</dimen>
     <dimen name="detail_gallery_height">320dp</dimen>
     <dimen name="screen_edge_margin">12dp</dimen>
+
+    <!-- Stitch Design System: Corner Radii -->
+    <dimen name="stitch_radius_sm">8dp</dimen>
+    <dimen name="stitch_radius_md">12dp</dimen>
+    <dimen name="stitch_radius_lg">16dp</dimen>
+    <dimen name="stitch_radius_xl">20dp</dimen>
+    <dimen name="stitch_radius_full">999dp</dimen>
+
+    <!-- Stitch Design System: Spacing & Gutters -->
+    <dimen name="stitch_gutter_xs">4dp</dimen>
+    <dimen name="stitch_gutter_sm">8dp</dimen>
+    <dimen name="stitch_gutter_md">12dp</dimen>
+    <dimen name="stitch_gutter_lg">16dp</dimen>
+    <dimen name="stitch_gutter_xl">20dp</dimen>
+    <dimen name="stitch_section_spacing">24dp</dimen>
+    <dimen name="stitch_page_margin">16dp</dimen>
+
+    <!-- Stitch Design System: Component Heights -->
+    <dimen name="stitch_bottom_nav_height">68dp</dimen>
+    <dimen name="stitch_header_min_height">60dp</dimen>
+    <dimen name="stitch_button_height">48dp</dimen>
+    <dimen name="stitch_button_height_sm">36dp</dimen>
+    <dimen name="stitch_chip_height">36dp</dimen>
+    <dimen name="stitch_kpi_min_height">100dp</dimen>
+    <dimen name="stitch_stroke_thin">1dp</dimen>
+    <dimen name="stitch_stroke_emphasis">2dp</dimen>
 </resources>

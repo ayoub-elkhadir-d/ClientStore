@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/stitch_surface"
+    android:orientation="vertical"
+    android:paddingTop="12dp">
+
+    <!-- Centered Unified Filter + View Mode Toolbar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp">
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_products_filter"
+                style="@style/Widget.Stitch.PillFilterButton"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:text="@string/products_filter_btn"
+                app:icon="@drawable/ic_filter_list" />
+
+            <TextView
+                android:id="@+id/tv_filter_active_badge"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="top|start"
+                android:background="@drawable/bg_badge_red_circle"
+                android:elevation="5dp"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="1"
+                tools:visibility="visible" />
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_toggle_view_mode"
+            style="@style/Widget.Stitch.PillFilterButton"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:text="@string/products_view_mode_btn"
+            app:cornerRadius="20dp"
+            app:icon="@drawable/ic_view_grid"
+            app:iconGravity="textStart"
+            app:iconSize="18dp"
+            app:iconTint="?attr/themeIconAccent"
+            app:strokeColor="@color/stitch_outline_variant" />
+    </LinearLayout>
+
+    <!-- Favorites Mode Active Indicator Banner -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/layout_favorites_banner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="14dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/surface"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="1dp"
+        app:strokeColor="#F59E0B"
+        app:strokeWidth="1.5dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="8dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_star_filled"
+                app:tint="#F59E0B" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/favorites_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/favorites_banner_subtitle"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_exit_favorites"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:text="@string/back_to_all_products"
+                android:textSize="11sp"
+                app:cornerRadius="17dp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Flexible Product Content Area -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1">
+
+        <!-- Normal Scroll Mode (Grid or List) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_products"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="10dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="92dp" />
+
+        <!-- Horizontal Paginated Mode (Grid or List) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_products_paged"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingHorizontal="10dp"
+            android:paddingTop="4dp"
+            android:visibility="gone" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/layout_empty_state"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="28dp"
+                android:paddingBottom="96dp">
+
+                <ImageView
+                    android:id="@+id/iv_empty_illustration"
+                    android:layout_width="148dp"
+                    android:layout_height="128dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_empty_products_illustration" />
+
+                <TextView
+                    android:id="@+id/tv_empty_title"
+                    style="@style/TextAppearance.Stitch.TitleLg"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/empty_products_title" />
+
+                <TextView
+                    android:id="@+id/tv_empty_desc"
+                    style="@style/TextAppearance.Stitch.BodyMd"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:text="@string/empty_products_desc"
+                    android:textColor="@color/stitch_on_surface_variant" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_products_empty_create"
+                    style="@style/Widget.Stitch.PrimaryPillButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/add_product"
+                    app:icon="@drawable/ic_add" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </FrameLayout>
+
+    <!-- Fixed Bottom Pill Pagination Bar (Always visible in Mode 3 & Mode 4, above BottomNav) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/layout_pagination_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="14dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="4dp"
+        app:strokeColor="@color/stitch_outline_variant"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp">
+
+            <ImageButton
+                android:id="@+id/btn_page_prev"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_status_pill_neutral"
+                android:contentDescription="@string/products_page_indicator"
+                android:padding="7dp"
+                android:src="@drawable/ic_chevron_left"
+                app:tint="@color/stitch_on_surface" />
+
+            <LinearLayout
+                android:id="@+id/ll_page_numbers"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="6dp" />
+
+            <ImageButton
+                android:id="@+id/btn_page_next"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_status_pill_neutral"
+                android:contentDescription="@string/products_page_indicator"
+                android:padding="7dp"
+                android:rotation="180"
+                android:src="@drawable/ic_chevron_left"
+                app:tint="@color/stitch_on_surface" />
+
+            <TextView
+                android:id="@+id/tv_page_indicator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/stitch_on_surface_variant"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="صفحة 1 من 3" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+</LinearLayout>
